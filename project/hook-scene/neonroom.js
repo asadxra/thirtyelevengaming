@@ -14,13 +14,6 @@ function monitor(ctx,x,y,w,h,t,seed){
   rr(ctx,x,y,w,h,8,C.darker);rr(ctx,x+8,y+8,w-16,h-16,4,'#100a2c');
   ctx.save();ctx.beginPath();ctx.rect(x+8,y+8,w-16,h-16);ctx.clip();
   rr(ctx,x+8,y+8,w-16,h-16,4,'#100a2c');for(let gy=y+40;gy<y+h-10;gy+=40){ctx.fillStyle='rgba(167,139,255,.10)';ctx.fillRect(x+12,gy,w-24,1);}
-  // candles
-  const n=18,cw=(w-40)/n;let s=seed;const r2=()=>(s=(s*48271)%2147483647)/2147483647;let lv=y+h*0.6;
-  for(let i=0;i<n;i++){const up=r2()>.42;const d=(r2()*0.12+0.02)*h;const o=lv,c=up?lv-d:lv+d;lv=Math.min(y+h-30,Math.max(y+30,c));
-    const live=i===n-1;const cc=live?c+Math.sin(t*3+seed)*h*0.03:c;
-    ctx.fillStyle=up?'#a78bff':'#ff7ad9';const top=Math.min(o,cc),hh=Math.max(3,Math.abs(o-cc));ctx.fillRect(x+20+i*cw,top,cw*0.6,hh);ctx.fillRect(x+20+i*cw+cw*0.27,top-8,2,hh+16);}
-  // live price tag
-  ctx.fillStyle='#7fe3ff';ctx.fillRect(x+w-28,lv-2,14,4);
   ctx.restore();
   rim(ctx,x,y,w,h,8);
   rr(ctx,x+w/2-10,y+h,20,40,2,C.dark);rr(ctx,x+w/2-50,y+h+36,100,10,4,C.dark);

@@ -9,3 +9,9 @@
 - Background: Idea 2 "Midnight blue desk" room, without mug and plants (project/backgrounds/cat-rooms-clean.html). Latest preview: hook-test-room2-calm.mp4
 
 Rendering: `node project/hook-scene/rec.js scene-blue.html` (from the hook-scene folder, frames to f/), then ffmpeg with voice delayed 1.6s.
+
+## Update: current look (hook-test-final-look.mp4)
+- Background: neon purple trading desk (project/hook-scene/neonroom.js), black cat on chair seen from behind, two dark empty monitors (no candlesticks).
+- Waveform: style 1 "Clean bars", fitted inside the centre window pane (project/hook-scene/waves.js).
+- Voice: calm biography take (project/voice/hook-calm-biography.mp3).
+- Render: STYLE=1 OUT=<folder> node project/hook-scene/waves-render.js (run from the hook-scene folder).
