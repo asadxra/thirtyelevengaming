@@ -2,7 +2,12 @@ const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();
 const p=await b.newPage({viewport:{width:1920,height:1080}});
 await p.goto('file://'+process.cwd()+'/scene-calm.html');
-await p.addScriptTag({path:'neonroom.js'});await p.addScriptTag({path:'waves.js'});
+await p.addScriptTag({path:'neonroom.js'});await p.addScriptTag({path:'waves.js'});await p.addScriptTag({content:`window.drawTitle=function(ctx,t){const x=1190,y=560;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
+ctx.fillStyle='#a78bff';ctx.font='500 18px JetBrains Mono, monospace';ctx.fillText('EPISODE 01',x,y-62);
+ctx.shadowColor='#a78bff';ctx.shadowBlur=18;ctx.fillStyle='#f1ebff';ctx.font='800 40px Archivo, sans-serif';ctx.fillText('HOW IT ALL',x,y-12);
+ctx.fillStyle='#ff9be3';ctx.shadowColor='#ff7ad9';ctx.fillText('STARTED',x,y+40);
+ctx.shadowBlur=0;const cur=Math.floor(t*1.6)%2;if(cur){ctx.fillStyle='#ff9be3';ctx.fillRect(x+88,y+24,12,30);}
+ctx.restore();};`});
 await p.evaluate(()=>{
  const st=document.createElement('style');st.textContent=`
  #s{background:#2b1d6e!important}.bokeh,.mic{display:none!important}
@@ -19,6 +24,6 @@ await p.evaluate(()=>{
 });
 await p.evaluate(()=>document.fonts.ready);
 const only=process.argv[2];const ST=+(process.env.STYLE||1);const OUT=process.env.OUT||'f';await p.evaluate(l=>document.getElementById('lbl').textContent=l,process.env.LBL||'');
-for(let f=0;f<300;f++){if(only&&f!=+only)continue;await p.evaluate(([t,ST])=>{render(t);drawNeon(ctx,t);const a=Math.min(1,(window.ENV[Math.min(299,Math.round(t*30))]||0)*2.2);drawWave(ctx,ST,t,a);},[f/30,ST]);
+for(let f=0;f<300;f++){if(only&&f!=+only)continue;await p.evaluate(([t,ST])=>{render(t);drawNeon(ctx,t);const a=Math.min(1,(window.ENV[Math.min(299,Math.round(t*30))]||0)*2.2);window.WAVEPOS={CX:735,CY:560,HALFW:140,HALFH:70};drawWave(ctx,ST,t,a);drawTitle(ctx,t);},[f/30,ST]);
  await p.screenshot({path:only?'neon-still.jpg':`${OUT}/${String(f).padStart(4,'0')}.jpg`,type:'jpeg',quality:92});}
 await b.close();})();

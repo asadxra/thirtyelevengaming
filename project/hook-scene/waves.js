@@ -1,13 +1,15 @@
 // Five waveform styles that fit inside the centre window pane (x 740-1180, y 175-430).
 (function(){
-const CX=960,CY=302,HALFW=210,HALFH=110;
+let CX=960,CY=302,HALFW=210,HALFH=110;
 const n=(i,t)=>(Math.sin(i*1.7+t*9)+Math.sin(i*.6-t*13.3)+Math.sin(i*3.1+t*5.1))/3;
 const hist=[];
 function glow(ctx,c,b){ctx.shadowColor=c;ctx.shadowBlur=b;}
 window.drawWave=function(ctx,style,t,a){ // a = voice level 0..1
+  if(window.WAVEPOS){({CX,CY,HALFW,HALFH}=window.WAVEPOS);}
   ctx.save();
+  const N1=window.WAVEPOS?26:36;
   if(style===1){ // clean mirrored bars
-    const N=36,gap=4,bw=(HALFW*2-gap*(N-1))/N;
+    const N=N1,gap=4,bw=(HALFW*2-gap*(N-1))/N;
     for(let i=0;i<N;i++){const c=1-Math.abs(i-(N-1)/2)/(N/2)*0.55;const h=6+(0.08+a*0.92)*c*(0.55+0.45*n(i,t))*HALFH*1.7;
       const x=CX-HALFW+i*(bw+gap);const g=ctx.createLinearGradient(0,CY-h/2,0,CY+h/2);g.addColorStop(0,'#f1ebff');g.addColorStop(1,'#a78bff');
       ctx.fillStyle=g;glow(ctx,'#a78bff',14);ctx.beginPath();ctx.roundRect(x,CY-h/2,bw,h,bw/2);ctx.fill();}
