@@ -40,6 +40,7 @@ window.drawNeon=function(ctx,t){
   ctx.fillStyle=Math.sin(t*2)>0?C.accent:'#3a2a7a';ctx.fillRect(40,640,10,6);
   // monitors
   monitor(ctx,560,450,360,220,t,3);monitor(ctx,1000,450,360,220,t,7);
+  if(window.onScreens){ctx.save();ctx.beginPath();ctx.rect(568,458,344,204);ctx.rect(1008,458,344,204);ctx.clip();window.onScreens(ctx,t);ctx.restore();}
   // desk lamp left
   ctx.strokeStyle=C.darker;ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(470,710);ctx.lineTo(440,600);ctx.lineTo(520,560);ctx.stroke();
   rr(ctx,505,545,60,30,8,C.darker);
