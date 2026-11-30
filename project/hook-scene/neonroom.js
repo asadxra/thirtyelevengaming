@@ -9,18 +9,18 @@ const C={bg:'#2b1d6e',win:'#5b48d6',winHi:'#7a68ff',glass:'#3a2a9a',frame:'#1a10
 function rr(ctx,x,y,w,h,r,f){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=f;ctx.fill();}
 function rim(ctx,x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.strokeStyle=C.rim;ctx.globalAlpha=.55;ctx.lineWidth=2;ctx.stroke();ctx.globalAlpha=1;}
 function monitor(ctx,x,y,w,h,t,seed){
-  const g=ctx.createRadialGradient(x+w/2,y+h/2,10,x+w/2,y+h/2,w*1.1);g.addColorStop(0,'rgba(200,180,255,.35)');g.addColorStop(1,'rgba(200,180,255,0)');
+  const g=ctx.createRadialGradient(x+w/2,y+h/2,10,x+w/2,y+h/2,w*1.1);g.addColorStop(0,'rgba(167,139,255,.22)');g.addColorStop(1,'rgba(200,180,255,0)');
   ctx.fillStyle=g;ctx.fillRect(x-w,y-h,w*3,h*3);
-  rr(ctx,x,y,w,h,8,C.darker);rr(ctx,x+8,y+8,w-16,h-16,4,'#cfc4ff');
+  rr(ctx,x,y,w,h,8,C.darker);rr(ctx,x+8,y+8,w-16,h-16,4,'#100a2c');
   ctx.save();ctx.beginPath();ctx.rect(x+8,y+8,w-16,h-16);ctx.clip();
-  rr(ctx,x+8,y+8,w-16,h-16,4,'#e4dcff');
+  rr(ctx,x+8,y+8,w-16,h-16,4,'#100a2c');for(let gy=y+40;gy<y+h-10;gy+=40){ctx.fillStyle='rgba(167,139,255,.10)';ctx.fillRect(x+12,gy,w-24,1);}
   // candles
   const n=18,cw=(w-40)/n;let s=seed;const r2=()=>(s=(s*48271)%2147483647)/2147483647;let lv=y+h*0.6;
   for(let i=0;i<n;i++){const up=r2()>.42;const d=(r2()*0.12+0.02)*h;const o=lv,c=up?lv-d:lv+d;lv=Math.min(y+h-30,Math.max(y+30,c));
     const live=i===n-1;const cc=live?c+Math.sin(t*3+seed)*h*0.03:c;
-    ctx.fillStyle=up?'#6b4dff':'#ff5fa8';const top=Math.min(o,cc),hh=Math.max(3,Math.abs(o-cc));ctx.fillRect(x+20+i*cw,top,cw*0.6,hh);ctx.fillRect(x+20+i*cw+cw*0.27,top-8,2,hh+16);}
-  // moving line
-  ctx.strokeStyle='#3a2a9a';ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<=40;i++){const xx=x+12+i*(w-24)/40;const yy=y+h*0.35+Math.sin(i*.5+t*1.2+seed)*h*0.08;i?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy);}ctx.stroke();
+    ctx.fillStyle=up?'#a78bff':'#ff7ad9';const top=Math.min(o,cc),hh=Math.max(3,Math.abs(o-cc));ctx.fillRect(x+20+i*cw,top,cw*0.6,hh);ctx.fillRect(x+20+i*cw+cw*0.27,top-8,2,hh+16);}
+  // live price tag
+  ctx.fillStyle='#7fe3ff';ctx.fillRect(x+w-28,lv-2,14,4);
   ctx.restore();
   rim(ctx,x,y,w,h,8);
   rr(ctx,x+w/2-10,y+h,20,40,2,C.dark);rr(ctx,x+w/2-50,y+h+36,100,10,4,C.dark);
@@ -46,7 +46,7 @@ window.drawNeon=function(ctx,t){
   for(let i=0;i<5;i++){ctx.fillStyle=Math.sin(t*3+i*1.7)>0?C.cyan:'#3a2a7a';ctx.fillRect(1670+i*22,600,10,6);}
   ctx.fillStyle=Math.sin(t*2)>0?C.accent:'#3a2a7a';ctx.fillRect(40,640,10,6);
   // monitors
-  monitor(ctx,560,470,290,190,t,3);monitor(ctx,815,440,290,210,t,7);monitor(ctx,1070,470,290,190,t,13);
+  monitor(ctx,560,450,360,220,t,3);monitor(ctx,1000,450,360,220,t,7);
   // desk lamp left
   ctx.strokeStyle=C.darker;ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(470,710);ctx.lineTo(440,600);ctx.lineTo(520,560);ctx.stroke();
   rr(ctx,505,545,60,30,8,C.darker);
