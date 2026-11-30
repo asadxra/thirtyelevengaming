@@ -23,7 +23,7 @@ await p.evaluate(()=>{
  const lbl=document.createElement('div');lbl.id='lbl';lbl.style.cssText='position:absolute;right:60px;bottom:40px;font:600 30px JetBrains Mono,monospace;color:#fff;background:rgba(15,8,35,.75);padding:10px 20px;border-radius:10px;letter-spacing:.1em';lbl.textContent=window.__LBL||'';document.body.appendChild(lbl);
 });
 await p.evaluate(()=>document.fonts.ready);
-const only=process.argv[2];const ST=+(process.env.STYLE||1);const OUT=process.env.OUT||'f';await p.evaluate(l=>document.getElementById('lbl').textContent=l,process.env.LBL||'');
+const only=process.argv[2];if(process.env.HIDEUI)await p.addStyleTag({content:'.ep,.rec{display:none!important}'});const ST=+(process.env.STYLE||1);const OUT=process.env.OUT||'f';await p.evaluate(l=>document.getElementById('lbl').textContent=l,process.env.LBL||'');
 for(let f=0;f<300;f++){if(only&&f!=+only)continue;await p.evaluate(([t,ST])=>{render(t);drawNeon(ctx,t);const a=Math.min(1,(window.ENV[Math.min(299,Math.round(t*30))]||0)*2.2);window.WAVEPOS={CX:735,CY:560,HALFW:140,HALFH:70};drawWave(ctx,ST,t,a);drawTitle(ctx,t);},[f/30,ST]);
  await p.screenshot({path:only?'neon-still.jpg':`${OUT}/${String(f).padStart(4,'0')}.jpg`,type:'jpeg',quality:92});}
 await b.close();})();
