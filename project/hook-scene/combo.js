@@ -1,10 +1,10 @@
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();
-const p1=await b.newPage();await p1.goto('file://'+process.cwd()+'/../cat-rooms.html');await p1.waitForTimeout(300);
+const p1=await b.newPage();await p1.goto('file://'+process.cwd()+'/../'+(process.env.ROOM||'cat-rooms.html'));await p1.waitForTimeout(300);
 const svg=await p1.evaluate(()=>document.querySelectorAll('.frame svg')[1].outerHTML);
 const css=await p1.evaluate(()=>[...document.styleSheets[1]?.cssRules||document.styleSheets[0].cssRules].map(r=>r.cssText).filter(t=>t.startsWith('@keyframes')).join('\n'));
 const p=await b.newPage({viewport:{width:1920,height:1080}});
-await p.goto('file://'+process.cwd()+'/scene-blue.html');
+await p.goto('file://'+process.cwd()+'/'+(process.env.SCENE||'scene-blue.html'));
 await p.evaluate(({svg,css})=>{
  const st=document.createElement('style');st.textContent=css+`
  #s{background:#0b1533!important}#room{position:absolute;inset:0}#room svg{width:100%;height:100%;display:block}
