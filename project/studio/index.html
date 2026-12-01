@@ -365,7 +365,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
 </div>
 </div>
 
-<script src="neonroom.js"></script><script src="calmroom.js"></script><script src="waves.js"></script><script src="subscribe.js"></script>
+<script src="neonroom.js"></script><script src="calmroom.js"></script><script src="calm5.js"></script><script src="waves.js"></script><script src="subscribe.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const el=(tag,props={},kids=[])=>{const e=document.createElement(tag);Object.assign(e,props);kids.forEach(k=>e.append(k));return e;};
@@ -657,6 +657,8 @@ function drawEndCard(c,u){const bl=Math.min(1,u/0.5);if(!blurTmp){blurTmp=docume
   const tc=blurTmp.getContext('2d');tc.setTransform(1,0,0,1,0,0);tc.clearRect(0,0,blurTmp.width,blurTmp.height);tc.drawImage(c.canvas,0,0);
   c.save();c.setTransform(1,0,0,1,0,0);c.filter='blur('+(14*bl*c.canvas.width/1920)+'px)';c.drawImage(blurTmp,0,0);c.restore();
   c.fillStyle='rgba(10,5,30,'+(0.25*bl)+')';c.fillRect(0,0,1920,1080);drawSubscribe(c,'lower',u);}
+const LOOPFN={'calm-window':'drawCalm','rainy-window':'drawRain','rooftop':'drawRoof','attic-window':'drawAttic'};
+function drawLoop(c,t){const f=window[LOOPFN[S.loop]];if(f)f(c,t);else drawNeon(c,t);}
 function frame(now){const dt=P.last?(now-P.last)/1000:0;P.last=now;
   const s=scenes.find(x=>x.id===P.id);
   if(P.playing){P.t=P.audio?P.audio.currentTime:P.t+dt;if(!P.audio&&P.t>=P.dur)stopScene(true);}
@@ -664,7 +666,7 @@ function frame(now){const dt=P.last?(now-P.last)/1000:0;P.last=now;
   const tt=now/1000;window.WAVEPOS={CX:728,CY:562,HALFW:158,HALFH:72};const a=level(tt);
   window.onScreens=(c)=>{drawWave(c,1,tt,a);drawTitle(c,tt);};
   window.SCREEN_BLACK=S.loop==='neon-desk-black';
-  try{if(S.loop==='calm-window')drawCalm(sctx,tt);else drawNeon(sctx,tt);}catch(e){}
+  try{drawLoop(sctx,tt);}catch(e){}
   drawHud(sctx,tt);
   const endU=s?subscribeU(s,P.t):-1;
   if(endU>=0)drawEndCard(sctx,endU);else if(s)drawCaption(sctx,s,P.t);
