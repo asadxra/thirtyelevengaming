@@ -188,7 +188,8 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
   <div class="grid2">
     <div>
       <div class="card titlecard"><span class="lbl">Screen title · all scenes</span>
-        <div class="tgrid"><label for="tLabel">Episode label</label><input type="text" id="tLabel" maxlength="30" placeholder="EPISODE 01">
+        <div class="tgrid"><label for="tTag">Top-left tag</label><input type="text" id="tTag" maxlength="40" placeholder="EP. 01 · THE BEGINNING">
+        <label for="tLabel">Episode label</label><input type="text" id="tLabel" maxlength="30" placeholder="EPISODE 01">
         <label for="tLine1">Title line 1</label><input type="text" id="tLine1" maxlength="40" placeholder="HOW IT ALL">
         <label for="tLine2">Title line 2 (pink)</label><input type="text" id="tLine2" maxlength="40" placeholder="STARTED"></div>
         <p class="note" style="margin-top:8px">Shown on the right screen in every scene. The episode label and the title are edited separately. Long lines get smaller to fit the screen. Leave both title lines empty to use your script's title.</p></div>
@@ -435,12 +436,24 @@ function drawCaption(c,s,t){const timed=Array.isArray(s.words)&&s.words.length?s
   chunk.forEach((w,k)=>{const shown=start+k<=idx;c.globalAlpha=shown?1:0;c.fillStyle='#fff';c.shadowColor='#000';c.shadowBlur=24;c.fillText(w,x,960);x+=widths[k]+sp;});c.restore();}
 function level(t){if(P.an&&P.playing){P.an.getByteTimeDomainData(P.buf);let m=0;for(const v of P.buf)m=Math.max(m,Math.abs(v-128));return Math.min(1,m/60);}
   return P.playing?0.35+0.3*Math.abs(Math.sin(t*7)*Math.sin(t*2.3)):0.05;}
+function drawHud(c,t){const tag=((S.screenTitle||{}).tag||'EP. 01 · THE BEGINNING').toUpperCase();
+  c.save();const fade=Math.min(1,t/0.8);c.globalAlpha=fade;
+  c.font='500 26px JetBrains Mono, monospace';c.textBaseline='middle';
+  let x=72,y=78;const sp=6;let w=0;for(const ch of tag)w+=c.measureText(ch).width+sp;
+  c.fillStyle='rgba(8,10,34,.62)';c.beginPath();c.roundRect(x-18,y-28,w+30,56,8);c.fill();
+  c.fillStyle='#8fa3d8';let cx=x;for(const ch of tag){c.fillText(ch,cx,y);cx+=c.measureText(ch).width+sp;}
+  const on=Math.floor(t*0.8)%2===0;c.globalAlpha=fade*(on?1:0.45);
+  c.font='500 24px JetBrains Mono, monospace';const rt='REC';const rw=c.measureText(rt).width+58;const rx=1920-72-rw;
+  c.fillStyle='#d94141';c.beginPath();c.roundRect(rx,y-26,rw,52,6);c.fill();
+  c.fillStyle='#ffffff';c.beginPath();c.arc(rx+22,y,7,0,7);c.fill();c.fillText(rt,rx+38,y);
+  c.restore();}
 function frame(now){const dt=P.last?(now-P.last)/1000:0;P.last=now;
   const s=scenes.find(x=>x.id===P.id);
   if(P.playing){P.t=P.audio?P.audio.currentTime:P.t+dt;if(!P.audio&&P.t>=P.dur)stopScene(true);}
   const tt=now/1000;window.WAVEPOS={CX:728,CY:562,HALFW:158,HALFH:72};const a=level(tt);
   window.onScreens=(c)=>{drawWave(c,1,tt,a);drawTitle(c,tt);};
   try{drawNeon(sctx,tt);}catch(e){}
+  drawHud(sctx,tt);
   if(s)drawCaption(sctx,s,P.t);
   $('progbar').style.width=(P.dur?Math.min(100,P.t/P.dur*100):0)+'%';
   requestAnimationFrame(frame);}
@@ -481,8 +494,8 @@ Designer:`);
 $('ask').addEventListener('keydown',e=>{if(e.key==='Enter')$('send').click();});
 
 /* boot */
-['tLabel','tLine1','tLine2'].forEach(id=>$(id).addEventListener('input',()=>{S.screenTitle={label:$('tLabel').value,line1:$('tLine1').value,line2:$('tLine2').value};saveProj({screenTitle:S.screenTitle});}));
-function paintTitleInputs(){const T=S.screenTitle||{};[['tLabel','label'],['tLine1','line1'],['tLine2','line2']].forEach(([id,k])=>{if(document.activeElement!==$(id))$(id).value=T[k]||'';});}
+['tTag','tLabel','tLine1','tLine2'].forEach(id=>$(id).addEventListener('input',()=>{S.screenTitle={tag:$('tTag').value,label:$('tLabel').value,line1:$('tLine1').value,line2:$('tLine2').value};saveProj({screenTitle:S.screenTitle});}));
+function paintTitleInputs(){const T=S.screenTitle||{};[['tTag','tag'],['tLabel','label'],['tLine1','line1'],['tLine2','line2']].forEach(([id,k])=>{if(document.activeElement!==$(id))$(id).value=T[k]||'';});}
 paintTitleInputs();
 $('voiceName').value=S.voiceName;$('voiceName').onchange=()=>{S.voiceName=$('voiceName').value.trim()||'Erika 2';voiceCache=null;saveProj({voiceName:S.voiceName});};
 paintSeg('len','length');paintSeg('quality','quality');renderSwatches();applyWall();renderScript();renderScenes();applyColors(savedUi);
