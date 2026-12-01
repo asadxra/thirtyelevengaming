@@ -20,8 +20,6 @@ window.drawCalm=function(c,t){
  // moon + glow
  const mx=WX+WW*.78,my=WY+150;const mg=c.createRadialGradient(mx,my,20,mx,my,220);mg.addColorStop(0,'rgba(240,232,255,.35)');mg.addColorStop(1,'rgba(240,232,255,0)');c.fillStyle=mg;c.fillRect(mx-240,my-240,480,480);
  c.fillStyle='#f4efff';c.beginPath();c.arc(mx,my,54,0,7);c.fill();
- // slow clouds
- clouds.forEach(k=>{const x=WX+((k.off+t*k.sp)%(WW+k.w*2))-k.w;c.fillStyle='rgba(200,185,255,.12)';c.beginPath();c.ellipse(x,k.y,k.w/2,26,0,0,7);c.fill();c.beginPath();c.ellipse(x+k.w*.2,k.y-14,k.w/3,20,0,0,7);c.fill();});
  // city (two depths)
  city.forEach(b=>{c.fillStyle=b.d?'rgba(44,30,120,.9)':'rgba(30,20,88,.95)';c.fillRect(b.x,SILL-b.h,b.w,b.h);});
  lights.forEach(l=>{c.globalAlpha=Math.sin(t*l.sp+l.ph)>-.3?.85:.15;c.fillStyle=l.c;c.fillRect(l.x,l.y,7,10);});c.globalAlpha=1;
@@ -34,11 +32,7 @@ window.drawCalm=function(c,t){
  // sill
  rr(c,WX-50,SILL,WW+100,26,6,'#24165c');c.fillStyle='rgba(185,168,255,.35)';c.fillRect(WX-50,SILL,WW+100,2);
  const sh=c.createLinearGradient(0,SILL+26,0,SILL+120);sh.addColorStop(0,'rgba(0,0,0,.35)');sh.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=sh;c.fillRect(WX-50,SILL+26,WW+100,94);
- // laptop on the sill (left) with screen glow
- const LX=WX+150,LY=SILL-150,LW=250,LH=150;
- const lg=c.createRadialGradient(LX+LW/2,LY+LH/2,10,LX+LW/2,LY+LH/2,260);lg.addColorStop(0,'rgba(167,139,255,.22)');lg.addColorStop(1,'rgba(167,139,255,0)');c.fillStyle=lg;c.fillRect(LX-200,LY-200,LW+400,LH+400);
- rr(c,LX,LY,LW,LH,8,'#0a0520');rr(c,LX+8,LY+8,LW-16,LH-16,4,'#100a2c');rr(c,LX-24,SILL-8,LW+48,10,4,'#0a0520');
- if(window.onCalmScreen){c.save();c.beginPath();c.rect(LX+8,LY+8,LW-16,LH-16);c.clip();window.onCalmScreen(c,t,{x:LX+8,y:LY+8,w:LW-16,h:LH-16});c.restore();}
+ const LX=WX+150,LW=250;
  // mug-free, plant-free: a small stack of books on the right of the laptop
  rr(c,LX+LW+40,SILL-26,120,13,3,'#3a2a7a');rr(c,LX+LW+48,SILL-40,104,14,3,'#5a3f9a');rr(c,LX+LW+44,SILL-52,112,12,3,'#2c2060');
  // the cat on the sill, seen from behind, looking out
