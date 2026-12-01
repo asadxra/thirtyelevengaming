@@ -48,7 +48,7 @@ window.drawSubscribe=function(x,style,u,opt){opt=opt||{};const txt=(opt.text||'S
   const e=eob(cl(u/.5,0,1)),bx=-700+(700+90)*e,by=760;x.globalAlpha=cl(u/.3,0,1);
   x.save();x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=26;rr(x,bx,by,640,110,22);x.fillStyle='rgba(16,10,44,.88)';x.fill();x.restore();rr(x,bx,by,6,110,3);x.fillStyle='#ff7ad9';x.fill();
   x.beginPath();x.arc(bx+70,by+55,34,0,7);x.fillStyle='#a78bff';x.fill();catHead(x,bx+70,by+57,17,'#120a33');
-  x.textAlign='left';x.fillStyle='#f1ebff';x.font='700 30px '+F;x.fillText('Want episode 2?',bx+122,by+40);x.fillStyle='#b9a8ff';x.font='500 16px '+M;x.fillText('SUBSCRIBE · TURN ON THE BELL',bx+122,by+76);x.textAlign='center';
+  x.textAlign='left';x.fillStyle='#f1ebff';x.font='700 30px '+F;x.fillText('Want episode 2?',bx+122,by+40);x.fillStyle='#b9a8ff';x.font='500 16px '+M;x.fillText('SUBSCRIBE TO MY CHANNEL',bx+122,by+76);x.textAlign='center';
   const on=u>=T2,k=1-.08*press(u,T2);x.save();x.translate(bx+520,by+55);x.scale(k,k);rr(x,-80,-28,160,56,28);x.fillStyle=on?'#4a4170':'#ff2a1a';x.fill();x.fillStyle='#fff';x.font='700 22px '+F;x.fillText(on?'DONE ✓':txt,0,2);x.restore();
   x.restore();x.save();const [hx,hy]=path([[700,1000,.5],[bx+520,by+55,T2-.05],[800,1050,T2+.8]],u);if(u>.5&&u<T2+.8)ico(x,P.cursor,hx+12,hy+16,48,'#fff','#120a33',2);x.restore();return;}
  if(style==='terminal'){ // 5: typed line on the left monitor, then the button flips
