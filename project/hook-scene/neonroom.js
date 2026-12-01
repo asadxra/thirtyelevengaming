@@ -54,7 +54,7 @@ window.drawNeon=function(ctx,t){
   // chair (from behind)
   rr(ctx,820,560,280,330,60,C.darker);rim(ctx,820,560,280,330,60);
   rr(ctx,790,860,340,40,14,C.darker);rim(ctx,790,860,340,40,14);
-  ctx.fillStyle=C.darker;ctx.fillRect(950,900,20,110);ctx.fillRect(820,1000,280,14);
+  ctx.fillStyle=C.darker;ctx.fillRect(950,900,20,190);
   // cat sitting on chair top, seen from behind, looking at screens
   const cx=960,cy=560;const br=1+Math.sin(t*2.2)*.015;
   ctx.save();ctx.translate(cx,cy);ctx.scale(1,br);
