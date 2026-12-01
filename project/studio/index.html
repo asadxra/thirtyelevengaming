@@ -207,7 +207,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
   <div class="grid2">
     <div class="card">
       <label for="story">Your story</label>
-      <textarea id="story" placeholder="Example: I was 19 and working at a supermarket. A coworker showed me a stock app during lunch break. I had never heard of it. That night I couldn't sleep…"></textarea>
+      <textarea id="story" placeholder="Write in Dutch, English or both — the script will be in English. Example: I was 19 and working at a supermarket. A coworker showed me a stock app during lunch break. I had never heard of it. That night I couldn't sleep…"></textarea>
       <div class="row" style="margin-top:12px">
         <div class="seg" id="len" role="group" aria-label="Length"><button data-v="10">10 min</button><button data-v="12">12 min</button><button data-v="15">15 min</button></div>
         <button class="btn" id="write">Write full script</button>
@@ -390,6 +390,7 @@ $('story').addEventListener('input',e=>{S.story=e.target.value;saveProj({story:S
 
 const SCRIPT_RULES=(mins)=>`You are the scriptwriter for a faceless YouTube podcast where the narrator, a young woman, anonymously tells her real trading journey, like a biography.
 Voice: first person, from a woman's perspective (she/her when others refer to her, e.g. "my mom told me I was crazy", "he looked at me like I didn't belong there"), calm, warm, natural, honest. Never write lines that imply the narrator is a man. Short spoken sentences. No hype, no financial advice, no invented numbers or brand names that are not in the story.
+The story notes may be written in Dutch, English or a mix of both. Understand them fully, but ALWAYS write the script in natural, fluent English (translate Dutch parts; keep names as they are).
 Turn the story notes into a narration script of about ${mins} minutes (about ${Math.round(mins*140)} words at 140 words per minute).
 Structure:
 1. HOOK (first 10-15 seconds): a curiosity gap that makes people stay. Contrast "then vs now" or a striking moment from the story.
@@ -411,7 +412,7 @@ $('write').onclick=async()=>{
 };
 $('rehook').onclick=async()=>{
   if(!sample||!S.script)return;$('rehook').disabled=true;status('wstat','Rewriting the hook…');
-  try{const r=await sample.json(`Write a new hook (10-15 seconds, about 30 words) for this faceless trading-journey podcast episode, narrated by a young woman. Calm, curious, honest, first person from her perspective, only facts from the script. Return JSON {"text":string}.\n\nSCRIPT:\n`+JSON.stringify(S.script));
+  try{const r=await sample.json(`Write a new hook (10-15 seconds, about 30 words) for this faceless trading-journey podcast episode, narrated by a young woman. Always in English. Calm, curious, honest, first person from her perspective, only facts from the script. Return JSON {"text":string}.\n\nSCRIPT:\n`+JSON.stringify(S.script));
     const sc=structuredClone(S.script);const first=sc.sections[0];if(first&&first.paragraphs?.length)first.paragraphs[0].text=r.text;S.script=sc;saveProj({script:sc});renderScript();status('wstat','New hook written.');}
   catch(e){status('wstat',e.message||'Could not rewrite the hook.',true);}finally{$('rehook').disabled=false;}
 };
