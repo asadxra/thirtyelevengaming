@@ -27,7 +27,7 @@ function monitor(ctx,x,y,w,h,t,seed){
   rim(ctx,x,y,w,h,8);
   rr(ctx,x+w/2-10,y+h,20,40,2,C.dark);rr(ctx,x+w/2-50,y+h+36,100,10,4,C.dark);
 }
-window.drawNeon=function(ctx,t){
+function drawRoom(ctx,t){
   ctx.fillStyle=C.bg;ctx.fillRect(0,0,W,H);
   // window glass
   const g=ctx.createLinearGradient(0,0,0,760);g.addColorStop(0,'#3d2fa8');g.addColorStop(1,'#6a55e8');ctx.fillStyle=g;ctx.fillRect(0,0,W,760);
@@ -63,7 +63,7 @@ window.drawNeon=function(ctx,t){
   // chair (from behind)
   rr(ctx,820,560,280,330,60,C.darker);rim(ctx,820,560,280,330,60);
   rr(ctx,790,860,340,40,14,C.darker);rim(ctx,790,860,340,40,14);
-  ctx.fillStyle=C.darker;ctx.fillRect(950,900,20,190);
+  if(!window.LOOP_CLEAN){ctx.fillStyle=C.darker;ctx.fillRect(950,900,20,190);}
   // cat sitting on chair top, seen from behind, looking at screens
   const cx=960,cy=560;const br=1+Math.sin(t*2.2)*.015;
   ctx.save();ctx.translate(cx,cy);ctx.scale(1,br);
@@ -84,5 +84,13 @@ window.drawNeon=function(ctx,t){
   ctx.strokeStyle=C.rim;ctx.globalAlpha=.4;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx+38,cy+10);ctx.quadraticCurveTo(cx+68+sw,cy+80,cx+48+sw*1.4,cy+150);ctx.stroke();ctx.globalAlpha=1;
   // dust motes
   dust.forEach(d=>{const y=(d.y-t*12)%H;ctx.globalAlpha=.25+.25*Math.sin(t+d.ph);ctx.fillStyle='#e0d8ff';ctx.fillRect(d.x+Math.sin(t*.5+d.ph)*10,(y+H)%H,d.s,d.s);});ctx.globalAlpha=1;
+};
+// clean layout: the room sits higher and the bottom of the frame is a calm, empty floor for the captions
+window.drawNeon=function(ctx,t){
+  if(!window.LOOP_CLEAN){drawRoom(ctx,t);return;}
+  const LIFT=160;ctx.save();ctx.translate(0,-LIFT);drawRoom(ctx,t);ctx.restore();
+  const y0=1080-LIFT-40;const g=ctx.createLinearGradient(0,y0,0,1080);g.addColorStop(0,'rgba(18,10,51,0)');g.addColorStop(.25,'#120a33');g.addColorStop(1,'#0b0624');ctx.fillStyle=g;ctx.fillRect(0,y0,1920,1080-y0);
+  const r=ctx.createRadialGradient(960,y0+40,20,960,y0+40,700);r.addColorStop(0,'rgba(167,139,255,.16)');r.addColorStop(1,'rgba(167,139,255,0)');ctx.fillStyle=r;ctx.fillRect(0,y0,1920,1080-y0);
+  ctx.strokeStyle='rgba(185,168,255,.18)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,y0+36);ctx.lineTo(1920,y0+36);ctx.stroke();
 };
 })();
