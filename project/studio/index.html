@@ -258,7 +258,7 @@ function applyColors(c){c=c&&okHex(c.accent)&&okHex(c.frame)&&okHex(c.bg)?c:PRES
 --bg:${B};--panel:${mix(B,'#ffffff',.6)};--panel2:${mix(B,A,.07)};--line:${mix(B,A,.18)};--soft:${mix(B,A,.12)};--nude:${mix(B,A,.3)};--accent:${A};}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:${mix(F,'#000000',.05)};--panel:${mix(F,'#ffffff',.05)};--panel2:${mix(F,'#ffffff',.09)};--line:${mix(F,'#ffffff',.14)};--soft:${mix(F,A,.18)};--nude:${mix(F,A,.3)};--accent:${light};}}
 :root[data-theme="dark"]{--bg:${mix(F,'#000000',.05)};--panel:${mix(F,'#ffffff',.05)};--panel2:${mix(F,'#ffffff',.09)};--line:${mix(F,'#ffffff',.14)};--soft:${mix(F,A,.18)};--nude:${mix(F,A,.3)};--accent:${light};}`;
-  let st=document.getElementById('uivars');if(!st){st=document.createElement('style');st.id='uivars';document.head.append(st);}st.textContent=css;
+  let st=document.getElementById('uivars');if(!st){st=document.createElement('style');st.id='uivars';document.body.append(st);}st.textContent=css;
   $('cAccent').value=A;$('cFrame').value=F;$('cBg').value=B;
   document.querySelectorAll('.pre').forEach(b=>b.classList.toggle('on',PRESETS[b.dataset.k]&&PRESETS[b.dataset.k].accent===A&&PRESETS[b.dataset.k].frame===F&&PRESETS[b.dataset.k].bg===B));}
 function setColors(c){S.ui=c;applyColors(c);try{localStorage.setItem('ui',JSON.stringify(c))}catch(e){}saveProj({ui:c});}
