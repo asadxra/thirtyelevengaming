@@ -97,6 +97,12 @@ select{background:var(--panel2);border:1px solid transparent;border-radius:999px
 .note{font-size:13px;color:var(--muted);margin-top:14px;line-height:1.6}
 .view[hidden]{display:none!important}
 input[type=range]{accent-color:var(--accent)}
+.mbar{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(90px,180px) auto auto;gap:12px;align-items:center;margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+@media(max-width:600px){.mbar{grid-template-columns:auto minmax(0,1fr) auto}.mbar input[type=range]{grid-column:1/-1;order:5}}
+.micon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--soft);color:var(--accent);font-size:16px}
+.mmeta{min-width:0;display:flex;flex-direction:column}
+.mnow{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .mlist{display:flex;flex-direction:column;gap:8px}
 .mrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--panel2);border-radius:12px;padding:8px 10px}
 .mrow .mn{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -205,6 +211,9 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
         <p class="note" style="margin-top:8px">Shown on the right screen in every scene. The episode label and the title are edited separately. Long lines get smaller to fit the screen. Leave both title lines empty to use your script's title.</p></div>
       <div class="player"><canvas id="stage" width="1920" height="1080" aria-label="Scene preview: the cat at the desk, your waveform and the episode title"></canvas></div>
       <div class="pbar"><button class="playbtn" id="pp" aria-label="Play">&#9654;</button><span class="now" id="nowlbl">Pick a scene to play</span><div class="prog"><i id="progbar"></i></div><button class="btn ghost small" id="playall">Play all</button></div>
+      <div class="mbar"><span class="micon" aria-hidden="true">♪</span><div class="mmeta"><span class="lbl" style="margin:0">Music</span><span id="snow" class="mnow">No songs yet</span></div>
+        <label for="svol" class="vh">Music volume</label><input type="range" id="svol" min="0" max="100" step="1"><output id="svolo" for="svol" class="fixed" style="min-width:42px;text-align:right"></output>
+        <button class="btn ghost small" id="son" aria-pressed="true">On</button></div>
       <div class="row" style="margin-top:14px"><button class="btn" id="render">Request video render</button><button class="btn ghost" id="genAll">Generate all missing voices</button></div>
       <p class="status" id="rstat" role="status"></p>
       <p class="note">Voices are made automatically for every scene, the same way as in your Build Guide Generator: your voice is found by name, ElevenLabs reads the scene once, then times every word so the captions follow your voice exactly. Each scene uses your ElevenLabs credits. If a voice can't load into the player, use "Add voice file" on that scene or tell Claude "sync my voices". The final render (1080p or 4K, 60 FPS) is done by Claude in your session: click "Request video render", then tell Claude "render my video".</p>
@@ -528,11 +537,11 @@ async function syncMusic(){
   if(M.idx!==pos.i||!M.el){if(mBusy)return;mBusy=true;try{const url=await trackUrl(tracks[pos.i]);if(M.el)M.el.pause();
       if(!url){M.el=null;M.idx=pos.i;status('mstat','"'+tracks[pos.i].name+'" is only saved in another browser. Upload it here again.',true);return;}
       M.el=new Audio(url);M.idx=pos.i;M.el.currentTime=pos.off;}finally{mBusy=false;}}
-  M.el.volume=Math.max(0,Math.min(1,g));
+  M.el.volume=Math.max(0,Math.min(1,g));if($('snow').textContent!==tracks[pos.i].name)$('snow').textContent=tracks[pos.i].name;
   if(Math.abs(M.el.currentTime-pos.off)>0.8)try{M.el.currentTime=pos.off;}catch(e){}
   if(M.el.paused)M.el.play().catch(()=>{});}
 function fmt(sec){sec=Math.round(sec||0);return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');}
-function renderMusic(){const box=$('mlist');box.replaceChildren();
+function renderMusic(){const box=$('mlist');box.replaceChildren();$('snow').textContent=tracks.length?(tracks[Math.max(0,M.idx)]?.name||tracks[0].name)+(tracks.length>1?' · '+tracks.length+' songs':''):'No songs yet';
   if(!tracks.length){box.append(el('div',{className:'empty',style:'min-height:120px',textContent:'No music yet. Upload one or more songs.'}));return;}
   tracks.forEach((t,i)=>{const up=el('button',{className:'ibtn',textContent:'↑',ariaLabel:'Move up',disabled:i===0});up.onclick=()=>moveTrack(i,-1);
     const dn=el('button',{className:'ibtn',textContent:'↓',ariaLabel:'Move down',disabled:i===tracks.length-1});dn.onclick=()=>moveTrack(i,1);
@@ -552,10 +561,12 @@ $('mfile').onchange=async()=>{const files=[...$('mfile').files];$('mfile').value
     const local=URL.createObjectURL(f);M.urls[id]=url||local;const dur=await probeDur(local);
     await db.collection('music').doc(id).set({name:f.name.replace(/\.[^.]+$/,''),order:order++,url,dur,addedAt:Date.now()});}
   status('mstat',files.length+' song(s) added.');};
-function paintMix(){$('mvol').value=S.musicVol??20;$('mvolo').textContent=($('mvol').value)+'%';$('mfade').value=S.musicFade||6;$('mfadeo').textContent=$('mfade').value+' s';$('mon').checked=S.musicOn!==false;}
+function paintMix(){$('mvol').value=S.musicVol??20;$('mvolo').textContent=($('mvol').value)+'%';$('svol').value=S.musicVol??20;$('svolo').textContent=$('svol').value+'%';const on=S.musicOn!==false;$('son').textContent=on?'On':'Off';$('son').setAttribute('aria-pressed',String(on));$('mfade').value=S.musicFade||6;$('mfadeo').textContent=$('mfade').value+' s';$('mon').checked=S.musicOn!==false;}
 $('mvol').oninput=()=>{S.musicVol=+$('mvol').value;paintMix();saveProj({musicVol:S.musicVol});};
+$('svol').oninput=()=>{S.musicVol=+$('svol').value;paintMix();saveProj({musicVol:S.musicVol});syncMusic();};
+$('son').onclick=()=>{S.musicOn=S.musicOn===false;paintMix();saveProj({musicOn:S.musicOn});syncMusic();};
 $('mfade').oninput=()=>{S.musicFade=+$('mfade').value;paintMix();saveProj({musicFade:S.musicFade});};
-$('mon').onchange=()=>{S.musicOn=$('mon').checked;saveProj({musicOn:S.musicOn});};
+$('mon').onchange=()=>{S.musicOn=$('mon').checked;paintMix();saveProj({musicOn:S.musicOn});};
 paintMix();renderMusic();
 
 /* wallpaper */
