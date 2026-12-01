@@ -774,7 +774,8 @@ async function loadEpisode(e,btn){if(!btn.dataset.c){btn.dataset.c=1;btn.textCon
     location.hash='scenes';}catch(err){status('rstat','Could not load the episode: '+(err.message||err.code),true);}}
 renderEpisodes();
 /* YouTube caption: title, description, hashtags */
-function paintYt(){const Y=S.yt||{};const set=(id,v)=>{if(document.activeElement!==$(id))$(id).value=v||'';};set('ytTitle',Y.title);set('ytDesc',Y.description);set('ytTags',(Y.hashtags||[]).join(' '));
+const STD_TAGS=['#tradingjourney','#beginnertrader','#tradingpsychology','#cryptotrading','#storytime','#tradingeducation','#tradingpodcast','#tradingtips','#tradingforbeginners'];
+function paintYt(){const Y=S.yt||{};const set=(id,v)=>{if(document.activeElement!==$(id))$(id).value=v||'';};set('ytTitle',Y.title);set('ytDesc',Y.description);set('ytTags',(Y.hashtags&&Y.hashtags.length?Y.hashtags:STD_TAGS).join(' '));
   $('ytTitleN').textContent=($('ytTitle').value.length)+'/100 characters · aim for under 60 so it isn\'t cut off';$('ytDescN').textContent=$('ytDesc').value.length+'/5000';
   const o=$('ytOpts');o.replaceChildren();(Y.options||[]).forEach(t=>{const b=el('button',{type:'button',textContent:t});b.onclick=()=>{S.yt={...(S.yt||{}),title:t};saveProj({yt:S.yt});paintYt();};o.append(b);});
   const k=$('ytKw');k.replaceChildren();(Y.keywords||[]).forEach(w=>k.append(el('span',{textContent:w})));}
@@ -799,7 +800,7 @@ EPISODE TITLE ON SCREEN: ${[S.screenTitle?.line1,S.screenTitle?.line2].filter(Bo
 SCRIPT:
 ${script.slice(0,12000)}`,{modelTier:'complex'});
     if(!r||!r.title)throw {message:'The answer came back in an unexpected format. Try again.'};
-    S.yt={keywords:r.keywords||[],options:r.options||[],title:r.title,description:r.description||'',hashtags:(r.hashtags||[]).map(t=>String(t).startsWith('#')?t:'#'+t)};saveProj({yt:S.yt});paintYt();status('ytStat','Done. Click another title option to use it, or edit anything.');}
+    S.yt={keywords:r.keywords||[],options:r.options||[],title:r.title,description:r.description||'',hashtags:STD_TAGS.slice()};saveProj({yt:S.yt});paintYt();status('ytStat','Done. Click another title option to use it, or edit anything.');}
   catch(e){status('ytStat',e.code==='rate_limited'?'Too many requests. Wait a moment and try again.':(e.message||'Something went wrong.'),true);}finally{$('ytGen').disabled=false;}};
 paintYt();
 /* saved wallpapers: the loop + its colour variant, with a snapshot */
