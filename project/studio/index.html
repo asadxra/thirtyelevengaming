@@ -2,6 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Cinzel:wght@700;800&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Manrope:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap">
 <style>
+@font-face{font-family:"Good Matcha";src:url("GoodMatcha.otf") format("opentype");font-display:swap}
 /* Layout: airy sidebar on the page ground + floating rounded workspace cards; warm sand palette, dune-night dark mode */
 :root{
   --ink:#241d18;--ink2:#2e2620;--inkline:#3a3028;--inkfg:#efe4d6;--inkmuted:#a8988a;--sand:#d8b994;
@@ -247,6 +248,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
       <label for="capSize">Size</label><div class="row"><input type="range" id="capSize" min="36" max="120" step="1" style="flex:1"><output id="capSizeO" class="fixed" style="min-width:52px"></output></div>
       <label for="capY">Position</label><div class="row"><input type="range" id="capY" min="55" max="95" step="1" style="flex:1"><output id="capYO" class="fixed" style="min-width:52px"></output></div>
       <span class="lbl gradrow" style="margin:0">Gradient</span><div class="grads gradrow" id="grads" role="group" aria-label="Gradient colours"></div>
+      <label for="capFont">Font</label><div class="seg" id="capFont" role="group" aria-label="Caption font"><button data-f="fredoka">Fredoka</button><button data-f="matcha" style="font-family:'Good Matcha',sans-serif">Good Matcha</button></div>
       <label for="capHi" class="hirow">Highlight colour</label><input type="color" id="capHi" class="hirow" style="width:60px;height:32px;border:1px solid var(--line);border-radius:8px;padding:2px;background:none">
       <label for="capUp">Capitals</label><input type="checkbox" id="capUp" style="width:18px;height:18px;accent-color:var(--accent)">
     </div></div>
@@ -590,7 +592,7 @@ const GRADS={sunset:{name:'Sunset',c:['#fe9f1b','#f76e49','#ff2063','#fd56cb','#
   violet:{name:'Neon violet',c:['#b48cff','#8a5cff','#d66bff','#ff7ad9','#e6d8ff']},mint:{name:'Mint',c:['#5ff2b0','#2fd6a0','#3ac9e0','#a8ffd8','#e0fff1']},
   gold:{name:'Gold',c:['#ffe28a','#ffc94a','#e6a33a','#fff0b8','#ffd86b']},rose:{name:'Rose',c:['#ffb3c7','#ff7aa2','#ff4f86','#ffc9d8','#ffe3ea']}};
 const gradStops=()=>{const g=(GRADS[capC().grad]||GRADS.sunset).c;return [[0,g[0]],[0.1,g[1]],[0.2,g[2]],[0.3,g[3]],[0.4,g[4]],[0.5,g[0]],[0.505,'#ffffff'],[1,'#ffffff']];};
-const CAPFONT='"Fredoka", "Bricolage Grotesque", system-ui, sans-serif';
+const CAPFONTS={fredoka:'"Fredoka", "Bricolage Grotesque", system-ui, sans-serif',matcha:'"Good Matcha", "Fredoka", system-ui, sans-serif'};const capFont=()=>CAPFONTS[capC().font]||CAPFONTS.fredoka;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function capGroups(words,max){const out=[];let cur=[];words.forEach((w,i)=>{cur.push(i);const len=cur.map(j=>words[j].text).join(' ').length;if(cur.length>=max||len>=26||/[.!?,;:]$/.test(w.text)){out.push(cur);cur=[];}});if(cur.length)out.push(cur);return out;}
 function sceneWords(s){const timed=Array.isArray(s.words)&&s.words.length?s.words:null;
@@ -604,7 +606,7 @@ function drawCaption(x,s,t){const C=capC();const words=sceneWords(s);if(!words.l
   x.save();x.textBaseline='middle';
   const g0=x.createLinearGradient(0,H*0.68,0,H);g0.addColorStop(0,'rgba(10,5,25,0)');g0.addColorStop(1,'rgba(10,5,25,.55)');x.fillStyle=g0;x.fillRect(0,H*0.68,W,H*0.32);
   x.shadowColor='rgba(0,0,0,0.69)';x.shadowBlur=12.5*U;x.shadowOffsetY=3.75*U;
-  const st=C.st,acc=C.hi;const F=(sz,w)=>(w||700)+' '+sz+'px '+(st==='genshin'?'"Cinzel", serif':CAPFONT);
+  const st=C.st,acc=C.hi;const F=(sz,w)=>(w||700)+' '+sz+'px '+(st==='genshin'?'"Cinzel", serif':capFont());
   const bw=6*U,border=(txt,px,py)=>{x.save();x.shadowColor='transparent';x.lineJoin='round';x.miterLimit=2;x.lineWidth=bw*2;x.strokeStyle='#000';x.strokeText(txt,px,py);x.restore();};
   if(st==='one'){x.font=F(C.size*U);let sz=C.size*U;const tw=x.measureText(disp(words[cur])).width;if(tw>maxW){sz*=maxW/tw;x.font=F(sz);}x.textAlign='center';border(disp(words[cur]),W/2,cy);x.fillStyle='#fff';x.fillText(disp(words[cur]),W/2,cy);x.restore();return;}
   let groups=capGroups(words,st==='pop'?1:4);
@@ -625,10 +627,12 @@ function drawCaption(x,s,t){const C=capC();const words=sceneWords(s);if(!words.l
     x.restore();xx+=ww+gap;});
   x.restore();}
 Object.entries(GRADS).forEach(([k,g])=>{const b=el('button',{type:'button',title:g.name,ariaLabel:g.name,style:'background:linear-gradient(90deg,'+g.c.join(',')+')'});b.dataset.g=k;b.onclick=()=>setCap({grad:k});$('grads').append(b);});
-function paintCap(){const C=capC();document.querySelectorAll('#grads button').forEach(b=>b.classList.toggle('on',b.dataset.g===C.grad));document.querySelectorAll('.gradrow').forEach(e=>e.hidden=C.st!=='gradient');document.querySelectorAll('.hirow').forEach(e=>e.hidden=C.st==='gradient'||C.st==='one');document.querySelectorAll('#capst button').forEach(b=>b.classList.toggle('on',b.dataset.cst===C.st));
+function paintCap(){const C=capC();document.querySelectorAll('#capFont button').forEach(b=>b.classList.toggle('on',b.dataset.f===(C.font||'fredoka')));document.querySelectorAll('#grads button').forEach(b=>b.classList.toggle('on',b.dataset.g===C.grad));document.querySelectorAll('.gradrow').forEach(e=>e.hidden=C.st!=='gradient');document.querySelectorAll('.hirow').forEach(e=>e.hidden=C.st==='gradient'||C.st==='one');document.querySelectorAll('#capst button').forEach(b=>b.classList.toggle('on',b.dataset.cst===C.st));
   $('capSize').value=C.size;$('capSizeO').textContent=C.size+' px';$('capY').value=C.y;$('capYO').textContent=C.y+'%';$('capHi').value=C.hi;$('capUp').checked=!!C.upper;}
 function setCap(p){S.cap=Object.assign(capC(),p);paintCap();saveProj({cap:S.cap});}
 document.querySelectorAll('#capst button').forEach(b=>b.onclick=()=>setCap({st:b.dataset.cst}));
+document.querySelectorAll('#capFont button').forEach(b=>b.onclick=()=>setCap({font:b.dataset.f}));
+try{document.fonts.load('700 40px "Good Matcha"');}catch(e){}
 $('capSize').oninput=()=>setCap({size:+$('capSize').value});$('capY').oninput=()=>setCap({y:+$('capY').value});
 $('capHi').oninput=()=>setCap({hi:$('capHi').value});$('capUp').onchange=()=>setCap({upper:$('capUp').checked});
 function level(t){if(P.an&&P.playing){P.an.getByteTimeDomainData(P.buf);let m=0;for(const v of P.buf)m=Math.max(m,Math.abs(v-128));return Math.min(1,m/60);}

@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');const fs=require('fs');const R=__dirname;
 (async()=>{const br=await chromium.launch();const p=await br.newPage({viewport:{width:1300,height:800}});
  await p.addInitScript(()=>{window.requestAnimationFrame=()=>0;});
- await p.goto('file://'+R+'/index.html#scenes');await p.evaluate(async()=>{await Promise.all(['700 100px Fredoka','600 100px Fredoka','500 20px "JetBrains Mono"'].map(f=>document.fonts.load(f)));await document.fonts.ready;});await p.waitForTimeout(1500);
+ await p.goto('file://'+R+'/index.html#scenes');await p.evaluate(async()=>{await Promise.all(['700 100px Fredoka','600 100px Fredoka','700 100px "Good Matcha"','500 20px "JetBrains Mono"'].map(f=>document.fonts.load(f)));await document.fonts.ready;});await p.waitForTimeout(1500);
  const out=await p.evaluate(()=>{
   const W=1280,H=720;const res=[];
   const scene=(blur,zoom,cx,cy,lv)=>{const b=document.createElement('canvas');b.width=1920;b.height=1080;const bx=b.getContext('2d');
@@ -36,7 +36,7 @@ const {chromium}=require('playwright');const fs=require('fs');const R=__dirname;
   // 5 — honest hook: "I'm still not profitable"
   {const [c,x]=scene(6,1.1,960,520);x.fillStyle='rgba(8,4,24,.5)';x.fillRect(0,0,W,H);
    x.save();x.fillStyle='#fff8e8';x.translate(170,190);x.rotate(-.04);x.beginPath();x.roundRect(0,0,940,330,22);x.fill();x.restore();
-   txt(x,'"I\'m still not',230,300,110,'#1a1035',{stroke:0,rot:-.04});txt(x,'profitable."',260,430,120,'#d6336c',{stroke:0,rot:-.04});
+   x.save();const GM=(sz)=>'700 '+sz+'px "Good Matcha", sans-serif';x.translate(640,355);x.rotate(-.04);x.textAlign='center';x.textBaseline='middle';x.font=GM(112);x.fillStyle='#1a1035';x.fillText('"I\'m still not',0,-62);x.font=GM(128);x.fillStyle='#d6336c';x.fillText('profitable."',0,68);x.restore();
    badge(x,'EPISODE 1 · THE BEGINNING',350,580,'#a78bff','#120a33',30);res.push(c.toDataURL('image/png'));}
   return res;});
- out.forEach((d,i)=>fs.writeFileSync(R+'/thumb-'+(i+1)+'.png',Buffer.from(d.split(',')[1],'base64')));await br.close();})();
+ out.forEach((d,i)=>i===4&&fs.writeFileSync(R+'/thumb-5-matcha.png',Buffer.from(d.split(',')[1],'base64')));await br.close();})();
