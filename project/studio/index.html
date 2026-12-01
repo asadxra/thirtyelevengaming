@@ -96,6 +96,7 @@ select{background:var(--panel2);border:1px solid transparent;border-radius:999px
 .msg.ai{background:var(--panel2);border-bottom-left-radius:6px}
 .note{font-size:13px;color:var(--muted);margin-top:14px;line-height:1.6}
 .view[hidden]{display:none!important}
+.titlecard{margin-bottom:16px;padding:16px 18px}.tgrid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center}.tgrid label{margin:0}
 .player{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:16/9;max-width:100%;background:#1a1045;box-shadow:var(--shadow)}
 .player canvas{width:100%;height:100%;display:block}
 .pbar{display:flex;gap:12px;align-items:center;margin-top:14px;flex-wrap:wrap}
@@ -111,6 +112,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
 .cbtn{display:flex;gap:8px;align-items:center;border:0;background:var(--ink2);color:var(--inkfg);font:600 12.5px var(--body);padding:8px 14px;border-radius:999px;cursor:pointer}
 .cbtn .dot{width:12px;height:12px;border-radius:50%;background:var(--sand);box-shadow:0 0 0 2px var(--ink)}
 .cpop{position:absolute;right:0;top:calc(100% + 8px);z-index:50;width:min(300px,calc(100vw - 32px));background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 18px 40px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:12px}
+.cpop[hidden]{display:none!important}
 .presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .pre{border:2px solid transparent;border-radius:12px;padding:8px 6px;background:var(--panel2);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font:600 12px var(--body);color:var(--fg)}
 .pre.on{border-color:var(--accent)}
@@ -185,6 +187,11 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
   </div>
   <div class="grid2">
     <div>
+      <div class="card titlecard"><span class="lbl">Screen title · all scenes</span>
+        <div class="tgrid"><label for="tLabel">Episode label</label><input type="text" id="tLabel" maxlength="30" placeholder="EPISODE 01">
+        <label for="tLine1">Title line 1</label><input type="text" id="tLine1" maxlength="40" placeholder="HOW IT ALL">
+        <label for="tLine2">Title line 2 (pink)</label><input type="text" id="tLine2" maxlength="40" placeholder="STARTED"></div>
+        <p class="note" style="margin-top:8px">Shown on the right screen in every scene. The episode label and the title are edited separately. Long lines get smaller to fit the screen. Leave both title lines empty to use your script's title.</p></div>
       <div class="player"><canvas id="stage" width="1920" height="1080" aria-label="Scene preview: the cat at the desk, your waveform and the episode title"></canvas></div>
       <div class="pbar"><button class="playbtn" id="pp" aria-label="Play">&#9654;</button><span class="now" id="nowlbl">Pick a scene to play</span><div class="prog"><i id="progbar"></i></div></div>
       <div class="row" style="margin-top:14px"><button class="btn" id="render">Request video render</button><button class="btn ghost" id="genAll">Generate all missing voices</button></div>
@@ -410,11 +417,13 @@ const P={id:null,playing:false,t:0,last:0,dur:0,audio:null,an:null,buf:null};
 const stage=$('stage'),sctx=stage.getContext('2d');
 let actx=null;
 function sceneDur(s){if(s.dur>0)return s.dur;const w=(s.text||'').trim().split(/\s+/).filter(Boolean).length;return Math.max(3,w/140*60+0.8);}
-function titleLines(){const t=(S.script?.title||'How it all started').toUpperCase();const w=t.split(' ');const mid=w.length<=4?w.length-1:Math.ceil(w.length/2);return [w.slice(0,mid).join(' '),w.slice(mid).join(' ')];}
-function drawTitle(c,t){const [a,b]=titleLines();const x=1200,y=560;c.save();c.textAlign='center';c.textBaseline='middle';
-  c.fillStyle='#a78bff';c.font='500 18px JetBrains Mono, monospace';c.fillText('EPISODE 01',x,y-62);
-  c.shadowColor='#a78bff';c.shadowBlur=18;c.fillStyle='#f1ebff';c.font='800 40px Archivo, sans-serif';c.fillText(a,x,y-12,300);
-  c.fillStyle='#ff9be3';c.shadowColor='#ff7ad9';c.fillText(b,x,y+40,300);c.restore();}
+function titleLines(){const T=S.screenTitle||{};if((T.line1||'').trim()||(T.line2||'').trim())return [(T.line1||'').trim().toUpperCase(),(T.line2||'').trim().toUpperCase()];
+  const t=(S.script?.title||'How it all started').toUpperCase();const w=t.split(' ');const mid=w.length<=4?w.length-1:Math.ceil(w.length/2);return [w.slice(0,mid).join(' '),w.slice(mid).join(' ')];}
+function fitText(c,txt,x,y,maxW,size,weight,fam){let f=size;const set=()=>c.font=`${weight} ${f}px ${fam}`;set();while(f>14&&c.measureText(txt).width>maxW){f-=1;set();}c.fillText(txt,x,y);}
+function drawTitle(c,t){const [a,b]=titleLines();const T=S.screenTitle||{};const lab=(T.label==null||T.label===''?'EPISODE 01':T.label).toUpperCase();const x=1200,y=560;c.save();c.textAlign='center';c.textBaseline='middle';
+  c.fillStyle='#a78bff';fitText(c,lab,x,y-62,290,18,500,'JetBrains Mono, monospace');
+  c.shadowColor='#a78bff';c.shadowBlur=18;c.fillStyle='#f1ebff';fitText(c,a,x,y-12,290,40,800,'Archivo, sans-serif');
+  c.fillStyle='#ff9be3';c.shadowColor='#ff7ad9';fitText(c,b,x,y+40,290,40,800,'Archivo, sans-serif');c.restore();}
 function drawCaption(c,s,t){const timed=Array.isArray(s.words)&&s.words.length?s.words:null;
   const words=timed?timed.map(w=>w.text):(s.text||'').split(/\s+/).filter(Boolean);if(!words.length)return;
   let idx;if(timed){idx=-1;for(let k=0;k<timed.length;k++){if(timed[k].start<=t)idx=k;else break;}if(idx<0)return;}
@@ -472,6 +481,9 @@ Designer:`);
 $('ask').addEventListener('keydown',e=>{if(e.key==='Enter')$('send').click();});
 
 /* boot */
+['tLabel','tLine1','tLine2'].forEach(id=>$(id).addEventListener('input',()=>{S.screenTitle={label:$('tLabel').value,line1:$('tLine1').value,line2:$('tLine2').value};saveProj({screenTitle:S.screenTitle});}));
+function paintTitleInputs(){const T=S.screenTitle||{};[['tLabel','label'],['tLine1','line1'],['tLine2','line2']].forEach(([id,k])=>{if(document.activeElement!==$(id))$(id).value=T[k]||'';});}
+paintTitleInputs();
 $('voiceName').value=S.voiceName;$('voiceName').onchange=()=>{S.voiceName=$('voiceName').value.trim()||'Erika 2';voiceCache=null;saveProj({voiceName:S.voiceName});};
 paintSeg('len','length');paintSeg('quality','quality');renderSwatches();applyWall();renderScript();renderScenes();applyColors(savedUi);
 (async()=>{
@@ -481,7 +493,7 @@ paintSeg('len','length');paintSeg('quality','quality');renderSwatches();applyWal
   db=await c.use('db');
   if(!db){status('wstat','Saving is not available in this view. Your work stays in this tab only.');return;}
   const t=setTimeout(()=>status('wstat','Still loading your saved work…'),10000);
-  proj().onSnapshot(d=>{clearTimeout(t);if(d.exists){const v=d.data();S={...S,...v};if(document.activeElement!==$('story'))$('story').value=S.story||'';if(document.activeElement!==$('voiceName'))$('voiceName').value=S.voiceName||'Erika 2';if(S.ui&&!document.activeElement?.matches?.('input[type=color]'))applyColors(S.ui);paintSeg('len','length');paintSeg('quality','quality');renderScript();renderSwatches();applyWall();}status('wstat','');},e=>status('wstat','Could not load saved work: '+(e.message||e.code),true));
+  proj().onSnapshot(d=>{clearTimeout(t);if(d.exists){const v=d.data();S={...S,...v};if(document.activeElement!==$('story'))$('story').value=S.story||'';if(document.activeElement!==$('voiceName'))$('voiceName').value=S.voiceName||'Erika 2';paintTitleInputs();if(S.ui&&!document.activeElement?.matches?.('input[type=color]'))applyColors(S.ui);paintSeg('len','length');paintSeg('quality','quality');renderScript();renderSwatches();applyWall();}status('wstat','');},e=>status('wstat','Could not load saved work: '+(e.message||e.code),true));
   db.collection('scenes').orderBy('order').onSnapshot(q=>{scenes=q.docs.map(d=>({id:d.id,...d.data()}));renderScenes();},e=>status('vstat','Could not load scenes: '+(e.message||e.code),true));
   db.collection('wallpaperRequests').orderBy('at').onSnapshot(q=>{chat=q.docs.map(d=>d.data());renderChat();});
 })();
