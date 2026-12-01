@@ -17,7 +17,7 @@ const proj=JSON.parse(fs.readFileSync(R+'/project/main.json'));
     const s={id:r.id,text:r.text,words:r.words,dur:r.dur};P.dur=r.dur;
     const c=document.getElementById('stage'),x=c.getContext('2d');x.setTransform(window.__sc,0,0,window.__sc,0,0);
     window.WAVEPOS={CX:728,CY:562,HALFW:158,HALFH:72};window.onScreens=(cc)=>{drawWave(cc,1,T,lv);drawTitle(cc,T);};
-    (proj.loop==='calm-window'?drawCalm(x,T):drawNeon(x,T));drawHud(x,T);const last=i===tl.length-1,u=t-(r.dur-Math.min(6,r.dur));if(last&&u>=0)drawEndCard(x,u);else drawCaption(x,s,t);
+    (S.loop==='calm-window'?drawCalm(x,T):drawNeon(x,T));drawHud(x,T);const last=i===tl.length-1,u=t-(r.dur-Math.min(6,r.dur));if(last&&u>=0)drawEndCard(x,u);else drawCaption(x,s,t);
     return c.toDataURL('image/jpeg',0.92).split(',')[1];},{T,lv});
   if(!ff.stdin.write(Buffer.from(data,'base64')))await new Promise(r=>ff.stdin.once('drain',r));
   if((f-a)%300===0)console.error(out,f,((Date.now()-t0)/1000).toFixed(0)+'s');
