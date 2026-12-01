@@ -76,6 +76,14 @@ select{background:var(--panel2);border:1px solid var(--line);border-radius:8px;c
 .msg.ai{background:var(--panel2);border:1px solid var(--line)}
 .note{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.5}
 .view[hidden]{display:none!important}
+.player{position:relative;border-radius:10px;overflow:hidden;aspect-ratio:16/9;max-width:100%;background:#1a1045}
+.player canvas{width:100%;height:100%;display:block}
+.pbar{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.pbar .now{font:500 13px var(--mono);color:var(--muted)}
+.prog{flex:1;min-width:120px;height:6px;background:var(--panel2);border-radius:3px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--accent)}
+.playbtn{width:34px;height:34px;border-radius:50%;border:0;background:var(--accent);color:#fff;cursor:pointer;display:grid;place-items:center;flex:none}
+.scene.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
 
@@ -131,10 +139,11 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
   </div>
   <div class="grid2">
     <div>
-      <div class="preview"><img src="preview.jpg" id="scenePrev" alt="The background: a black cat on a chair in front of two screens in a purple night office"></div>
-      <div class="row" style="margin-top:14px"><button class="btn" id="render">Request video render</button></div>
+      <div class="player"><canvas id="stage" width="1920" height="1080" aria-label="Scene preview: the cat at the desk, your waveform and the episode title"></canvas></div>
+      <div class="pbar"><button class="playbtn" id="pp" aria-label="Play">&#9654;</button><span class="now" id="nowlbl">Pick a scene to play</span><div class="prog"><i id="progbar"></i></div></div>
+      <div class="row" style="margin-top:14px"><button class="btn" id="render">Request video render</button><button class="btn ghost" id="genAll">Generate all missing voices</button></div>
       <p class="status" id="rstat" role="status"></p>
-      <p class="note">Voice takes open on ElevenLabs and their links expire after a few hours. The final render (1080p or 4K, 60 FPS) is done by Claude in your session: click "Request video render", then tell Claude "render my video".</p>
+      <p class="note">Voices are generated automatically for every scene. To hear your voice inside the player, tell Claude "sync my voices" once they're generated: browsers can't load ElevenLabs audio into this page directly, so Claude copies it in. Until then the scene plays silently with captions, and "Listen" links open the take on ElevenLabs (they expire after a few hours). The final render (1080p or 4K, 60 FPS) is done by Claude in your session: click "Request video render", then tell Claude "render my video".</p>
     </div>
     <div>
       <div class="scenes" id="sceneList"><div class="empty">No scenes yet. Send your script here from the Scriptwriter, or add a scene.</div></div>
@@ -164,6 +173,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
 </main>
 </div>
 
+<script src="neonroom.js"></script><script src="waves.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const el=(tag,props={},kids=[])=>{const e=document.createElement(tag);Object.assign(e,props);kids.forEach(k=>e.append(k));return e;};
@@ -237,7 +247,7 @@ $('toScenes').onclick=async()=>{
   if(!db){status('wstat','Saving scenes is not available in this view.',true);return;}
   try{for(const s of scenes)await db.collection('scenes').doc(s.id).delete();
     for(let i=0;i<paras.length;i++)await db.collection('scenes').doc('s'+String(i).padStart(3,'0')+'_'+Date.now().toString(36)).set({order:i,ts:paras[i].ts,text:paras[i].text,status:'empty',takes:[],chosen:0});
-    status('wstat',paras.length+' scenes sent to the Scene Editor.');location.hash='scenes';}
+    status('wstat',paras.length+' scenes sent to the Scene Editor. Generating voices…');location.hash='scenes';setTimeout(genAllMissing,1500);}
   catch(e){status('wstat','Could not create scenes: '+(e.message||e.code),true);}
 };
 
@@ -250,11 +260,13 @@ function renderScenes(){const list=$('sceneList');list.replaceChildren();
     ts.onchange=()=>db.collection('scenes').doc(s.id).update({ts:ts.value});
     const pill=el('span',{className:'pill'+(s.status==='ready'?' ok':s.status==='busy'?' busy':''),textContent:s.status==='ready'?'Voice ready':s.status==='busy'?'Generating…':'No voice yet'});
     const del=el('button',{className:'btn ghost small',textContent:'Remove'});del.onclick=()=>db.collection('scenes').doc(s.id).delete();
-    const ta=el('textarea',{value:s.text||'',ariaLabel:'Text of scene '+(i+1)});ta.onchange=()=>db.collection('scenes').doc(s.id).update({text:ta.value,status:'empty',takes:[]});
-    const pick=el('select',{className:'pick',ariaLabel:'Pick a part of the script'});pick.onchange=()=>{const p=allParas()[+pick.value];if(p){ta.value=p.text;ts.value=p.ts;db.collection('scenes').doc(s.id).update({text:p.text,ts:p.ts,status:'empty',takes:[]});}};
+    const ta=el('textarea',{value:s.text||'',ariaLabel:'Text of scene '+(i+1)});ta.onchange=()=>db.collection('scenes').doc(s.id).update({text:ta.value,status:'empty',takes:[],audio:null}).then(()=>{if(ta.value.trim())genVoice({...s,text:ta.value},ta.value);});
+    const pick=el('select',{className:'pick',ariaLabel:'Pick a part of the script'});pick.onchange=()=>{const p=allParas()[+pick.value];if(p){ta.value=p.text;ts.value=p.ts;db.collection('scenes').doc(s.id).update({text:p.text,ts:p.ts,status:'empty',takes:[],audio:null}).then(()=>genVoice({...s,text:p.text},p.text));}};
     const gen=el('button',{className:'btn small',textContent:s.status==='ready'?'Regenerate voice':'Generate voice',disabled:s.status==='busy'});gen.onclick=()=>genVoice(s,ta.value);
     const takes=el('div',{className:'takes'});(s.takes||[]).forEach((u,k)=>{if(typeof u==='string'&&u.startsWith('https://'))takes.append(el('a',{href:u,target:'_blank',rel:'noopener',textContent:'Listen to take '+(k+1)}));});
-    list.append(el('div',{className:'scene'},[el('div',{className:'hd'},[el('span',{className:'n',textContent:'SCENE '+(i+1)}),ts,pill,el('span',{className:'spacer',style:'flex:1'}),del]),ta,el('div',{className:'row'},[pick,gen]),takes]));});
+    if(s.audio)takes.prepend(el('span',{className:'pill ok',textContent:'Voice in player',style:'margin-right:12px'}));
+    const play=el('button',{className:'playbtn',ariaLabel:(P.id===s.id&&P.playing?'Pause':'Play')+' scene '+(i+1),textContent:P.id===s.id&&P.playing?'❚❚':'▶'});play.onclick=()=>toggleScene(s);
+    list.append(el('div',{className:'scene'+(P.id===s.id?' active':'')},[el('div',{className:'hd'},[play,el('span',{className:'n',textContent:'SCENE '+(i+1)}),ts,pill,el('span',{className:'spacer',style:'flex:1'}),del]),ta,el('div',{className:'row'},[pick,gen]),takes]));});
   fillPickers();}
 $('addScene').onclick=async()=>{if(!db){status('vstat','Saving scenes is not available in this view.',true);return;}
   const last=scenes[scenes.length-1];await db.collection('scenes').doc('s'+String(scenes.length).padStart(3,'0')+'_'+Date.now().toString(36)).set({order:(last?.order??-1)+1,ts:'',text:'',status:'empty',takes:[],chosen:0});};
@@ -271,7 +283,7 @@ async function genVoice(s,text){
       if(res.all_completed||res.has_failures)break;}
     const urls=(res?.generations||[]).filter(g=>g.status==='completed').map(g=>g.content_url).filter(u=>typeof u==='string'&&u.startsWith('https://'));
     if(!urls.length)throw {message:'The voice could not be generated. Try again.'};
-    await ref.update({status:'ready',takes:urls,flowId:start.flow_id,generatedAt:Date.now()});status('vstat','Voice ready. Listen to the takes under the scene.');}
+    await ref.update({status:'ready',takes:urls,flowId:start.flow_id,generatedAt:Date.now(),audio:null});status('vstat','Voice ready. Listen to the takes under the scene.');}
   catch(e){await ref.update({status:'empty'}).catch(()=>{});
     status('vstat',e.code==='server_not_connected'?'Add the ElevenLabs connector in claude.ai Settings → Connectors.':e.code==='needs_reauth'?'Reconnect ElevenLabs in claude.ai Settings → Connectors.':(e.message||'Voice generation failed.'),true);}
 }
@@ -280,10 +292,58 @@ $('render').onclick=async()=>{if(!db)return;if(!scenes.length){status('rstat','A
   await db.collection('renderRequests').add({quality:S.quality,fps:60,wallpaper:S.wallpaper,scenes:scenes.map(s=>({ts:s.ts,text:s.text,takes:s.takes||[]})),requestedAt:Date.now()});
   status('rstat',`Render requested (${S.quality}, 60 FPS).`+(missing?` ${missing} scene(s) have no voice yet; Claude will generate those.`:'')+' Now tell Claude in your session: "render my video".');};
 
+let genRunning=false;
+async function genAllMissing(){if(genRunning)return;genRunning=true;try{
+  for(const s of [...scenes]){const cur=scenes.find(x=>x.id===s.id);if(!cur||cur.status==='ready'||cur.status==='busy'||!(cur.text||'').trim())continue;await genVoice(cur,cur.text);if(!mcp)break;}
+  status('vstat','All scenes have a voice.');}finally{genRunning=false;}}
+$('genAll').onclick=genAllMissing;
+
+/* scene player: live neon room + waveform + title + captions */
+const P={id:null,playing:false,t:0,last:0,dur:0,audio:null,an:null,buf:null};
+const stage=$('stage'),sctx=stage.getContext('2d');
+let actx=null;
+function sceneDur(s){const w=(s.text||'').trim().split(/\s+/).filter(Boolean).length;return Math.max(3,w/140*60+0.8);}
+function titleLines(){const t=(S.script?.title||'How it all started').toUpperCase();const w=t.split(' ');const mid=w.length<=4?w.length-1:Math.ceil(w.length/2);return [w.slice(0,mid).join(' '),w.slice(mid).join(' ')];}
+function drawTitle(c,t){const [a,b]=titleLines();const x=1200,y=560;c.save();c.textAlign='center';c.textBaseline='middle';
+  c.fillStyle='#a78bff';c.font='500 18px JetBrains Mono, monospace';c.fillText('EPISODE 01',x,y-62);
+  c.shadowColor='#a78bff';c.shadowBlur=18;c.fillStyle='#f1ebff';c.font='800 40px Archivo, sans-serif';c.fillText(a,x,y-12,300);
+  c.fillStyle='#ff9be3';c.shadowColor='#ff7ad9';c.fillText(b,x,y+40,300);c.restore();}
+function drawCaption(c,s,t){const words=(s.text||'').split(/\s+/).filter(Boolean);if(!words.length)return;
+  const dur=P.dur||sceneDur(s);const per=dur/words.length;const idx=Math.min(words.length-1,Math.floor(t/per));
+  const start=Math.floor(idx/8)*8;const chunk=words.slice(start,start+8);
+  c.save();const g=c.createLinearGradient(0,800,0,1080);g.addColorStop(0,'rgba(10,5,25,0)');g.addColorStop(1,'rgba(10,5,25,.8)');c.fillStyle=g;c.fillRect(0,800,1920,280);
+  c.font='900 60px Archivo, sans-serif';c.textBaseline='middle';const sp=c.measureText(' ').width;
+  const widths=chunk.map(w=>c.measureText(w).width);let total=widths.reduce((a,b)=>a+b,0)+sp*(chunk.length-1);let x=960-total/2;
+  chunk.forEach((w,k)=>{const shown=start+k<=idx;c.globalAlpha=shown?1:0;c.fillStyle='#fff';c.shadowColor='#000';c.shadowBlur=24;c.fillText(w,x,960);x+=widths[k]+sp;});c.restore();}
+function level(t){if(P.an&&P.playing){P.an.getByteTimeDomainData(P.buf);let m=0;for(const v of P.buf)m=Math.max(m,Math.abs(v-128));return Math.min(1,m/60);}
+  return P.playing?0.35+0.3*Math.abs(Math.sin(t*7)*Math.sin(t*2.3)):0.05;}
+function frame(now){const dt=P.last?(now-P.last)/1000:0;P.last=now;
+  const s=scenes.find(x=>x.id===P.id);
+  if(P.playing){P.t=P.audio?P.audio.currentTime:P.t+dt;if(!P.audio&&P.t>=P.dur)stopScene(true);}
+  const tt=now/1000;window.WAVEPOS={CX:728,CY:562,HALFW:158,HALFH:72};const a=level(tt);
+  window.onScreens=(c)=>{drawWave(c,1,tt,a);drawTitle(c,tt);};
+  try{drawNeon(sctx,tt);}catch(e){}
+  if(s)drawCaption(sctx,s,P.t);
+  $('progbar').style.width=(P.dur?Math.min(100,P.t/P.dur*100):0)+'%';
+  requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+function paintPlay(){const s=scenes.find(x=>x.id===P.id);const i=scenes.indexOf(s);$('pp').textContent=P.playing?'❚❚':'▶';$('pp').ariaLabel=P.playing?'Pause':'Play';
+  $('nowlbl').textContent=s?`Scene ${i+1}${s.ts?' · '+s.ts:''}${s.audio?'':' · no voice in player yet'}`:'Pick a scene to play';renderScenes();}
+function stopScene(ended){P.playing=false;if(P.audio)P.audio.pause();if(ended){P.t=0;if(P.audio)P.audio.currentTime=0;}paintPlay();}
+function loadScene(s){if(P.audio){P.audio.pause();P.audio=null;P.an=null;}P.id=s.id;P.t=0;P.dur=sceneDur(s);
+  if(typeof s.audio==='string'&&(s.audio.startsWith('/_blob/')||s.audio.startsWith('https://'))){const au=new Audio(s.audio);au.crossOrigin='anonymous';P.audio=au;
+    au.onloadedmetadata=()=>{if(isFinite(au.duration))P.dur=au.duration;};au.onended=()=>stopScene(true);
+    au.onerror=()=>{P.audio=null;status('vstat','The voice for this scene could not load. It plays silently.',true);};
+    try{actx=actx||new AudioContext();const src=actx.createMediaElementSource(au);P.an=actx.createAnalyser();P.an.fftSize=512;P.buf=new Uint8Array(P.an.fftSize);src.connect(P.an);P.an.connect(actx.destination);}catch(e){P.an=null;}}}
+function toggleScene(s){if(P.id!==s.id){loadScene(s);P.playing=false;}
+  if(P.playing){stopScene(false);return;}
+  P.playing=true;if(actx&&actx.state==='suspended')actx.resume();if(P.audio)P.audio.play().catch(()=>{P.audio=null;});P.last=0;paintPlay();}
+$('pp').onclick=()=>{const s=scenes.find(x=>x.id===P.id)||scenes[0];if(s)toggleScene(s);};
+
 /* wallpaper */
 function renderSwatches(){const box=$('swatches');box.replaceChildren();
   VARIANTS.forEach(v=>{const b=el('button',{className:'sw'+(S.wallpaper===v.id?' on':''),type:'button'},[el('img',{src:'preview.jpg',alt:'',style:'filter:'+v.f}),el('span',{textContent:v.name})]);b.onclick=()=>{S.wallpaper=v.id;saveProj({wallpaper:v.id});applyWall();renderSwatches();};box.append(b);});}
-function applyWall(){const f=(VARIANTS.find(v=>v.id===S.wallpaper)||VARIANTS[0]).f;$('wallPrev').style.filter=f;$('scenePrev').style.filter=f;}
+function applyWall(){const f=(VARIANTS.find(v=>v.id===S.wallpaper)||VARIANTS[0]).f;$('wallPrev').style.filter=f;$('stage').style.filter=f;}
 function renderChat(){const c=$('chat');c.replaceChildren();chat.forEach(m=>c.append(el('div',{className:'msg '+(m.role==='user'?'me':'ai'),textContent:m.text})));c.scrollTop=c.scrollHeight;}
 $('send').onclick=async()=>{const q=$('ask').value.trim();if(!q)return;$('ask').value='';
   if(!db){status('dstat','Saving is not available in this view.',true);return;}

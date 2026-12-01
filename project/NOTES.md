@@ -21,3 +21,4 @@ Rendering: `node project/hook-scene/rec.js scene-blue.html` (from the hook-scene
 - Artifact: https://claude.ai/artifact/YNaw91hUDqtPXqsUDYEbiV (source: project/studio/index.html)
 - Data lives in the artifact db: project/main (story, script, quality, wallpaper), scenes, renderRequests, wallpaperRequests.
 - "Render my video": read latest renderRequests doc, render with project/hook-scene (neon desk, clean bars), 60 FPS, 1080p or 4K.
+- "Sync my voices": for each scene doc with takes[] and no audio, download takes[0] (ElevenLabs content_url), upload to the artifact asset store (Artifact publish asset:true), then ArtifactData update scenes/<id> {audio: <asset url>}. The page's per-scene player plays it.
