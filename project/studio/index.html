@@ -322,6 +322,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
   <p class="sub">3 to 4 YouTube Shorts are planned automatically from every episode: the strongest moments, 30 to 58 seconds each, in 9:16 with the wallpaper reframed around the cat. They are made when you request a video render, or with the button below.</p>
   <div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn" id="shPlan">Plan shorts from this episode</button><button class="btn ghost" id="shRender">Render planned shorts</button></div>
   <p class="note" id="shstat" role="status"></p>
+  <div class="row" style="gap:12px;align-items:center;flex-wrap:wrap;margin:6px 0"><label for="shMargin"><b>Caption side spacing</b></label><input type="range" id="shMargin" min="0" max="240" step="5" style="width:220px"><span id="shMarginV" class="pill"></span><span class="note" style="margin:0">Space left and right of the captions in your shorts. Less space = bigger captions.</span></div>
   <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start;margin:10px 0 18px"><canvas id="shPrev" width="1080" height="1920" style="width:200px;border-radius:14px;background:#000" aria-label="Short preview"></canvas>
     <p class="note" style="max-width:360px">Preview of the Shorts frame with your current wallpaper. Click a planned short to see its opening.</p></div>
   <div id="shlist" class="vlist"><div class="empty">No shorts yet.</div></div>
@@ -839,11 +840,14 @@ function drawShortFrame(c,t,title,sc){const f=SHORT_FOCUS[S.loop]||960;const k=1
   c.translate(540-f*k,0);c.scale(k,k);try{drawLoop(c,t);}catch(e){}c.restore();
   const g=c.createLinearGradient(0,0,0,520);g.addColorStop(0,'rgba(8,4,24,.85)');g.addColorStop(1,'rgba(8,4,24,0)');c.fillStyle=g;c.fillRect(0,0,1080,520);
   if(title){c.save();c.font='700 86px "Good Matcha", "Fredoka", sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
-    const words=title.toUpperCase().split(' ');const lines=[];let cur='';words.forEach(w=>{const n=cur?cur+' '+w:w;if(c.measureText(n).width>940&&cur){lines.push(cur);cur=w;}else cur=n;});if(cur)lines.push(cur);
+    const words=title.toUpperCase().split(' ');const lines=[];let cur='';words.forEach(w=>{const n=cur?cur+' '+w:w;if(c.measureText(n).width>1080-2*Math.max(shM(),40)&&cur){lines.push(cur);cur=w;}else cur=n;});if(cur)lines.push(cur);
     lines.slice(0,3).forEach((l,i)=>{const y=220+i*100;c.lineWidth=14;c.strokeStyle='#0a0520';c.strokeText(l,540,y);if(i===lines.length-1){const gc=(GRADS[capC().grad]||GRADS.sunset).c,w=c.measureText(l).width,g2=c.createLinearGradient(540-w/2,0,540+w/2,0);gc.forEach((k,j)=>g2.addColorStop(j/(gc.length-1),k));c.fillStyle=g2;}else c.fillStyle='#fff';c.fillText(l,540,y);});c.restore();}
   if(sc){c.save();c.font='600 30px "Fredoka", sans-serif';c.fillStyle='rgba(255,255,255,.7)';c.textAlign='center';c.fillText(sc,540,1820);c.restore();}}
-let shorts=[];
-function paintShortPrev(sh){const c=$('shPrev').getContext('2d');drawShortFrame(c,3.3,sh?sh.hook:(S.screenTitle?(S.screenTitle.line1+' '+S.screenTitle.line2):''),sh?('Short '+sh.n):'');}
+let shorts=[];const shM=()=>{const m=+((S.short||{}).margin);return Number.isFinite(m)?m:60;};
+function drawShortCap(c,k,m){const cy=1080*((capC().y)||80)/100,dw=1080-2*m,dh=Math.round(300*dw/1200);c.drawImage(k,360,cy-150,1200,300,m,1535-dh/2,dw,dh);}
+function paintShortPrev(sh){const c=$('shPrev').getContext('2d');drawShortFrame(c,3.3,sh?sh.hook:(S.screenTitle?(S.screenTitle.line1+' '+S.screenTitle.line2):''),'');
+  const k=document.createElement('canvas');k.width=1920;k.height=1080;const w=[['Then',0,.3],['the',.3,.5],['market',.5,.9],['crashed',.9,1.4]].map(([text,start,end])=>({text,start,end}));P.dur=2;try{drawCaption(k.getContext('2d'),{id:'shprev',text:'Then the market crashed',words:w,dur:2},0.7);}catch(e){}drawShortCap(c,k,shM());$('shMargin').value=shM();$('shMarginV').textContent=shM()+' px';}
+$('shMargin').oninput=()=>{S.short={...(S.short||{}),margin:+$('shMargin').value};paintShortPrev(null);};$('shMargin').onchange=()=>saveProj({short:S.short});
 function renderShorts(){const box=$('shlist');box.replaceChildren();if(!shorts.length){box.append(el('div',{className:'empty',textContent:'No shorts yet. Click "Plan shorts from this episode".'}));return;}
   shorts.forEach(sh=>{const ok=u=>typeof u==='string'&&u.startsWith('/_blob/');const kids=[];
     if(ok(sh.previewUrl)){const v=el('video',{controls:true,preload:'metadata',style:'aspect-ratio:9/16;max-height:420px;background:#000'});v.src=sh.previewUrl;kids.push(v);}
