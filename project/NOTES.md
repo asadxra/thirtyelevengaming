@@ -15,3 +15,8 @@ Rendering: `node project/hook-scene/rec.js scene-blue.html` (from the hook-scene
 - Waveform: style 1 "Clean bars", fitted inside the centre window pane (project/hook-scene/waves.js).
 - Voice: calm biography take (project/voice/hook-calm-biography.mp3).
 - Render: STYLE=1 OUT=<folder> node project/hook-scene/waves-render.js (run from the hook-scene folder).
+
+## Studio dashboard
+- Artifact: https://claude.ai/artifact/YNaw91hUDqtPXqsUDYEbiV (source: project/studio/index.html)
+- Data lives in the artifact db: project/main (story, script, quality, wallpaper), scenes, renderRequests, wallpaperRequests.
+- "Render my video": read latest renderRequests doc, render with project/hook-scene (neon desk, clean bars), 60 FPS, 1080p or 4K.

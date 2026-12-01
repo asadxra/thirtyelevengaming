@@ -5,11 +5,11 @@
 /* Layout: left sidebar menu + main workspace; neon-purple night desk look, light mode = soft lavender daylight */
 :root{
   --bg:#f3f0fb;--panel:#ffffff;--panel2:#ece7fb;--line:#dcd4f5;--fg:#1d1640;--muted:#6b6390;
-  --accent:#6b4dff;--pink:#d6338a;--glow:transparent;
+  --accent:#6b4dff;--pink:#c42a7c;--ok:#1f9a63;--warn:#b5651d;--glow:transparent;
   --display:"Archivo",system-ui,sans-serif;--body:"Inter",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0826;--panel:#150d36;--panel2:#1d1348;--line:#2c2163;--fg:#eee9ff;--muted:#9a90c8;--accent:#a78bff;--pink:#ff7ad9;--glow:rgba(167,139,255,.25);color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0d0826;--panel:#150d36;--panel2:#1d1348;--line:#2c2163;--fg:#eee9ff;--muted:#9a90c8;--accent:#a78bff;--pink:#ff7ad9;--glow:rgba(167,139,255,.25);color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0826;--panel:#150d36;--panel2:#1d1348;--line:#2c2163;--fg:#eee9ff;--muted:#9a90c8;--accent:#a78bff;--pink:#ff7ad9;--ok:#5fe0a0;--warn:#ffb46b;--glow:rgba(167,139,255,.25);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d0826;--panel:#150d36;--panel2:#1d1348;--line:#2c2163;--fg:#eee9ff;--muted:#9a90c8;--accent:#a78bff;--pink:#ff7ad9;--ok:#5fe0a0;--warn:#ffb46b;--glow:rgba(167,139,255,.25);color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font-family:var(--body);margin:0}
 .app{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
@@ -17,7 +17,6 @@ body{background:var(--bg);color:var(--fg);font-family:var(--body);margin:0}
 nav{background:var(--panel);border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;gap:6px}
 @media(max-width:760px){nav{flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--line);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}}
 .brand{font-family:var(--display);font-weight:800;font-size:18px;margin:0 8px 18px;display:flex;gap:8px;align-items:center;width:100%}
-.brand svg{flex:none}
 nav a{display:block;padding:10px 12px;border-radius:8px;color:var(--fg);text-decoration:none;font-weight:500}
 nav a:hover{background:var(--panel2)}
 nav a.on{background:var(--panel2);color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
@@ -28,54 +27,61 @@ nav .grp{font:500 11px var(--mono);letter-spacing:.12em;color:var(--muted);margi
 .toggle button.on{background:var(--panel);color:var(--fg);box-shadow:0 1px 3px #0002}
 main{padding-block:28px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));min-width:0}
 @media(min-width:761px){main{padding-left:36px;padding-right:36px}}
-h1{font-family:var(--display);font-weight:800;font-size:28px;margin:0 0 4px}
-.sub{color:var(--muted);margin:0 0 22px}
-.mock{font:500 11px var(--mono);letter-spacing:.1em;color:var(--pink);border:1px solid var(--pink);border-radius:4px;padding:2px 6px;margin-left:8px;vertical-align:middle}
+h1{font-family:var(--display);font-weight:800;font-size:28px;margin:0 0 4px;text-wrap:balance}
+.sub{color:var(--muted);margin:0 0 22px;max-width:70ch}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0}
-.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
 @media(max-width:1000px){.grid2{grid-template-columns:1fr}}
-label{font:500 12px var(--mono);letter-spacing:.08em;color:var(--muted);display:block;margin-bottom:8px;text-transform:uppercase}
-textarea{width:100%;min-height:300px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--fg);font:15px/1.6 var(--body);padding:14px;resize:vertical}
+label,.lbl{font:500 12px var(--mono);letter-spacing:.08em;color:var(--muted);display:block;margin-bottom:8px;text-transform:uppercase}
+textarea{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--fg);font:15px/1.6 var(--body);padding:12px;resize:vertical}
+#story{min-height:320px}
+input[type=text]{flex:1;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--fg);padding:10px 12px;font:14px var(--body)}
+select{background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--fg);padding:8px;font:13px var(--body);max-width:100%}
 .btn{border:0;background:var(--accent);color:#fff;font:600 14px var(--body);padding:10px 16px;border-radius:8px;cursor:pointer;box-shadow:0 0 18px var(--glow)}
+.btn:disabled{opacity:.5;cursor:default}
 .btn.ghost{background:var(--panel2);color:var(--fg);box-shadow:none;border:1px solid var(--line)}
+.btn.small{padding:6px 10px;font-size:13px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.script p{margin:0 0 12px;line-height:1.6}
+.status{font-size:13px;color:var(--muted);min-height:1.2em}
+.status.err{color:var(--pink)}
+.script .sec{font:600 12px var(--mono);letter-spacing:.1em;color:var(--pink);margin:16px 0 6px}
+.script p{margin:0 0 12px;line-height:1.65}
 .ts{font:500 12px var(--mono);color:var(--accent);margin-right:8px}
-.sec{font:600 12px var(--mono);letter-spacing:.1em;color:var(--pink);margin:16px 0 6px}
-.empty{border:2px dashed var(--line);border-radius:12px;min-height:340px;display:grid;place-items:center;color:var(--muted);text-align:center;padding:20px}
+.empty{border:2px dashed var(--line);border-radius:12px;min-height:200px;display:grid;place-items:center;color:var(--muted);text-align:center;padding:20px}
 .preview{position:relative;border-radius:10px;overflow:hidden;aspect-ratio:16/9;max-width:100%;background:#1a1045}
 .preview img{width:100%;height:100%;object-fit:cover;display:block}
 .scenes{display:flex;flex-direction:column;gap:12px}
-.scene{display:grid;grid-template-columns:90px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px}
-@media(max-width:600px){.scene{grid-template-columns:1fr}}
+.scene{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.scene .hd{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .scene .n{font:600 13px var(--mono);color:var(--accent)}
-.scene .n small{display:block;color:var(--muted);font-weight:500}
-.scene q{display:block;quotes:none;font-size:14px;line-height:1.5;color:var(--fg)}
-.pill{font:500 12px var(--mono);padding:4px 10px;border-radius:20px;white-space:nowrap}
-.ok{background:#3ccf8e22;color:#1f9a63}
-.todo{background:var(--panel);color:var(--muted);border:1px solid var(--line)}
-.settings{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.scene input.tsin{width:70px;flex:none;font:500 13px var(--mono);padding:6px 8px}
+.scene textarea{min-height:80px;font-size:14px;background:var(--panel)}
+.pill{font:500 12px var(--mono);padding:4px 10px;border-radius:20px;white-space:nowrap;border:1px solid var(--line)}
+.pill.ok{color:var(--ok);border-color:currentColor}
+.pill.busy{color:var(--warn);border-color:currentColor}
+.takes a{color:var(--accent);font-size:13px;margin-right:12px}
+.settings{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-end;margin-bottom:18px}
 .seg{display:inline-flex;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:3px}
 .seg button{border:0;background:none;color:var(--muted);font:600 13px var(--body);padding:6px 12px;border-radius:6px;cursor:pointer}
 .seg button.on{background:var(--accent);color:#fff}
-.fixed{font:500 13px var(--mono);color:var(--muted)}
-.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
-.sw{border-radius:10px;overflow:hidden;border:2px solid var(--line);cursor:pointer;background:var(--panel)}
+.fixed{font:500 13px var(--mono);color:var(--fg);padding:8px 0;display:block}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.sw{border-radius:10px;overflow:hidden;border:2px solid var(--line);cursor:pointer;background:var(--panel);padding:0;text-align:left;color:var(--fg);font:inherit}
 .sw.on{border-color:var(--accent)}
 .sw img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
 .sw span{display:block;padding:8px 10px;font-size:13px;font-weight:500}
-.chat{display:flex;flex-direction:column;gap:10px;margin-top:14px}
-.msg{padding:10px 14px;border-radius:10px;font-size:14px;line-height:1.5;max-width:90%}
+.chat{display:flex;flex-direction:column;gap:10px;margin-top:14px;max-height:360px;overflow:auto}
+.msg{padding:10px 14px;border-radius:10px;font-size:14px;line-height:1.5;max-width:90%;white-space:pre-wrap}
 .msg.me{background:var(--accent);color:#fff;align-self:flex-end}
 .msg.ai{background:var(--panel2);border:1px solid var(--line)}
-input[type=text]{flex:1;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--fg);padding:10px 12px;font:14px var(--body)}
+.note{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.5}
 .view[hidden]{display:none!important}
-button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
 
 <div class="app">
 <nav>
-  <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26"><path d="M4 22 V9 L8 3 L11 9 h4 L18 3 L22 9 V22 Z" fill="var(--accent)"/><circle cx="10" cy="14" r="1.5" fill="var(--bg)"/><circle cx="16" cy="14" r="1.5" fill="var(--bg)"/></svg>Cat Desk Studio</div>
+  <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M4 22 V9 L8 3 L11 9 h4 L18 3 L22 9 V22 Z" fill="var(--accent)"/><circle cx="10" cy="14" r="1.5" fill="var(--bg)"/><circle cx="16" cy="14" r="1.5" fill="var(--bg)"/></svg>Cat Desk Studio</div>
   <a href="#home" data-v="home">Home</a>
   <div class="grp">MENU</div>
   <a href="#scriptwriter" data-v="scriptwriter">Scriptwriter</a>
@@ -86,83 +92,72 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{
 </nav>
 
 <main>
-<!-- HOME -->
 <section class="view" id="v-home">
   <h1>Home</h1><p class="sub">Empty for now. You'll add things here later.</p>
   <div class="empty">Your space. Nothing here yet.</div>
 </section>
 
-<!-- SCRIPTWRITER -->
 <section class="view" id="v-scriptwriter">
-  <h1>Scriptwriter <span class="mock">PREVIEW</span></h1>
-  <p class="sub">Write your story in your own words on the left. Claude turns it into a 10–15 minute script with a hook, timestamps and a strong ending.</p>
+  <h1>Scriptwriter</h1>
+  <p class="sub">Write your story in your own words, as messy as you like. Claude turns it into a 10–15 minute script with a hook, timestamps and a strong ending, in a calm biography voice.</p>
   <div class="grid2">
     <div class="card">
       <label for="story">Your story</label>
-      <textarea id="story">I was 19 and working at a supermarket. A coworker showed me his phone during lunch break, a stock app, green numbers. I had never heard of it. That night I couldn't sleep...</textarea>
-      <div class="row" style="margin-top:12px"><button class="btn">Write full script</button>
-        <div class="seg" role="group" aria-label="Length"><button>10 min</button><button class="on">12 min</button><button>15 min</button></div></div>
+      <textarea id="story" placeholder="Example: I was 19 and working at a supermarket. A coworker showed me a stock app during lunch break. I had never heard of it. That night I couldn't sleep…"></textarea>
+      <div class="row" style="margin-top:12px">
+        <div class="seg" id="len" role="group" aria-label="Length"><button data-v="10">10 min</button><button data-v="12">12 min</button><button data-v="15">15 min</button></div>
+        <button class="btn" id="write">Write full script</button>
+      </div>
+      <p class="status" id="wstat" role="status"></p>
     </div>
     <div class="card script">
-      <label>Generated script · example</label>
-      <div class="sec">HOOK</div>
-      <p><span class="ts">00:00</span>Three years ago, I didn't know what a stock was. Today, I trade every single day. This is how it all started.</p>
-      <div class="sec">PART 1 · THE LUNCH BREAK</div>
-      <p><span class="ts">00:12</span>I was nineteen, stacking shelves at a supermarket. Nothing about that day felt special…</p>
-      <p><span class="ts">01:40</span>Then a coworker turned his phone toward me. Green numbers. I had no idea what I was looking at.</p>
-      <div class="sec">PART 2 · THE SLEEPLESS NIGHT</div>
-      <p><span class="ts">03:05</span>That night I couldn't sleep…</p>
-      <div class="sec">ENDING</div>
-      <p><span class="ts">11:30</span>…and that's where the real journey began. Next episode: my first trade.</p>
-      <div class="row"><button class="btn ghost">Send to Scene Editor</button><button class="btn ghost">Rewrite hook</button></div>
+      <span class="lbl">Script</span>
+      <div id="script"><div class="empty">Your script appears here after you click "Write full script".</div></div>
+      <div class="row" id="scriptActions" hidden style="margin-top:8px">
+        <button class="btn" id="toScenes">Send to Scene Editor</button>
+        <button class="btn ghost" id="rehook">Rewrite hook</button>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- SCENE EDITOR -->
 <section class="view" id="v-scenes">
-  <h1>Scene Editor <span class="mock">PREVIEW</span></h1>
+  <h1>Scene Editor</h1>
   <p class="sub">One scene per timestamp. The background never changes. Pick a part of the script for each scene and generate your voice for it.</p>
   <div class="settings">
-    <div><label>Quality</label><div class="seg" role="group" aria-label="Quality"><button class="on">1080p</button><button>4K</button></div></div>
-    <div><label>Frame rate</label><span class="fixed">60 FPS · always</span></div>
-    <div><label>Voice</label><span class="fixed">Erika 2 · calm storytelling</span></div>
+    <div><span class="lbl">Quality</span><div class="seg" id="quality" role="group" aria-label="Quality"><button data-v="1080p">1080p</button><button data-v="4K">4K</button></div></div>
+    <div><span class="lbl">Frame rate</span><span class="fixed">60 FPS</span></div>
+    <div><span class="lbl">Voice</span><span class="fixed">Erika 2 · calm storytelling</span></div>
   </div>
   <div class="grid2">
-    <div class="preview"><img src="preview.jpg" alt="Current scene preview: cat on a chair in front of two screens"></div>
-    <div class="scenes">
-      <div class="scene"><div class="n">SCENE 1<small>00:00</small></div><q>Three years ago, I didn't know what a stock was…</q><span class="pill ok">Voice ready</span></div>
-      <div class="scene"><div class="n">SCENE 2<small>00:12</small></div><q>I was nineteen, stacking shelves at a supermarket…</q><span class="pill ok">Voice ready</span></div>
-      <div class="scene"><div class="n">SCENE 3<small>01:40</small></div><q>Then a coworker turned his phone toward me…</q><button class="btn">Generate voice</button></div>
-      <div class="scene"><div class="n">SCENE 4<small>03:05</small></div><q style="color:var(--muted)">Pick a part of the script…</q><span class="pill todo">Empty</span></div>
-      <div class="row"><button class="btn ghost">+ Add scene</button><button class="btn">Render video</button></div>
+    <div>
+      <div class="preview"><img src="preview.jpg" id="scenePrev" alt="The background: a black cat on a chair in front of two screens in a purple night office"></div>
+      <div class="row" style="margin-top:14px"><button class="btn" id="render">Request video render</button></div>
+      <p class="status" id="rstat" role="status"></p>
+      <p class="note">Voice takes open on ElevenLabs and their links expire after a few hours. The final render (1080p or 4K, 60 FPS) is done by Claude in your session: click "Request video render", then tell Claude "render my video".</p>
+    </div>
+    <div>
+      <div class="scenes" id="sceneList"><div class="empty">No scenes yet. Send your script here from the Scriptwriter, or add a scene.</div></div>
+      <div class="row" style="margin-top:12px"><button class="btn ghost" id="addScene">+ Add scene</button></div>
+      <p class="status" id="vstat" role="status"></p>
     </div>
   </div>
 </section>
 
-<!-- WALLPAPER -->
 <section class="view" id="v-wallpaper">
-  <h1>Wallpaper <span class="mock">PREVIEW</span></h1>
-  <p class="sub">Your background loop. Make colour variants or describe a new loop, and I'll design it as your designer.</p>
+  <h1>Wallpaper</h1>
+  <p class="sub">Your background loop. Pick a colour variant or describe a new loop. Your designer replies here, and Claude builds the finished loop in your session.</p>
   <div class="grid2">
     <div class="card">
-      <div class="preview"><img src="preview.jpg" alt="Current wallpaper"></div>
-      <div class="chat">
-        <div class="msg me">Can you make a rainy version in midnight blue?</div>
-        <div class="msg ai">Sure. I'll keep the cat and screens, shift the room to navy and add rain on the window. Preview coming up.</div>
-      </div>
-      <div class="row" style="margin-top:12px"><input type="text" id="ask" aria-label="Describe a change" placeholder="Describe a change or a new loop…"><button class="btn">Send</button></div>
+      <div class="preview"><img src="preview.jpg" id="wallPrev" alt="Current wallpaper"></div>
+      <div class="chat" id="chat" aria-live="polite"></div>
+      <div class="row" style="margin-top:12px"><input type="text" id="ask" aria-label="Describe a change or a new loop" placeholder="Describe a change or a new loop…"><button class="btn" id="send">Send</button></div>
+      <p class="status" id="dstat" role="status"></p>
     </div>
     <div class="card">
-      <label>Colour variants</label>
-      <div class="swatches">
-        <div class="sw on"><img src="preview.jpg" alt=""><span>Neon purple · current</span></div>
-        <div class="sw"><img src="preview.jpg" alt="" style="filter:hue-rotate(-40deg)"><span>Midnight blue</span></div>
-        <div class="sw"><img src="preview.jpg" alt="" style="filter:hue-rotate(60deg)"><span>Rose night</span></div>
-        <div class="sw"><img src="preview.jpg" alt="" style="filter:hue-rotate(-120deg)"><span>Emerald</span></div>
-        <div class="sw"><img src="preview.jpg" alt="" style="filter:hue-rotate(150deg) saturate(.8)"><span>Sunset</span></div>
-        <div class="sw"><img src="preview.jpg" alt="" style="filter:grayscale(1)"><span>Mono</span></div>
-      </div>
+      <span class="lbl">Colour variants</span>
+      <div class="swatches" id="swatches"></div>
+      <p class="note">Variants here are a quick colour preview. Your chosen variant is saved, and Claude redraws it properly for the render.</p>
     </div>
   </div>
 </section>
@@ -170,15 +165,154 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{
 </div>
 
 <script>
+const $=id=>document.getElementById(id);
+const el=(tag,props={},kids=[])=>{const e=document.createElement(tag);Object.assign(e,props);kids.forEach(k=>e.append(k));return e;};
+const status=(id,msg,err)=>{$(id).textContent=msg||'';$(id).classList.toggle('err',!!err);};
+
+/* navigation + theme */
 const views=['home','scriptwriter','scenes','wallpaper'];
 function show(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'home';
-  views.forEach(k=>document.getElementById('v-'+k).hidden=k!==v);
-  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));}
+  views.forEach(k=>$('v-'+k).hidden=k!==v);document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));}
 addEventListener('hashchange',show);show();
 function setTheme(t){document.documentElement.setAttribute('data-theme',t);document.querySelectorAll('.toggle button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));try{localStorage.setItem('theme',t)}catch(e){}}
 let saved=null;try{saved=localStorage.getItem('theme')}catch(e){}
 setTheme(saved||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'));
 document.querySelectorAll('.toggle button').forEach(b=>b.onclick=()=>setTheme(b.dataset.t));
-document.querySelectorAll('.seg').forEach(s=>s.querySelectorAll('button').forEach(b=>b.onclick=()=>{s.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');}));
-document.querySelectorAll('.sw').forEach(s=>s.onclick=()=>{document.querySelectorAll('.sw').forEach(x=>x.classList.remove('on'));s.classList.add('on');});
+
+/* state */
+const VARIANTS=[{id:'purple',name:'Neon purple',f:''},{id:'blue',name:'Midnight blue',f:'hue-rotate(-35deg)'},{id:'rose',name:'Rose night',f:'hue-rotate(55deg)'},{id:'emerald',name:'Emerald',f:'hue-rotate(-120deg)'},{id:'sunset',name:'Sunset',f:'hue-rotate(150deg) saturate(.85)'},{id:'mono',name:'Mono',f:'grayscale(1)'}];
+let S={story:'',length:'12',script:null,quality:'1080p',wallpaper:'purple'};
+let scenes=[];let chat=[];
+let db=null,sample=null,mcp=null;
+const proj=()=>db&&db.doc('project/main');
+function segInit(id,key,onChange){const s=$(id);s.querySelectorAll('button').forEach(b=>b.onclick=()=>{S[key]=b.dataset.v;paintSeg(id,key);saveProj({[key]:S[key]});onChange&&onChange();});}
+function paintSeg(id,key){$(id).querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===S[key]));}
+segInit('len','length');segInit('quality','quality');
+let saveT=null,pending={};
+function saveProj(p){Object.assign(pending,p);if(!db)return;clearTimeout(saveT);saveT=setTimeout(async()=>{const d=pending;pending={};try{await proj().set({...S,...d,updatedAt:Date.now()});}catch(e){status('wstat','Could not save: '+(e.message||e.code),true);}},600);}
+
+/* script render */
+function renderScript(){const box=$('script');box.replaceChildren();
+  const sc=S.script;$('scriptActions').hidden=!sc;
+  if(!sc){box.append(el('div',{className:'empty',textContent:'Your script appears here after you click "Write full script".'}));fillPickers();return;}
+  if(sc.title)box.append(el('h2',{textContent:sc.title,style:'font-family:var(--display);margin:0 0 4px;font-size:20px'}));
+  (sc.sections||[]).forEach(s=>{box.append(el('div',{className:'sec',textContent:s.heading||''}));
+    (s.paragraphs||[]).forEach(p=>box.append(el('p',{},[el('span',{className:'ts',textContent:p.ts||''}),document.createTextNode(p.text||'')])));});
+  fillPickers();}
+function allParas(){const out=[];(S.script?.sections||[]).forEach(s=>(s.paragraphs||[]).forEach(p=>out.push({heading:s.heading,ts:p.ts,text:p.text})));return out;}
+
+$('story').addEventListener('input',e=>{S.story=e.target.value;saveProj({story:S.story});});
+
+const SCRIPT_RULES=(mins)=>`You are the scriptwriter for a faceless YouTube podcast where the narrator anonymously tells their real trading journey, like a biography.
+Voice: first person, calm, warm, natural, honest. Short spoken sentences. No hype, no financial advice, no invented numbers or brand names that are not in the story.
+Turn the story notes into a narration script of about ${mins} minutes (about ${Math.round(mins*140)} words at 140 words per minute).
+Structure:
+1. HOOK (first 10-15 seconds): a curiosity gap that makes people stay. Contrast "then vs now" or a striking moment from the story.
+2. 3 to 5 PARTS, each with a short heading, following the story in order, with small cliffhangers between parts.
+3. ENDING: an emotional landing, the lesson in one line, and a tease for the next episode.
+Use ONLY facts from the notes; where a detail is missing, stay vague rather than inventing.
+Give each paragraph a timestamp "MM:SS" when it starts, based on 140 words per minute, starting at 00:00.
+Return JSON only: {"title":string,"sections":[{"heading":string,"paragraphs":[{"ts":"MM:SS","text":string}]}]}`;
+
+$('write').onclick=async()=>{
+  if(!sample){status('wstat','Script writing is not available in this view.',true);return;}
+  const story=$('story').value.trim();if(story.length<20){status('wstat','Write a bit more of your story first.',true);return;}
+  $('write').disabled=true;status('wstat','Writing your script… this can take a minute.');
+  try{const r=await sample.json(SCRIPT_RULES(+S.length)+'\n\nSTORY NOTES:\n'+story,{modelTier:'complex'});
+    if(!r||!Array.isArray(r.sections))throw {message:'The script came back in an unexpected format. Try again.'};
+    S.script=r;saveProj({script:r});renderScript();status('wstat','Script ready.');}
+  catch(e){status('wstat',e.code==='not_granted'?'Script writing was not allowed for this page.':(e.code==='rate_limited'?'Too many requests. Wait a moment and try again.':(e.message||'Something went wrong.')),true);}
+  finally{$('write').disabled=false;}
+};
+$('rehook').onclick=async()=>{
+  if(!sample||!S.script)return;$('rehook').disabled=true;status('wstat','Rewriting the hook…');
+  try{const r=await sample.json(`Write a new hook (10-15 seconds, about 30 words) for this faceless trading-journey podcast episode. Calm, curious, honest, first person, only facts from the script. Return JSON {"text":string}.\n\nSCRIPT:\n`+JSON.stringify(S.script));
+    const sc=structuredClone(S.script);const first=sc.sections[0];if(first&&first.paragraphs?.length)first.paragraphs[0].text=r.text;S.script=sc;saveProj({script:sc});renderScript();status('wstat','New hook written.');}
+  catch(e){status('wstat',e.message||'Could not rewrite the hook.',true);}finally{$('rehook').disabled=false;}
+};
+$('toScenes').onclick=async()=>{
+  const paras=allParas();if(!paras.length)return;
+  if(scenes.length&&!$('toScenes').dataset.confirm){$('toScenes').dataset.confirm='1';$('toScenes').textContent='Replace existing scenes? Click again';setTimeout(()=>{delete $('toScenes').dataset.confirm;$('toScenes').textContent='Send to Scene Editor';},4000);return;}
+  delete $('toScenes').dataset.confirm;$('toScenes').textContent='Send to Scene Editor';
+  if(!db){status('wstat','Saving scenes is not available in this view.',true);return;}
+  try{for(const s of scenes)await db.collection('scenes').doc(s.id).delete();
+    for(let i=0;i<paras.length;i++)await db.collection('scenes').doc('s'+String(i).padStart(3,'0')+'_'+Date.now().toString(36)).set({order:i,ts:paras[i].ts,text:paras[i].text,status:'empty',takes:[],chosen:0});
+    status('wstat',paras.length+' scenes sent to the Scene Editor.');location.hash='scenes';}
+  catch(e){status('wstat','Could not create scenes: '+(e.message||e.code),true);}
+};
+
+/* scenes */
+function fillPickers(){document.querySelectorAll('select.pick').forEach(sel=>{const keep=sel.value;sel.replaceChildren(el('option',{value:'',textContent:'Pick from script…'}));allParas().forEach((p,i)=>sel.append(el('option',{value:String(i),textContent:`${p.ts} · ${p.text.slice(0,60)}…`})));sel.value=keep;});}
+function renderScenes(){const list=$('sceneList');list.replaceChildren();
+  if(!scenes.length){list.append(el('div',{className:'empty',textContent:'No scenes yet. Send your script here from the Scriptwriter, or add a scene.'}));return;}
+  scenes.forEach((s,i)=>{
+    const ts=el('input',{type:'text',className:'tsin',value:s.ts||'',ariaLabel:'Timestamp of scene '+(i+1)});
+    ts.onchange=()=>db.collection('scenes').doc(s.id).update({ts:ts.value});
+    const pill=el('span',{className:'pill'+(s.status==='ready'?' ok':s.status==='busy'?' busy':''),textContent:s.status==='ready'?'Voice ready':s.status==='busy'?'Generating…':'No voice yet'});
+    const del=el('button',{className:'btn ghost small',textContent:'Remove'});del.onclick=()=>db.collection('scenes').doc(s.id).delete();
+    const ta=el('textarea',{value:s.text||'',ariaLabel:'Text of scene '+(i+1)});ta.onchange=()=>db.collection('scenes').doc(s.id).update({text:ta.value,status:'empty',takes:[]});
+    const pick=el('select',{className:'pick',ariaLabel:'Pick a part of the script'});pick.onchange=()=>{const p=allParas()[+pick.value];if(p){ta.value=p.text;ts.value=p.ts;db.collection('scenes').doc(s.id).update({text:p.text,ts:p.ts,status:'empty',takes:[]});}};
+    const gen=el('button',{className:'btn small',textContent:s.status==='ready'?'Regenerate voice':'Generate voice',disabled:s.status==='busy'});gen.onclick=()=>genVoice(s,ta.value);
+    const takes=el('div',{className:'takes'});(s.takes||[]).forEach((u,k)=>{if(typeof u==='string'&&u.startsWith('https://'))takes.append(el('a',{href:u,target:'_blank',rel:'noopener',textContent:'Listen to take '+(k+1)}));});
+    list.append(el('div',{className:'scene'},[el('div',{className:'hd'},[el('span',{className:'n',textContent:'SCENE '+(i+1)}),ts,pill,el('span',{className:'spacer',style:'flex:1'}),del]),ta,el('div',{className:'row'},[pick,gen]),takes]));});
+  fillPickers();}
+$('addScene').onclick=async()=>{if(!db){status('vstat','Saving scenes is not available in this view.',true);return;}
+  const last=scenes[scenes.length-1];await db.collection('scenes').doc('s'+String(scenes.length).padStart(3,'0')+'_'+Date.now().toString(36)).set({order:(last?.order??-1)+1,ts:'',text:'',status:'empty',takes:[],chosen:0});};
+
+const VOICE_ID='TyN0hhcAyOLhCXfdXnTP',DIRECTION='[natural, calm, warm, telling the story of my own life like a biography, relaxed normal speaking voice, not whispering] ';
+async function genVoice(s,text){
+  if(!text.trim()){status('vstat','This scene has no text yet.',true);return;}
+  if(!mcp){status('vstat','Voice generation needs the ElevenLabs connector, which is not available in this view.',true);return;}
+  const ref=db.collection('scenes').doc(s.id);await ref.update({status:'busy'});status('vstat','Generating voice for this scene…');
+  try{const start=(await mcp.callTool('ElevenLabs','creative_generate_speech',{prompt:DIRECTION+text,model_id:'eleven_v4',voice_id:VOICE_ID})).payload||{};
+    if(!start.flow_id||!start.session_ids)throw {message:'ElevenLabs did not start the generation.'};
+    let res=null;for(let i=0;i<60;i++){await new Promise(r=>setTimeout(r,((start.poll_after_seconds||3))*1000));
+      res=(await mcp.callTool('ElevenLabs','creative_get_flow_run_status',{flow_id:start.flow_id,session_ids:start.session_ids})).payload||{};
+      if(res.all_completed||res.has_failures)break;}
+    const urls=(res?.generations||[]).filter(g=>g.status==='completed').map(g=>g.content_url).filter(u=>typeof u==='string'&&u.startsWith('https://'));
+    if(!urls.length)throw {message:'The voice could not be generated. Try again.'};
+    await ref.update({status:'ready',takes:urls,flowId:start.flow_id,generatedAt:Date.now()});status('vstat','Voice ready. Listen to the takes under the scene.');}
+  catch(e){await ref.update({status:'empty'}).catch(()=>{});
+    status('vstat',e.code==='server_not_connected'?'Add the ElevenLabs connector in claude.ai Settings → Connectors.':e.code==='needs_reauth'?'Reconnect ElevenLabs in claude.ai Settings → Connectors.':(e.message||'Voice generation failed.'),true);}
+}
+$('render').onclick=async()=>{if(!db)return;if(!scenes.length){status('rstat','Add scenes first.',true);return;}
+  const missing=scenes.filter(s=>s.status!=='ready').length;
+  await db.collection('renderRequests').add({quality:S.quality,fps:60,wallpaper:S.wallpaper,scenes:scenes.map(s=>({ts:s.ts,text:s.text,takes:s.takes||[]})),requestedAt:Date.now()});
+  status('rstat',`Render requested (${S.quality}, 60 FPS).`+(missing?` ${missing} scene(s) have no voice yet; Claude will generate those.`:'')+' Now tell Claude in your session: "render my video".');};
+
+/* wallpaper */
+function renderSwatches(){const box=$('swatches');box.replaceChildren();
+  VARIANTS.forEach(v=>{const b=el('button',{className:'sw'+(S.wallpaper===v.id?' on':''),type:'button'},[el('img',{src:'preview.jpg',alt:'',style:'filter:'+v.f}),el('span',{textContent:v.name})]);b.onclick=()=>{S.wallpaper=v.id;saveProj({wallpaper:v.id});applyWall();renderSwatches();};box.append(b);});}
+function applyWall(){const f=(VARIANTS.find(v=>v.id===S.wallpaper)||VARIANTS[0]).f;$('wallPrev').style.filter=f;$('scenePrev').style.filter=f;}
+function renderChat(){const c=$('chat');c.replaceChildren();chat.forEach(m=>c.append(el('div',{className:'msg '+(m.role==='user'?'me':'ai'),textContent:m.text})));c.scrollTop=c.scrollHeight;}
+$('send').onclick=async()=>{const q=$('ask').value.trim();if(!q)return;$('ask').value='';
+  if(!db){status('dstat','Saving is not available in this view.',true);return;}
+  const ref=await db.collection('wallpaperRequests').add({role:'user',text:q,at:Date.now(),variant:S.wallpaper});
+  if(!sample){status('dstat','Request saved. Ask Claude in your session to build it.');return;}
+  status('dstat','Your designer is thinking…');
+  try{const hist=chat.slice(-8).map(m=>`${m.role==='user'?'Creator':'Designer'}: ${m.text}`).join('\n');
+    const r=await sample(`You are the background designer for a faceless trading podcast. The current loop: flat 2D purple neon night office, big window with blinds and a city skyline, a desk with two dark monitors (left shows the voice waveform, right shows the episode title), a black cat sitting on an office chair seen from behind, desk lamp, speaker, side cabinets with blinking lights, slow dust. No humans ever. Current colour variant: ${S.wallpaper}.
+Reply to the creator in 2-4 short, friendly sentences: say exactly what you will change in the loop (colours, objects, motion), keep what they like, and ask one question only if something is unclear. Claude will build it afterwards.
+
+${hist}
+Creator: ${q}
+Designer:`);
+    await db.collection('wallpaperRequests').add({role:'designer',text:r.text,at:Date.now(),replyTo:ref.id});status('dstat','Saved. Tell Claude in your session "build my wallpaper request" to make the loop.');}
+  catch(e){status('dstat','Request saved, but the designer could not reply: '+(e.message||e.code),true);}
+};
+$('ask').addEventListener('keydown',e=>{if(e.key==='Enter')$('send').click();});
+
+/* boot */
+paintSeg('len','length');paintSeg('quality','quality');renderSwatches();applyWall();renderScript();renderScenes();
+(async()=>{
+  const c=window.claude;if(!c||!c.use)return;
+  c.use('sample').then(s=>{sample=s;});
+  c.use('mcp').then(m=>{mcp=m;});
+  db=await c.use('db');
+  if(!db){status('wstat','Saving is not available in this view. Your work stays in this tab only.');return;}
+  const t=setTimeout(()=>status('wstat','Still loading your saved work…'),10000);
+  proj().onSnapshot(d=>{clearTimeout(t);if(d.exists){const v=d.data();S={...S,...v};if(document.activeElement!==$('story'))$('story').value=S.story||'';paintSeg('len','length');paintSeg('quality','quality');renderScript();renderSwatches();applyWall();}status('wstat','');},e=>status('wstat','Could not load saved work: '+(e.message||e.code),true));
+  db.collection('scenes').orderBy('order').onSnapshot(q=>{scenes=q.docs.map(d=>({id:d.id,...d.data()}));renderScenes();},e=>status('vstat','Could not load scenes: '+(e.message||e.code),true));
+  db.collection('wallpaperRequests').orderBy('at').onSnapshot(q=>{chat=q.docs.map(d=>d.data());renderChat();});
+})();
 </script>
