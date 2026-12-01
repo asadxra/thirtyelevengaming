@@ -260,7 +260,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
   <div class="grid2">
     <div class="scol">
       <div class="card titlecard"><span class="lbl">Screen title · all scenes</span>
-        <div class="tgrid"><label for="tTag">Top-left tag</label><input type="text" id="tTag" maxlength="40" placeholder="EP. 01 · THE BEGINNING">
+        <div class="tgrid"><label for="tTag">Top-left tag</label><input type="text" id="tTag" maxlength="40" placeholder="Automatic: EP. + number + title">
         <label for="tLabel">Episode label</label><input type="text" id="tLabel" maxlength="30" placeholder="EPISODE 01">
         <label for="tLine1">Title line 1</label><input type="text" id="tLine1" maxlength="40" placeholder="HOW IT ALL">
         <label for="tLine2">Title line 2 (pink)</label><input type="text" id="tLine2" maxlength="40" placeholder="STARTED"></div>
@@ -637,7 +637,8 @@ $('capSize').oninput=()=>setCap({size:+$('capSize').value});$('capY').oninput=()
 $('capHi').oninput=()=>setCap({hi:$('capHi').value});$('capUp').onchange=()=>setCap({upper:$('capUp').checked});
 function level(t){if(P.an&&P.playing){P.an.getByteTimeDomainData(P.buf);let m=0;for(const v of P.buf)m=Math.max(m,Math.abs(v-128));return Math.min(1,m/60);}
   return P.playing?0.35+0.3*Math.abs(Math.sin(t*7)*Math.sin(t*2.3)):0.05;}
-function drawHud(c,t){const tag=((S.screenTitle||{}).tag||'EP. 01 · THE BEGINNING').toUpperCase();
+function hudTag(){const T=S.screenTitle||{};if((T.tag||'').trim())return T.tag;const num=((T.label||'').match(/\d+/)||['01'])[0].padStart(2,'0');const ttl=[T.line1,T.line2].filter(x=>(x||'').trim()).join(' ').trim()||'THE BEGINNING';return 'EP. '+num+' · '+ttl;}
+function drawHud(c,t){const tag=hudTag().toUpperCase();
   c.save();const fade=Math.min(1,t/0.8);c.globalAlpha=fade;
   c.font='500 26px JetBrains Mono, monospace';c.textBaseline='middle';
   let x=72,y=78;const sp=6;let w=0;for(const ch of tag)w+=c.measureText(ch).width+sp;
