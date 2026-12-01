@@ -426,7 +426,7 @@ $('addScene').onclick=async()=>{if(!db){status('vstat','Saving scenes is not ava
   const last=scenes[scenes.length-1];await db.collection('scenes').doc('s'+String(scenes.length).padStart(3,'0')+'_'+Date.now().toString(36)).set({order:(last?.order??-1)+1,ts:'',text:'',status:'empty',takes:[],chosen:0});};
 
 /* voice: same flow as the Build Guide Generator — find the voice by name, one take, time every word, load the audio */
-const EL='ElevenLabs',DIRECTION='[natural storytelling, conversational and warm, like telling a close friend about my own life, relaxed pace with small natural pauses, normal speaking voice, not whispering, not announcer-like] ';
+const EL='ElevenLabs',DIRECTION='[warm, natural storytelling] ';
 let voiceCache=null;
 async function elCall(tool,input){const r=await mcp.callTool(EL,tool,Object.assign({context:'Voiceover for a faceless trading-journey podcast scene, made in Cat Desk Studio.'},input),{cache:false});return r&&r.payload;}
 async function elWait(flow_id,session_ids,label){for(let i=0;i<200;i++){const st=await elCall('creative_get_flow_run_status',{flow_id,session_ids});
@@ -452,6 +452,7 @@ async function genVoice(s,text){
     const st2=await elWait(flow,tr.session_ids,'Timing every word');const tx=(st2.transcripts||[])[0]||{};
     let words=(tx.words||[]).filter(w=>w.type!=='spacing'&&w.text&&w.text.trim()).map(w=>({text:w.text,start:+w.start||0,end:+w.end||0}));
     if(words.length&&words[0].text.startsWith('[')){const k=words.findIndex(w=>w.text.endsWith(']'));if(k>=0)words=words.slice(k+1);}
+    if(words.length&&words[0].start>2.5)status('vstat','Heads-up: this voice starts late ('+words[0].start.toFixed(1)+' s). ElevenLabs may have read the style instruction aloud. Click Regenerate voice if you hear it.',true);
     const dur=+(media.duration_secs||tx.spoken_duration_secs||0);
     status('vstat','Loading the voice…');let kept=null;
     try{const res=await fetch(audioUrl);if(res.ok)kept=await keepAudio(await res.blob());}catch(e){kept=null;}
