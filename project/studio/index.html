@@ -105,6 +105,10 @@ select{background:var(--panel2);border:1px solid transparent;border-radius:999px
 .epn{font:700 22px var(--display);color:var(--accent);min-width:44px}
 .ept{font-weight:700}.epm{font:500 12px var(--mono);color:var(--muted)}
 @media(max-width:600px){.eprow{grid-template-columns:auto minmax(0,1fr)}.eprow .row{grid-column:1/-1}}
+.ytopts{display:flex;flex-direction:column;gap:6px}
+.ytopts button{text-align:left;border:1px solid var(--line);background:var(--panel2);color:var(--fg);border-radius:12px;padding:9px 12px;font:500 14px var(--body);cursor:pointer}
+.ytopts button:hover{border-color:var(--accent)}
+.kw{display:flex;flex-wrap:wrap;gap:6px}.kw span{font:500 12px var(--mono);background:var(--panel2);padding:4px 10px;border-radius:999px;color:var(--muted)}
 .vlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:20px}
 .vcard{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
 .vcard video{display:block;width:100%;aspect-ratio:16/9;background:#000}
@@ -175,6 +179,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
   <a href="#wallpaper" data-v="wallpaper" aria-label="Wallpaper"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></a>
   <a href="#music" data-v="music" aria-label="Music"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></a>
   <a href="#video" data-v="video" aria-label="Video"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="M17 10l5-3v10l-5-3z"/></svg></a>
+  <a href="#caption" data-v="caption" aria-label="Caption"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/><path d="M17 15l4 4-4 4" transform="translate(0 -4)"/></svg></a>
 </aside>
 <nav aria-label="Menu">
   <div class="brand">Cat Desk Studio</div>
@@ -185,6 +190,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
   <a href="#wallpaper" data-v="wallpaper">Wallpaper</a>
   <a href="#music" data-v="music">Music</a>
   <a href="#video" data-v="video">Video</a>
+  <a href="#caption" data-v="caption">Caption</a>
   <div class="spacer"></div>
   <div class="navnote">Episode 01 · How it all started</div>
 </nav>
@@ -269,6 +275,28 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
   </div>
 </section>
 
+<section class="view" id="v-caption">
+  <h1>Caption</h1>
+  <p class="sub">Your YouTube title, description and hashtags, written from your script. Titles and descriptions use the words people actually search for, with the keywords up front.</p>
+  <div class="row" style="margin-bottom:18px"><button class="btn" id="ytGen">Generate from my script</button><span class="status" id="ytStat" role="status"></span></div>
+  <div class="grid2">
+    <div class="card"><span class="lbl">Title</span>
+      <div class="row"><input type="text" id="ytTitle" maxlength="100" aria-label="Video title"><button class="btn ghost small" data-copy="ytTitle">Copy</button></div>
+      <p class="note" id="ytTitleN" style="margin:6px 0 10px"></p>
+      <div class="ytopts" id="ytOpts"></div>
+      <span class="lbl" style="margin-top:18px">Hashtags</span>
+      <div class="row"><input type="text" id="ytTags" aria-label="Hashtags"><button class="btn ghost small" data-copy="ytTags">Copy</button></div>
+      <p class="note" style="margin-top:6px">YouTube shows the first 3 hashtags above your title. Keep 3–10 in total.</p>
+      <span class="lbl" style="margin-top:18px">Search keywords</span>
+      <div class="kw" id="ytKw"></div>
+    </div>
+    <div class="card"><span class="lbl">Description</span>
+      <textarea id="ytDesc" style="min-height:360px" aria-label="Video description"></textarea>
+      <div class="row" style="margin-top:10px"><button class="btn ghost small" data-copy="ytDesc">Copy description</button><button class="btn ghost small" id="ytAll">Copy everything</button><span class="note" id="ytDescN" style="margin:0"></span></div>
+    </div>
+  </div>
+</section>
+
 <section class="view" id="v-video">
   <h1>Video</h1>
   <p class="sub">Your rendered videos. Watch a preview here; the full-quality file is sent to you in your Claude chat to download.</p>
@@ -329,9 +357,9 @@ const el=(tag,props={},kids=[])=>{const e=document.createElement(tag);Object.ass
 const status=(id,msg,err)=>{$(id).textContent=msg||'';$(id).classList.toggle('err',!!err);};
 
 /* navigation + theme */
-const views=['home','scriptwriter','scenes','wallpaper','music','video'];
+const views=['home','scriptwriter','scenes','wallpaper','music','video','caption'];
 function show(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'home';
-  views.forEach(k=>$('v-'+k).hidden=k!==v);document.querySelectorAll('nav a,.rail a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));$('crumb').textContent={home:'Overview',scriptwriter:'Scriptwriter',scenes:'Scene Editor',wallpaper:'Wallpaper',music:'Music',video:'Video'}[v];}
+  views.forEach(k=>$('v-'+k).hidden=k!==v);document.querySelectorAll('nav a,.rail a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));$('crumb').textContent={home:'Overview',scriptwriter:'Scriptwriter',scenes:'Scene Editor',wallpaper:'Wallpaper',music:'Music',video:'Video',caption:'Caption'}[v];}
 addEventListener('hashchange',show);show();
 function setTheme(t){document.documentElement.setAttribute('data-theme',t);document.querySelectorAll('.toggle button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));try{localStorage.setItem('theme',t)}catch(e){}}
 let saved=null;try{saved=localStorage.getItem('theme')}catch(e){}
@@ -718,6 +746,35 @@ async function loadEpisode(e,btn){if(!btn.dataset.c){btn.dataset.c=1;btn.textCon
     S.screenTitle=e.screenTitle||S.screenTitle;S.cap=e.cap||S.cap;if(e.script)S.script=e.script;saveProj({screenTitle:S.screenTitle,cap:S.cap,script:S.script});
     location.hash='scenes';}catch(err){status('rstat','Could not load the episode: '+(err.message||err.code),true);}}
 renderEpisodes();
+/* YouTube caption: title, description, hashtags */
+function paintYt(){const Y=S.yt||{};const set=(id,v)=>{if(document.activeElement!==$(id))$(id).value=v||'';};set('ytTitle',Y.title);set('ytDesc',Y.description);set('ytTags',(Y.hashtags||[]).join(' '));
+  $('ytTitleN').textContent=($('ytTitle').value.length)+'/100 characters · aim for under 60 so it isn\'t cut off';$('ytDescN').textContent=$('ytDesc').value.length+'/5000';
+  const o=$('ytOpts');o.replaceChildren();(Y.options||[]).forEach(t=>{const b=el('button',{type:'button',textContent:t});b.onclick=()=>{S.yt={...(S.yt||{}),title:t};saveProj({yt:S.yt});paintYt();};o.append(b);});
+  const k=$('ytKw');k.replaceChildren();(Y.keywords||[]).forEach(w=>k.append(el('span',{textContent:w})));}
+['ytTitle','ytDesc','ytTags'].forEach(id=>$(id).addEventListener('input',()=>{const tags=$('ytTags').value.split(/[\s,]+/).filter(Boolean).map(t=>t.startsWith('#')?t:'#'+t);
+  S.yt={...(S.yt||{}),title:$('ytTitle').value,description:$('ytDesc').value,hashtags:tags};saveProj({yt:S.yt});$('ytTitleN').textContent=$('ytTitle').value.length+'/100 characters · aim for under 60 so it isn\'t cut off';$('ytDescN').textContent=$('ytDesc').value.length+'/5000';}));
+async function copyText(t,btn){try{await navigator.clipboard.writeText(t);const o=btn.textContent;btn.textContent='Copied';setTimeout(()=>btn.textContent=o,1500);}catch(e){status('ytStat','Copy was blocked. Select the text and copy it yourself.',true);}}
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copyText($(b.dataset.copy).value,b));
+$('ytAll').onclick=()=>copyText($('ytTitle').value+'\n\n'+$('ytDesc').value+'\n\n'+$('ytTags').value,$('ytAll'));
+$('ytGen').onclick=async()=>{if(!sample){status('ytStat','Writing is not available in this view.',true);return;}
+  const script=S.script?(S.script.sections||[]).map(x=>x.heading+': '+(x.paragraphs||[]).map(p=>p.text).join(' ')).join('\n'):scenes.map(x=>x.text).join(' ');
+  if(!script.trim()){status('ytStat','Write or load your script first.',true);return;}
+  $('ytGen').disabled=true;status('ytStat','Writing your title, description and hashtags…');
+  try{const r=await sample.json(`You write YouTube metadata for a faceless, anonymous storytelling channel where a young woman tells her real trading journey (crypto, stocks, trading psychology, losses and lessons), calm biography style. Write in English.
+Rules:
+- keywords: 8-12 search phrases real viewers type on YouTube for a video like this (e.g. "my trading journey", "how I lost money in crypto", "beginner trader story").
+- options: 5 title options, each under 60 characters, curiosity-driven but honest (no clickbait lies), main keyword early, no ALL CAPS, at most one emoji or none. title = the strongest one.
+- description: start with 1-2 sentences that say exactly what the video is about and contain the top keywords in the first 150 characters. Then a short paragraph about the story. Then "In this episode:" with 4-6 short lines (no fake timestamps). Then a one-line disclaimer that this is a personal story, not financial advice. Then a line inviting viewers to subscribe for the next episode. Natural language, no keyword stuffing, under 1500 characters.
+- hashtags: 8 relevant hashtags, most important first, lowercase, no spaces.
+Return JSON only: {"keywords":[...],"options":[...],"title":"...","description":"...","hashtags":["#..."]}
+
+EPISODE TITLE ON SCREEN: ${[S.screenTitle?.line1,S.screenTitle?.line2].filter(Boolean).join(' ')}
+SCRIPT:
+${script.slice(0,12000)}`,{modelTier:'complex'});
+    if(!r||!r.title)throw {message:'The answer came back in an unexpected format. Try again.'};
+    S.yt={keywords:r.keywords||[],options:r.options||[],title:r.title,description:r.description||'',hashtags:(r.hashtags||[]).map(t=>String(t).startsWith('#')?t:'#'+t)};saveProj({yt:S.yt});paintYt();status('ytStat','Done. Click another title option to use it, or edit anything.');}
+  catch(e){status('ytStat',e.code==='rate_limited'?'Too many requests. Wait a moment and try again.':(e.message||'Something went wrong.'),true);}finally{$('ytGen').disabled=false;}};
+paintYt();
 /* rendered videos */
 function renderVideos(list){const box=$('vlist');box.replaceChildren();
   if(!list.length){box.append(el('div',{className:'empty',textContent:'No rendered videos yet. Click "Request video render" in the Scene Editor, then tell Claude "render my video".'}));return;}
@@ -760,7 +817,7 @@ paintSeg('len','length');paintSeg('quality','quality');renderSwatches();applyWal
   db=await c.use('db');
   if(!db){status('wstat','Saving is not available in this view. Your work stays in this tab only.');return;}
   const t=setTimeout(()=>status('wstat','Still loading your saved work…'),10000);
-  proj().onSnapshot(d=>{clearTimeout(t);if(d.exists){const v=d.data();S={...S,...v};if(document.activeElement!==$('story'))$('story').value=S.story||'';if(document.activeElement!==$('voiceName'))$('voiceName').value=S.voiceName||'Erika 2';paintTitleInputs();if(typeof paintMix==='function')paintMix();if(typeof paintCap==='function')paintCap();if(S.ui&&!document.activeElement?.matches?.('input[type=color]'))applyColors(S.ui);paintSeg('len','length');paintSeg('quality','quality');renderScript();renderSwatches();applyWall();}status('wstat','');},e=>status('wstat','Could not load saved work: '+(e.message||e.code),true));
+  proj().onSnapshot(d=>{clearTimeout(t);if(d.exists){const v=d.data();S={...S,...v};if(document.activeElement!==$('story'))$('story').value=S.story||'';if(document.activeElement!==$('voiceName'))$('voiceName').value=S.voiceName||'Erika 2';paintTitleInputs();if(typeof paintMix==='function')paintMix();if(typeof paintYt==='function')paintYt();if(typeof paintCap==='function')paintCap();if(S.ui&&!document.activeElement?.matches?.('input[type=color]'))applyColors(S.ui);paintSeg('len','length');paintSeg('quality','quality');renderScript();renderSwatches();applyWall();}status('wstat','');},e=>status('wstat','Could not load saved work: '+(e.message||e.code),true));
   db.collection('episodes').orderBy('number','desc').onSnapshot(q=>{episodes=q.docs.map(d=>({id:d.id,...d.data()}));renderEpisodes();},()=>{});
   db.doc('status/render').onSnapshot(d=>paintRender(d.exists?d.data():null),()=>{});
   db.collection('videos').orderBy('createdAt','desc').onSnapshot(q=>renderVideos(q.docs.map(d=>d.data())),()=>{});
