@@ -365,7 +365,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
 </div>
 </div>
 
-<script src="neonroom.js"></script><script src="waves.js"></script><script src="subscribe.js"></script>
+<script src="neonroom.js"></script><script src="calmroom.js"></script><script src="waves.js"></script><script src="subscribe.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const el=(tag,props={},kids=[])=>{const e=document.createElement(tag);Object.assign(e,props);kids.forEach(k=>e.append(k));return e;};
@@ -664,7 +664,7 @@ function frame(now){const dt=P.last?(now-P.last)/1000:0;P.last=now;
   const tt=now/1000;window.WAVEPOS={CX:728,CY:562,HALFW:158,HALFH:72};const a=level(tt);
   window.onScreens=(c)=>{drawWave(c,1,tt,a);drawTitle(c,tt);};
   window.SCREEN_BLACK=S.loop==='neon-desk-black';
-  try{drawNeon(sctx,tt);}catch(e){}
+  try{if(S.loop==='calm-window')drawCalm(sctx,tt);else drawNeon(sctx,tt);}catch(e){}
   drawHud(sctx,tt);
   const endU=s?subscribeU(s,P.t):-1;
   if(endU>=0)drawEndCard(sctx,endU);else if(s)drawCaption(sctx,s,P.t);
