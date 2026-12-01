@@ -106,6 +106,18 @@ select{background:var(--panel2);border:1px solid transparent;border-radius:999px
 .scene.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),var(--shadow)}
 button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible,label:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.tright{display:flex;gap:10px;align-items:center}
+.colors{position:relative}
+.cbtn{display:flex;gap:8px;align-items:center;border:0;background:var(--ink2);color:var(--inkfg);font:600 12.5px var(--body);padding:8px 14px;border-radius:999px;cursor:pointer}
+.cbtn .dot{width:12px;height:12px;border-radius:50%;background:var(--sand);box-shadow:0 0 0 2px var(--ink)}
+.cpop{position:absolute;right:0;top:calc(100% + 8px);z-index:50;width:min(300px,calc(100vw - 32px));background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 18px 40px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:12px}
+.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pre{border:2px solid transparent;border-radius:12px;padding:8px 6px;background:var(--panel2);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font:600 12px var(--body);color:var(--fg)}
+.pre.on{border-color:var(--accent)}
+.pre .sw3{display:flex}.pre .sw3 i{width:16px;height:16px;border-radius:50%;margin-left:-4px;box-shadow:0 0 0 2px var(--panel2)}
+.custom{display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:center}
+.custom label{margin:0}
+.custom input[type=color]{width:100%;height:32px;border:1px solid var(--line);border-radius:10px;background:none;padding:2px;cursor:pointer}
 </style>
 
 <div class="app">
@@ -128,7 +140,11 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
 </nav>
 <div class="mainwrap">
 <header class="topbar"><span class="crumb">Cat Desk Studio <span aria-hidden="true">/</span> <b id="crumb">Overview</b></span>
-  <div class="toggle" role="group" aria-label="Theme"><button data-t="light">Light</button><button data-t="dark">Dark</button></div></header>
+  <div class="tright"><div class="colors"><button class="cbtn" id="cbtn" aria-expanded="false" aria-controls="cpop"><span class="dot" aria-hidden="true"></span>Colours</button>
+    <div class="cpop" id="cpop" hidden><span class="lbl">Interface colours</span><div class="presets" id="presets"></div>
+      <div class="custom"><label for="cAccent">Accent</label><input type="color" id="cAccent"><label for="cFrame">Frame</label><input type="color" id="cFrame"><label for="cBg">Background</label><input type="color" id="cBg"></div>
+      <button class="btn ghost small" id="cReset">Reset to Sand</button></div></div>
+  <div class="toggle" role="group" aria-label="Theme"><button data-t="light">Light</button><button data-t="dark">Dark</button></div></div></header>
 <main>
 <section class="view" id="v-home">
   <h1>Home</h1><p class="sub">Empty for now. You'll add things here later.</p>
@@ -219,6 +235,32 @@ function setTheme(t){document.documentElement.setAttribute('data-theme',t);docum
 let saved=null;try{saved=localStorage.getItem('theme')}catch(e){}
 setTheme(saved||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'));
 document.querySelectorAll('.toggle button').forEach(b=>b.onclick=()=>setTheme(b.dataset.t));
+
+/* interface colours */
+const PRESETS={sand:{name:'Sand',accent:'#b08560',frame:'#241d18',bg:'#f6efe6'},rose:{name:'Rose nude',accent:'#b8796f',frame:'#2a1e1e',bg:'#f8eeeb'},
+  mocha:{name:'Mocha',accent:'#8c6a4f',frame:'#1e1714',bg:'#f1e9e1'},sage:{name:'Sage',accent:'#7f8f6a',frame:'#1d211b',bg:'#f1f1e8'},
+  lavender:{name:'Lavender',accent:'#8a7bb8',frame:'#1d1a28',bg:'#f2f0f7'},ocean:{name:'Ocean',accent:'#5f8aa3',frame:'#17202a',bg:'#eef3f6'}};
+const hex2rgb=h=>{h=h.replace('#','');return [0,2,4].map(i=>parseInt(h.substr(i,2),16));};
+const rgb2hex=a=>'#'+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
+const mix=(a,b,t)=>{const x=hex2rgb(a),y=hex2rgb(b);return rgb2hex(x.map((v,i)=>v+(y[i]-v)*t));};
+const okHex=h=>typeof h==='string'&&/^#[0-9a-f]{6}$/i.test(h);
+function applyColors(c){c=c&&okHex(c.accent)&&okHex(c.frame)&&okHex(c.bg)?c:PRESETS.sand;
+  const {accent:A,frame:F,bg:B}=c;const light=mix(A,'#ffffff',.35),dbg=mix(F,'#000000',.15);
+  const css=`:root{--ink:${F};--ink2:${mix(F,'#ffffff',.06)};--inkline:${mix(F,'#ffffff',.12)};--sand:${light};
+--bg:${B};--panel:${mix(B,'#ffffff',.6)};--panel2:${mix(B,A,.07)};--line:${mix(B,A,.18)};--soft:${mix(B,A,.12)};--nude:${mix(B,A,.3)};--accent:${A};}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:${mix(F,'#000000',.05)};--panel:${mix(F,'#ffffff',.05)};--panel2:${mix(F,'#ffffff',.09)};--line:${mix(F,'#ffffff',.14)};--soft:${mix(F,A,.18)};--nude:${mix(F,A,.3)};--accent:${light};}}
+:root[data-theme="dark"]{--bg:${mix(F,'#000000',.05)};--panel:${mix(F,'#ffffff',.05)};--panel2:${mix(F,'#ffffff',.09)};--line:${mix(F,'#ffffff',.14)};--soft:${mix(F,A,.18)};--nude:${mix(F,A,.3)};--accent:${light};}`;
+  let st=document.getElementById('uivars');if(!st){st=document.createElement('style');st.id='uivars';document.head.append(st);}st.textContent=css;
+  $('cAccent').value=A;$('cFrame').value=F;$('cBg').value=B;
+  document.querySelectorAll('.pre').forEach(b=>b.classList.toggle('on',PRESETS[b.dataset.k]&&PRESETS[b.dataset.k].accent===A&&PRESETS[b.dataset.k].frame===F&&PRESETS[b.dataset.k].bg===B));}
+function setColors(c){S.ui=c;applyColors(c);try{localStorage.setItem('ui',JSON.stringify(c))}catch(e){}saveProj({ui:c});}
+Object.entries(PRESETS).forEach(([k,p])=>{const b=el('button',{className:'pre',type:'button'},[el('span',{className:'sw3'},[el('i',{style:'background:'+p.frame}),el('i',{style:'background:'+p.accent}),el('i',{style:'background:'+p.bg})]),el('span',{textContent:p.name})]);b.dataset.k=k;b.onclick=()=>setColors({accent:p.accent,frame:p.frame,bg:p.bg});$('presets').append(b);});
+['cAccent','cFrame','cBg'].forEach(id=>$(id).addEventListener('input',()=>setColors({accent:$('cAccent').value,frame:$('cFrame').value,bg:$('cBg').value})));
+$('cReset').onclick=()=>{const p=PRESETS.sand;setColors({accent:p.accent,frame:p.frame,bg:p.bg});};
+$('cbtn').onclick=()=>{const o=$('cpop').hidden;$('cpop').hidden=!o;$('cbtn').setAttribute('aria-expanded',String(o));};
+document.addEventListener('click',e=>{if(!$('cpop').hidden&&!e.target.closest('.colors')){$('cpop').hidden=true;$('cbtn').setAttribute('aria-expanded','false');}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('cpop').hidden){$('cpop').hidden=true;$('cbtn').setAttribute('aria-expanded','false');$('cbtn').focus();}});
+let savedUi=null;try{savedUi=JSON.parse(localStorage.getItem('ui')||'null')}catch(e){}
 
 /* state */
 const VARIANTS=[{id:'purple',name:'Neon purple',f:''},{id:'blue',name:'Midnight blue',f:'hue-rotate(-35deg)'},{id:'rose',name:'Rose night',f:'hue-rotate(55deg)'},{id:'emerald',name:'Emerald',f:'hue-rotate(-120deg)'},{id:'sunset',name:'Sunset',f:'hue-rotate(150deg) saturate(.85)'},{id:'mono',name:'Mono',f:'grayscale(1)'}];
@@ -431,7 +473,7 @@ $('ask').addEventListener('keydown',e=>{if(e.key==='Enter')$('send').click();});
 
 /* boot */
 $('voiceName').value=S.voiceName;$('voiceName').onchange=()=>{S.voiceName=$('voiceName').value.trim()||'Erika 2';voiceCache=null;saveProj({voiceName:S.voiceName});};
-paintSeg('len','length');paintSeg('quality','quality');renderSwatches();applyWall();renderScript();renderScenes();
+paintSeg('len','length');paintSeg('quality','quality');renderSwatches();applyWall();renderScript();renderScenes();applyColors(savedUi);
 (async()=>{
   const c=window.claude;if(!c||!c.use)return;
   c.use('sample').then(s=>{sample=s;});
@@ -439,7 +481,7 @@ paintSeg('len','length');paintSeg('quality','quality');renderSwatches();applyWal
   db=await c.use('db');
   if(!db){status('wstat','Saving is not available in this view. Your work stays in this tab only.');return;}
   const t=setTimeout(()=>status('wstat','Still loading your saved work…'),10000);
-  proj().onSnapshot(d=>{clearTimeout(t);if(d.exists){const v=d.data();S={...S,...v};if(document.activeElement!==$('story'))$('story').value=S.story||'';if(document.activeElement!==$('voiceName'))$('voiceName').value=S.voiceName||'Erika 2';paintSeg('len','length');paintSeg('quality','quality');renderScript();renderSwatches();applyWall();}status('wstat','');},e=>status('wstat','Could not load saved work: '+(e.message||e.code),true));
+  proj().onSnapshot(d=>{clearTimeout(t);if(d.exists){const v=d.data();S={...S,...v};if(document.activeElement!==$('story'))$('story').value=S.story||'';if(document.activeElement!==$('voiceName'))$('voiceName').value=S.voiceName||'Erika 2';if(S.ui&&!document.activeElement?.matches?.('input[type=color]'))applyColors(S.ui);paintSeg('len','length');paintSeg('quality','quality');renderScript();renderSwatches();applyWall();}status('wstat','');},e=>status('wstat','Could not load saved work: '+(e.message||e.code),true));
   db.collection('scenes').orderBy('order').onSnapshot(q=>{scenes=q.docs.map(d=>({id:d.id,...d.data()}));renderScenes();},e=>status('vstat','Could not load scenes: '+(e.message||e.code),true));
   db.collection('wallpaperRequests').orderBy('at').onSnapshot(q=>{chat=q.docs.map(d=>d.data());renderChat();});
 })();
