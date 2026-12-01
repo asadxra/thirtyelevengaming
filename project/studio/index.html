@@ -96,6 +96,14 @@ select{background:var(--panel2);border:1px solid transparent;border-radius:999px
 .msg.ai{background:var(--panel2);border-bottom-left-radius:6px}
 .note{font-size:13px;color:var(--muted);margin-top:14px;line-height:1.6}
 .view[hidden]{display:none!important}
+input[type=range]{accent-color:var(--accent)}
+.mlist{display:flex;flex-direction:column;gap:8px}
+.mrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--panel2);border-radius:12px;padding:8px 10px}
+.mrow .mn{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrow small{display:block;color:var(--muted);font:500 11.5px var(--mono)}
+.mrow .tools{display:flex;gap:4px}
+.ibtn{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer;font:600 13px var(--body)}
+.ibtn:disabled{opacity:.35;cursor:default}
 .titlecard{margin-bottom:16px;padding:16px 18px}.tgrid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center}.tgrid label{margin:0}
 .player{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:16/9;max-width:100%;background:#1a1045;box-shadow:var(--shadow)}
 .player canvas{width:100%;height:100%;display:block}
@@ -129,6 +137,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
   <a href="#scriptwriter" data-v="scriptwriter" aria-label="Scriptwriter"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg></a>
   <a href="#scenes" data-v="scenes" aria-label="Scene Editor"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg></a>
   <a href="#wallpaper" data-v="wallpaper" aria-label="Wallpaper"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></a>
+  <a href="#music" data-v="music" aria-label="Music"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></a>
 </aside>
 <nav aria-label="Menu">
   <div class="brand">Cat Desk Studio</div>
@@ -137,6 +146,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
   <a href="#scriptwriter" data-v="scriptwriter">Scriptwriter</a>
   <a href="#scenes" data-v="scenes">Scene Editor</a>
   <a href="#wallpaper" data-v="wallpaper">Wallpaper</a>
+  <a href="#music" data-v="music">Music</a>
   <div class="spacer"></div>
   <div class="navnote">Episode 01 · How it all started</div>
 </nav>
@@ -194,7 +204,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
         <label for="tLine2">Title line 2 (pink)</label><input type="text" id="tLine2" maxlength="40" placeholder="STARTED"></div>
         <p class="note" style="margin-top:8px">Shown on the right screen in every scene. The episode label and the title are edited separately. Long lines get smaller to fit the screen. Leave both title lines empty to use your script's title.</p></div>
       <div class="player"><canvas id="stage" width="1920" height="1080" aria-label="Scene preview: the cat at the desk, your waveform and the episode title"></canvas></div>
-      <div class="pbar"><button class="playbtn" id="pp" aria-label="Play">&#9654;</button><span class="now" id="nowlbl">Pick a scene to play</span><div class="prog"><i id="progbar"></i></div></div>
+      <div class="pbar"><button class="playbtn" id="pp" aria-label="Play">&#9654;</button><span class="now" id="nowlbl">Pick a scene to play</span><div class="prog"><i id="progbar"></i></div><button class="btn ghost small" id="playall">Play all</button></div>
       <div class="row" style="margin-top:14px"><button class="btn" id="render">Request video render</button><button class="btn ghost" id="genAll">Generate all missing voices</button></div>
       <p class="status" id="rstat" role="status"></p>
       <p class="note">Voices are made automatically for every scene, the same way as in your Build Guide Generator: your voice is found by name, ElevenLabs reads the scene once, then times every word so the captions follow your voice exactly. Each scene uses your ElevenLabs credits. If a voice can't load into the player, use "Add voice file" on that scene or tell Claude "sync my voices". The final render (1080p or 4K, 60 FPS) is done by Claude in your session: click "Request video render", then tell Claude "render my video".</p>
@@ -203,6 +213,28 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
       <div class="scenes" id="sceneList"><div class="empty">No scenes yet. Send your script here from the Scriptwriter, or add a scene.</div></div>
       <div class="row" style="margin-top:12px"><button class="btn ghost" id="addScene">+ Add scene</button></div>
       <p class="status" id="vstat" role="status"></p>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-music">
+  <h1>Music</h1>
+  <p class="sub">Upload your music. The playlist plays in order underneath your voice through all scenes, loops if it runs out, and fades out at the end of the last scene.</p>
+  <div class="grid2">
+    <div class="card">
+      <span class="lbl">Playlist</span>
+      <div id="mlist" class="mlist"></div>
+      <div class="row" style="margin-top:14px"><label for="mfile" class="btn" style="margin:0;cursor:pointer;text-transform:none;letter-spacing:0;font:700 14px var(--body);color:var(--on-accent)">Upload music</label><input type="file" id="mfile" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac" multiple hidden></div>
+      <p class="status" id="mstat" role="status"></p>
+    </div>
+    <div class="card">
+      <span class="lbl">Mix</span>
+      <div class="tgrid">
+        <label for="mvol">Music volume</label><div class="row"><input type="range" id="mvol" min="0" max="100" step="1" style="flex:1"><output id="mvolo" for="mvol" class="fixed"></output></div>
+        <label for="mfade">Fade-out at the end</label><div class="row"><input type="range" id="mfade" min="1" max="20" step="1" style="flex:1"><output id="mfadeo" for="mfade" class="fixed"></output></div>
+        <label for="mon">Music in scenes</label><div class="row"><input type="checkbox" id="mon" style="width:18px;height:18px;accent-color:var(--accent)"><span class="note" style="margin:0">On</span></div>
+      </div>
+      <p class="note">Tip: keep the music around 15–25% so your voice stays clear. In the Scene Editor, "Play all" plays every scene in a row with the music running continuously, so you can hear the fade-out on the last scene.</p>
     </div>
   </div>
 </section>
@@ -235,9 +267,9 @@ const el=(tag,props={},kids=[])=>{const e=document.createElement(tag);Object.ass
 const status=(id,msg,err)=>{$(id).textContent=msg||'';$(id).classList.toggle('err',!!err);};
 
 /* navigation + theme */
-const views=['home','scriptwriter','scenes','wallpaper'];
+const views=['home','scriptwriter','scenes','wallpaper','music'];
 function show(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'home';
-  views.forEach(k=>$('v-'+k).hidden=k!==v);document.querySelectorAll('nav a,.rail a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));$('crumb').textContent={home:'Overview',scriptwriter:'Scriptwriter',scenes:'Scene Editor',wallpaper:'Wallpaper'}[v];}
+  views.forEach(k=>$('v-'+k).hidden=k!==v);document.querySelectorAll('nav a,.rail a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));$('crumb').textContent={home:'Overview',scriptwriter:'Scriptwriter',scenes:'Scene Editor',wallpaper:'Wallpaper',music:'Music'}[v];}
 addEventListener('hashchange',show);show();
 function setTheme(t){document.documentElement.setAttribute('data-theme',t);document.querySelectorAll('.toggle button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));try{localStorage.setItem('theme',t)}catch(e){}}
 let saved=null;try{saved=localStorage.getItem('theme')}catch(e){}
@@ -450,6 +482,7 @@ function drawHud(c,t){const tag=((S.screenTitle||{}).tag||'EP. 01 · THE BEGINNI
 function frame(now){const dt=P.last?(now-P.last)/1000:0;P.last=now;
   const s=scenes.find(x=>x.id===P.id);
   if(P.playing){P.t=P.audio?P.audio.currentTime:P.t+dt;if(!P.audio&&P.t>=P.dur)stopScene(true);}
+  syncMusic();
   const tt=now/1000;window.WAVEPOS={CX:728,CY:562,HALFW:158,HALFH:72};const a=level(tt);
   window.onScreens=(c)=>{drawWave(c,1,tt,a);drawTitle(c,tt);};
   try{drawNeon(sctx,tt);}catch(e){}
@@ -460,16 +493,70 @@ function frame(now){const dt=P.last?(now-P.last)/1000:0;P.last=now;
 requestAnimationFrame(frame);
 function paintPlay(){const s=scenes.find(x=>x.id===P.id);const i=scenes.indexOf(s);$('pp').textContent=P.playing?'❚❚':'▶';$('pp').ariaLabel=P.playing?'Pause':'Play';
   $('nowlbl').textContent=s?`Scene ${i+1}${s.ts?' · '+s.ts:''}${s.audio?'':' · no voice in player yet'}`:'Pick a scene to play';renderScenes();}
-function stopScene(ended){P.playing=false;if(P.audio)P.audio.pause();if(ended){P.t=0;if(P.audio)P.audio.currentTime=0;}paintPlay();}
+function stopScene(ended){
+  if(ended&&P.all){const i=scenes.findIndex(x=>x.id===P.id);const nx=scenes[i+1];if(nx){loadScene(nx);P.playing=true;if(P.audio)P.audio.play().catch(()=>{P.audio=null;});P.last=0;paintPlay();return;}}
+  P.playing=false;if(ended)P.all=false;if(P.audio)P.audio.pause();if(ended){P.t=0;if(P.audio)P.audio.currentTime=0;}syncMusic();paintPlay();}
 function loadScene(s){if(P.audio){P.audio.pause();P.audio=null;P.an=null;}P.id=s.id;P.t=0;P.dur=sceneDur(s);
   if(typeof s.audio==='string'&&(s.audio.startsWith('/_blob/')||s.audio.startsWith('https://'))){const au=new Audio(s.audio);au.crossOrigin='anonymous';P.audio=au;
     au.onloadedmetadata=()=>{if(isFinite(au.duration))P.dur=au.duration;};au.onended=()=>stopScene(true);
     au.onerror=()=>{P.audio=null;status('vstat','The voice for this scene could not load. It plays silently.',true);};
     try{actx=actx||new AudioContext();const src=actx.createMediaElementSource(au);P.an=actx.createAnalyser();P.an.fftSize=512;P.buf=new Uint8Array(P.an.fftSize);src.connect(P.an);P.an.connect(actx.destination);}catch(e){P.an=null;}}}
-function toggleScene(s){if(P.id!==s.id){loadScene(s);P.playing=false;}
+function toggleScene(s,all){P.all=!!all;if(P.id!==s.id){loadScene(s);P.playing=false;}
   if(P.playing){stopScene(false);return;}
   P.playing=true;if(actx&&actx.state==='suspended')actx.resume();if(P.audio)P.audio.play().catch(()=>{P.audio=null;});P.last=0;paintPlay();}
-$('pp').onclick=()=>{const s=scenes.find(x=>x.id===P.id)||scenes[0];if(s)toggleScene(s);};
+$('pp').onclick=()=>{const s=scenes.find(x=>x.id===P.id)||scenes[0];if(s)toggleScene(s,P.all);};
+$('playall').onclick=()=>{if(P.playing&&P.all){stopScene(false);return;}const s=scenes[0];if(!s)return;if(P.id!==s.id||!P.playing){loadScene(s);P.playing=false;}toggleScene(s,true);};
+
+/* music: playlist under all scenes, continuous, fade out at the end of the last scene */
+let tracks=[];const M={el:null,idx:-1,urls:{}};
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('catdesk',1);r.onupgradeneeded=()=>r.result.createObjectStore('tracks');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+async function idbPut(k,v){const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('tracks','readwrite');t.objectStore('tracks').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error);});}
+async function idbGet(k){const d=await idb();return new Promise((res,rej)=>{const r=d.transaction('tracks').objectStore('tracks').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+async function idbDel(k){const d=await idb();return new Promise(res=>{const t=d.transaction('tracks','readwrite');t.objectStore('tracks').delete(k);t.oncomplete=res;t.onerror=res;});}
+async function trackUrl(t){if(M.urls[t.id])return M.urls[t.id];
+  if(typeof t.url==='string'&&t.url.startsWith('/_blob/'))return M.urls[t.id]=t.url;
+  try{const b=await idbGet(t.id);if(b)return M.urls[t.id]=URL.createObjectURL(b);}catch(e){}return null;}
+function sceneStart(id){let a=0;for(const x of scenes){if(x.id===id)break;a+=sceneDur(x);}return a;}
+function musicPos(T){const ds=tracks.map(t=>t.dur>0?t.dur:0);const tot=ds.reduce((a,b)=>a+b,0);if(!tot)return null;let r=T%tot;for(let i=0;i<ds.length;i++){if(r<ds[i])return {i,off:r};r-=ds[i];}return {i:0,off:0};}
+let mBusy=false;
+async function syncMusic(){
+  const on=S.musicOn!==false&&tracks.length&&P.playing&&P.id;
+  if(!on){if(M.el&&!M.el.paused)M.el.pause();return;}
+  const T=sceneStart(P.id)+P.t;const pos=musicPos(T);if(!pos)return;
+  const isLast=scenes.length&&scenes[scenes.length-1].id===P.id;const fade=Math.max(1,+(S.musicFade||6));
+  let g=(S.musicVol??20)/100;if(isLast){const left=P.dur-P.t;if(left<fade)g*=Math.max(0,left/fade);}
+  if(M.idx!==pos.i||!M.el){if(mBusy)return;mBusy=true;try{const url=await trackUrl(tracks[pos.i]);if(M.el)M.el.pause();
+      if(!url){M.el=null;M.idx=pos.i;status('mstat','"'+tracks[pos.i].name+'" is only saved in another browser. Upload it here again.',true);return;}
+      M.el=new Audio(url);M.idx=pos.i;M.el.currentTime=pos.off;}finally{mBusy=false;}}
+  M.el.volume=Math.max(0,Math.min(1,g));
+  if(Math.abs(M.el.currentTime-pos.off)>0.8)try{M.el.currentTime=pos.off;}catch(e){}
+  if(M.el.paused)M.el.play().catch(()=>{});}
+function fmt(sec){sec=Math.round(sec||0);return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');}
+function renderMusic(){const box=$('mlist');box.replaceChildren();
+  if(!tracks.length){box.append(el('div',{className:'empty',style:'min-height:120px',textContent:'No music yet. Upload one or more songs.'}));return;}
+  tracks.forEach((t,i)=>{const up=el('button',{className:'ibtn',textContent:'↑',ariaLabel:'Move up',disabled:i===0});up.onclick=()=>moveTrack(i,-1);
+    const dn=el('button',{className:'ibtn',textContent:'↓',ariaLabel:'Move down',disabled:i===tracks.length-1});dn.onclick=()=>moveTrack(i,1);
+    const del=el('button',{className:'ibtn',textContent:'✕',ariaLabel:'Remove '+t.name});del.onclick=()=>removeTrack(t);
+    box.append(el('div',{className:'mrow'},[el('span',{className:'n',style:'font:500 12px var(--mono);color:var(--muted)',textContent:String(i+1).padStart(2,'0')}),
+      el('div',{},[el('div',{className:'mn',textContent:t.name}),el('small',{textContent:(t.dur?fmt(t.dur):'…')+(t.url?'':' · this browser only')})]),el('div',{className:'tools'},[up,dn,del])]));});
+  const tot=tracks.reduce((a,t)=>a+(t.dur||0),0),vid=scenes.reduce((a,x)=>a+sceneDur(x),0);
+  box.append(el('p',{className:'note',textContent:`Playlist ${fmt(tot)} · video about ${fmt(vid)}`+(tot&&tot<vid?' · the playlist will loop':'')}));}
+async function moveTrack(i,d){const a=tracks[i],b=tracks[i+d];if(!a||!b)return;await db.collection('music').doc(a.id).update({order:b.order});await db.collection('music').doc(b.id).update({order:a.order});}
+async function removeTrack(t){await db.collection('music').doc(t.id).delete();idbDel(t.id);if(M.urls[t.id]&&M.urls[t.id].startsWith('blob:'))URL.revokeObjectURL(M.urls[t.id]);delete M.urls[t.id];if(M.el){M.el.pause();M.el=null;M.idx=-1;}}
+function probeDur(url){return new Promise(res=>{const a=new Audio();a.preload='metadata';a.onloadedmetadata=()=>res(isFinite(a.duration)?a.duration:0);a.onerror=()=>res(0);a.src=url;});}
+$('mfile').onchange=async()=>{const files=[...$('mfile').files];$('mfile').value='';if(!files.length)return;if(!db){status('mstat','Saving music is not available in this view.',true);return;}
+  let order=tracks.length?Math.max(...tracks.map(t=>t.order||0))+1:0;
+  for(const f of files){status('mstat','Adding "'+f.name+'"…');const id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    try{await idbPut(id,f);}catch(e){}
+    let url=null;if(assets){try{const a=await assets.upload(f);url=a&&a.url;}catch(e){url=null;}}
+    const local=URL.createObjectURL(f);M.urls[id]=url||local;const dur=await probeDur(local);
+    await db.collection('music').doc(id).set({name:f.name.replace(/\.[^.]+$/,''),order:order++,url,dur,addedAt:Date.now()});}
+  status('mstat',files.length+' song(s) added.');};
+function paintMix(){$('mvol').value=S.musicVol??20;$('mvolo').textContent=($('mvol').value)+'%';$('mfade').value=S.musicFade||6;$('mfadeo').textContent=$('mfade').value+' s';$('mon').checked=S.musicOn!==false;}
+$('mvol').oninput=()=>{S.musicVol=+$('mvol').value;paintMix();saveProj({musicVol:S.musicVol});};
+$('mfade').oninput=()=>{S.musicFade=+$('mfade').value;paintMix();saveProj({musicFade:S.musicFade});};
+$('mon').onchange=()=>{S.musicOn=$('mon').checked;saveProj({musicOn:S.musicOn});};
+paintMix();renderMusic();
 
 /* wallpaper */
 function renderSwatches(){const box=$('swatches');box.replaceChildren();
@@ -506,7 +593,8 @@ paintSeg('len','length');paintSeg('quality','quality');renderSwatches();applyWal
   db=await c.use('db');
   if(!db){status('wstat','Saving is not available in this view. Your work stays in this tab only.');return;}
   const t=setTimeout(()=>status('wstat','Still loading your saved work…'),10000);
-  proj().onSnapshot(d=>{clearTimeout(t);if(d.exists){const v=d.data();S={...S,...v};if(document.activeElement!==$('story'))$('story').value=S.story||'';if(document.activeElement!==$('voiceName'))$('voiceName').value=S.voiceName||'Erika 2';paintTitleInputs();if(S.ui&&!document.activeElement?.matches?.('input[type=color]'))applyColors(S.ui);paintSeg('len','length');paintSeg('quality','quality');renderScript();renderSwatches();applyWall();}status('wstat','');},e=>status('wstat','Could not load saved work: '+(e.message||e.code),true));
+  proj().onSnapshot(d=>{clearTimeout(t);if(d.exists){const v=d.data();S={...S,...v};if(document.activeElement!==$('story'))$('story').value=S.story||'';if(document.activeElement!==$('voiceName'))$('voiceName').value=S.voiceName||'Erika 2';paintTitleInputs();if(typeof paintMix==='function')paintMix();if(S.ui&&!document.activeElement?.matches?.('input[type=color]'))applyColors(S.ui);paintSeg('len','length');paintSeg('quality','quality');renderScript();renderSwatches();applyWall();}status('wstat','');},e=>status('wstat','Could not load saved work: '+(e.message||e.code),true));
+  db.collection('music').orderBy('order').onSnapshot(q=>{tracks=q.docs.map(d=>({id:d.id,...d.data()}));if(M.idx>=0&&!tracks[M.idx]){if(M.el)M.el.pause();M.el=null;M.idx=-1;}renderMusic();},e=>status('mstat','Could not load music: '+(e.message||e.code),true));
   db.collection('scenes').orderBy('order').onSnapshot(q=>{scenes=q.docs.map(d=>({id:d.id,...d.data()}));renderScenes();},e=>status('vstat','Could not load scenes: '+(e.message||e.code),true));
   db.collection('wallpaperRequests').orderBy('at').onSnapshot(q=>{chat=q.docs.map(d=>d.data());renderChat();});
 })();
