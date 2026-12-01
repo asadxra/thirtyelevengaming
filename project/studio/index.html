@@ -103,6 +103,11 @@ select{background:var(--panel2);border:1px solid transparent;border-radius:999px
 .capgrid{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);gap:10px 16px;align-items:center}
 @media(max-width:800px){.capgrid{grid-template-columns:auto minmax(0,1fr)}}
 .capgrid label{margin:0}
+.hirow[hidden],.gradrow[hidden]{display:none!important}
+.grads{display:flex;flex-wrap:wrap;gap:8px;grid-column:span 3}
+@media(max-width:800px){.grads{grid-column:span 1}}
+.grads button{width:58px;height:30px;border-radius:999px;border:2px solid transparent;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.grads button.on{border-color:var(--fg)}
 input[type=range]{accent-color:var(--accent)}
 .mbar{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(90px,180px) auto auto;gap:12px;align-items:center;margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
 @media(max-width:600px){.mbar{grid-template-columns:auto minmax(0,1fr) auto}.mbar input[type=range]{grid-column:1/-1;order:5}}
@@ -209,7 +214,8 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
     <div class="capgrid">
       <label for="capSize">Size</label><div class="row"><input type="range" id="capSize" min="36" max="120" step="1" style="flex:1"><output id="capSizeO" class="fixed" style="min-width:52px"></output></div>
       <label for="capY">Position</label><div class="row"><input type="range" id="capY" min="55" max="95" step="1" style="flex:1"><output id="capYO" class="fixed" style="min-width:52px"></output></div>
-      <label for="capHi">Highlight colour</label><input type="color" id="capHi" style="width:60px;height:32px;border:1px solid var(--line);border-radius:8px;padding:2px;background:none">
+      <span class="lbl gradrow" style="margin:0">Gradient</span><div class="grads gradrow" id="grads" role="group" aria-label="Gradient colours"></div>
+      <label for="capHi" class="hirow">Highlight colour</label><input type="color" id="capHi" class="hirow" style="width:60px;height:32px;border:1px solid var(--line);border-radius:8px;padding:2px;background:none">
       <label for="capUp">Capitals</label><input type="checkbox" id="capUp" style="width:18px;height:18px;accent-color:var(--accent)">
     </div></div>
   <div class="settings">
@@ -490,9 +496,12 @@ function drawTitle(c,t){const [a,b]=titleLines();const T=S.screenTitle||{};const
   c.shadowColor='#a78bff';c.shadowBlur=18;c.fillStyle='#f1ebff';fitText(c,a,x,y-12,290,40,800,'Archivo, sans-serif');
   c.fillStyle='#ff9be3';c.shadowColor='#ff7ad9';fitText(c,b,x,y+40,290,40,800,'Archivo, sans-serif');c.restore();}
 /* captions: Genshin Studio designs (same logic as the Build Guide Shorts generator) */
-const CAPDEF={st:'gradient',size:72,y:84,hi:'#ffd54a',upper:true};
+const CAPDEF={grad:'sunset',st:'gradient',size:72,y:84,hi:'#ffd54a',upper:true};
 const capC=()=>Object.assign({},CAPDEF,S.cap||{});
-const SIRI=[[0,'#fe9f1b'],[0.1,'#f76e49'],[0.2,'#ff2063'],[0.3,'#fd56cb'],[0.4,'#ef7aff'],[0.5,'#fe9f1b'],[0.505,'#ffffff'],[1,'#ffffff']];
+const GRADS={sunset:{name:'Sunset',c:['#fe9f1b','#f76e49','#ff2063','#fd56cb','#ef7aff']},ocean:{name:'Ocean',c:['#3ad6ff','#3a9bff','#5b6cff','#7fe3ff','#b4f1ff']},
+  violet:{name:'Neon violet',c:['#b48cff','#8a5cff','#d66bff','#ff7ad9','#e6d8ff']},mint:{name:'Mint',c:['#5ff2b0','#2fd6a0','#3ac9e0','#a8ffd8','#e0fff1']},
+  gold:{name:'Gold',c:['#ffe28a','#ffc94a','#e6a33a','#fff0b8','#ffd86b']},rose:{name:'Rose',c:['#ffb3c7','#ff7aa2','#ff4f86','#ffc9d8','#ffe3ea']}};
+const gradStops=()=>{const g=(GRADS[capC().grad]||GRADS.sunset).c;return [[0,g[0]],[0.1,g[1]],[0.2,g[2]],[0.3,g[3]],[0.4,g[4]],[0.5,g[0]],[0.505,'#ffffff'],[1,'#ffffff']];};
 const CAPFONT='"Fredoka", "Bricolage Grotesque", system-ui, sans-serif';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function capGroups(words,max){const out=[];let cur=[];words.forEach((w,i)=>{cur.push(i);const len=cur.map(j=>words[j].text).join(' ').length;if(cur.length>=max||len>=26||/[.!?,;:]$/.test(w.text)){out.push(cur);cur=[];}});if(cur.length)out.push(cur);return out;}
@@ -521,13 +530,14 @@ function drawCaption(x,s,t){const C=capC();const words=sceneWords(s);if(!words.l
   g.forEach((i,j)=>{const w=words[i],txt=disp(w),ww=ws[j],live=t>=w.t&&t<endOf(i),done=t>=endOf(i);x.save();
     const scl=live?(st==='karaoke'?1.12:st==='box'?1.06:st==='gradient'?1.04:1):1;x.translate(xx+ww/2,cy);x.scale(scl,scl);x.translate(-(xx+ww/2),-cy);
     if(st==='gradient'){const pos=live?45-45*clamp((t-w.t)/Math.max(0.05,endOf(i)-w.t),0,1):100,gw=ww*3.5,off=-(gw-ww)*pos/100;
-      const gr=x.createLinearGradient(xx+off,0,xx+off+gw,0);SIRI.forEach(([o,c])=>gr.addColorStop(o,c));border(txt,xx,cy);x.fillStyle=gr;x.fillText(txt,xx,cy);}
+      const gr=x.createLinearGradient(xx+off,0,xx+off+gw,0);gradStops().forEach(([o,c])=>gr.addColorStop(o,c));border(txt,xx,cy);x.fillStyle=gr;x.fillText(txt,xx,cy);}
     else if(st==='karaoke'){border(txt,xx,cy);x.fillStyle=live?acc:'#ffffff';x.fillText(txt,xx,cy);}
     else if(st==='box'){if(live){x.save();x.shadowColor='transparent';x.beginPath();x.roundRect(xx-sz*0.22,cy-sz*0.62,ww+sz*0.44,sz*1.22,sz*0.19);x.fillStyle=acc;x.fill();x.restore();}border(txt,xx,cy);x.fillStyle='#fff';x.fillText(txt,xx,cy);}
     else{const gold=acc||'#c9a063';if(live){x.shadowColor=gold;x.shadowBlur=22*U;}border(txt,xx,cy);x.fillStyle=live?'#f1d79c':done?'#ffffff':'rgba(255,255,255,0.85)';x.fillText(txt,xx,cy);if(live){x.shadowBlur=0;x.fillStyle=gold;x.fillRect(xx,cy+sz*0.55,ww,Math.max(3*U,sz*0.06));}}
     x.restore();xx+=ww+gap;});
   x.restore();}
-function paintCap(){const C=capC();document.querySelectorAll('#capst button').forEach(b=>b.classList.toggle('on',b.dataset.cst===C.st));
+Object.entries(GRADS).forEach(([k,g])=>{const b=el('button',{type:'button',title:g.name,ariaLabel:g.name,style:'background:linear-gradient(90deg,'+g.c.join(',')+')'});b.dataset.g=k;b.onclick=()=>setCap({grad:k});$('grads').append(b);});
+function paintCap(){const C=capC();document.querySelectorAll('#grads button').forEach(b=>b.classList.toggle('on',b.dataset.g===C.grad));document.querySelectorAll('.gradrow').forEach(e=>e.hidden=C.st!=='gradient');document.querySelectorAll('.hirow').forEach(e=>e.hidden=C.st==='gradient'||C.st==='one');document.querySelectorAll('#capst button').forEach(b=>b.classList.toggle('on',b.dataset.cst===C.st));
   $('capSize').value=C.size;$('capSizeO').textContent=C.size+' px';$('capY').value=C.y;$('capYO').textContent=C.y+'%';$('capHi').value=C.hi;$('capUp').checked=!!C.upper;}
 function setCap(p){S.cap=Object.assign(capC(),p);paintCap();saveProj({cap:S.cap});}
 document.querySelectorAll('#capst button').forEach(b=>b.onclick=()=>setCap({st:b.dataset.cst}));
