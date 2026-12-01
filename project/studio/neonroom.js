@@ -9,6 +9,15 @@ const C={bg:'#2b1d6e',win:'#5b48d6',winHi:'#7a68ff',glass:'#3a2a9a',frame:'#1a10
 function rr(ctx,x,y,w,h,r,f){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=f;ctx.fill();}
 function rim(ctx,x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.strokeStyle=C.rim;ctx.globalAlpha=.55;ctx.lineWidth=2;ctx.stroke();ctx.globalAlpha=1;}
 function monitor(ctx,x,y,w,h,t,seed){
+  if(window.SCREEN_BLACK){ // powered-off dark glass, faint neon reflection, slow edge highlight
+    rr(ctx,x,y,w,h,8,C.darker);ctx.save();ctx.beginPath();ctx.rect(x+8,y+8,w-16,h-16);ctx.clip();
+    ctx.fillStyle='#040208';ctx.fillRect(x+8,y+8,w-16,h-16);
+    const rg=ctx.createLinearGradient(x,y,x+w,y+h);rg.addColorStop(0,'rgba(167,139,255,.10)');rg.addColorStop(.45,'rgba(167,139,255,0)');rg.addColorStop(1,'rgba(255,122,217,.05)');ctx.fillStyle=rg;ctx.fillRect(x+8,y+8,w-16,h-16);
+    const k=((t*0.06+seed*0.13)%1),sx=x-120+k*(w+240);const sh=ctx.createLinearGradient(sx-60,0,sx+60,0);sh.addColorStop(0,'rgba(255,255,255,0)');sh.addColorStop(.5,'rgba(220,210,255,.07)');sh.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.fillStyle=sh;ctx.save();ctx.transform(1,0,-.35,1,0,0);ctx.fillRect(sx-60+(y+h/2)*.35,y,120,h);ctx.restore();ctx.restore();
+    ctx.save();ctx.beginPath();ctx.roundRect(x+8,y+8,w-16,h-16,4);ctx.strokeStyle='rgba(185,168,255,'+(0.18+0.08*Math.sin(t*0.8+seed))+')';ctx.lineWidth=1.5;ctx.stroke();ctx.restore();
+    ctx.save();ctx.beginPath();ctx.roundRect(x,y,w,h,8);ctx.strokeStyle=C.rim;ctx.globalAlpha=.55;ctx.lineWidth=2;ctx.stroke();ctx.restore();
+    rr(ctx,x+w/2-10,y+h,20,40,2,C.dark);rr(ctx,x+w/2-50,y+h+36,100,10,4,C.dark);return;}
   const g=ctx.createRadialGradient(x+w/2,y+h/2,10,x+w/2,y+h/2,w*1.1);g.addColorStop(0,'rgba(167,139,255,.22)');g.addColorStop(1,'rgba(200,180,255,0)');
   ctx.fillStyle=g;ctx.fillRect(x-w,y-h,w*3,h*3);
   rr(ctx,x,y,w,h,8,C.darker);rr(ctx,x+8,y+8,w-16,h-16,4,'#100a2c');
@@ -40,7 +49,7 @@ window.drawNeon=function(ctx,t){
   ctx.fillStyle=Math.sin(t*2)>0?C.accent:'#3a2a7a';ctx.fillRect(40,640,10,6);
   // monitors
   monitor(ctx,560,450,360,220,t,3);monitor(ctx,1000,450,360,220,t,7);
-  if(window.onScreens){ctx.save();ctx.beginPath();ctx.rect(568,458,344,204);ctx.rect(1008,458,344,204);ctx.clip();window.onScreens(ctx,t);ctx.restore();}
+  if(window.onScreens&&!window.SCREEN_BLACK){ctx.save();ctx.beginPath();ctx.rect(568,458,344,204);ctx.rect(1008,458,344,204);ctx.clip();window.onScreens(ctx,t);ctx.restore();}
   // desk lamp left
   ctx.strokeStyle=C.darker;ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(450,710);ctx.lineTo(420,600);ctx.lineTo(495,560);ctx.stroke();
   rr(ctx,482,545,60,30,8,C.darker);

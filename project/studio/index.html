@@ -662,6 +662,7 @@ function frame(now){const dt=P.last?(now-P.last)/1000:0;P.last=now;
   syncMusic();
   const tt=now/1000;window.WAVEPOS={CX:728,CY:562,HALFW:158,HALFH:72};const a=level(tt);
   window.onScreens=(c)=>{drawWave(c,1,tt,a);drawTitle(c,tt);};
+  window.SCREEN_BLACK=S.loop==='neon-desk-black';
   try{drawNeon(sctx,tt);}catch(e){}
   drawHud(sctx,tt);
   const endU=s?subscribeU(s,P.t):-1;
