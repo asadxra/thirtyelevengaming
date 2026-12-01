@@ -96,6 +96,8 @@ select{background:var(--panel2);border:1px solid transparent;border-radius:999px
 .msg.ai{background:var(--panel2);border-bottom-left-radius:6px}
 .note{font-size:13px;color:var(--muted);margin-top:14px;line-height:1.6}
 .view[hidden]{display:none!important}
+.rprog{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;margin:0 0 18px}
+.rph{display:flex;justify-content:space-between;gap:10px;font-size:14px}.rprog .prog{flex:none;height:8px;width:100%}
 .vlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:20px}
 .vcard{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
 .vcard video{display:block;width:100%;aspect-ratio:16/9;background:#000}
@@ -249,6 +251,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
         <button class="btn ghost small" id="son" aria-pressed="true">On</button></div></div>
       <div class="row" style="margin-top:14px"><button class="btn" id="render">Request video render</button><button class="btn ghost" id="genAll">Generate all missing voices</button><button class="btn ghost" id="syncNow">Sync voices now</button></div>
       <p class="status" id="rstat" role="status"></p>
+      <div class="rprog" hidden><div class="rph"><b class="rpt">Rendering</b><span class="rpp"></span></div><div class="prog"><i class="rpbar"></i></div><span class="note rpn" style="margin:0"></span></div>
       <p class="note">Voices are made automatically for every scene, the same way as in your Build Guide Generator: your voice is found by name, ElevenLabs reads the scene once, then times every word so the captions follow your voice exactly. Each scene uses your ElevenLabs credits. If a voice can't load into the player, use "Add voice file" on that scene or tell Claude "sync my voices". The final render (1080p or 4K, 60 FPS) is done by Claude in your session: click "Request video render", then tell Claude "render my video".</p>
     </div>
     <div>
@@ -262,6 +265,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
 <section class="view" id="v-video">
   <h1>Video</h1>
   <p class="sub">Your rendered videos. Watch a preview here; the full-quality file is sent to you in your Claude chat to download.</p>
+  <div class="rprog" hidden><div class="rph"><b class="rpt">Rendering</b><span class="rpp"></span></div><div class="prog"><i class="rpbar"></i></div><span class="note rpn" style="margin:0"></span></div>
   <div id="vlist" class="vlist"><div class="empty">No rendered videos yet. Click "Request video render" in the Scene Editor, then tell Claude "render my video".</div></div>
 </section>
 
@@ -674,6 +678,10 @@ $('mfade').oninput=()=>{S.musicFade=+$('mfade').value;paintMix();saveProj({music
 $('mon').onchange=()=>{S.musicOn=$('mon').checked;paintMix();saveProj({musicOn:S.musicOn});};
 paintMix();renderMusic();paintCap();
 
+/* render progress (posted by Claude while rendering) */
+function paintRender(r){document.querySelectorAll('.rprog').forEach(b=>{const on=r&&(r.state==='rendering'||r.state==='finishing'||(r.state==='done'&&Date.now()-(r.updatedAt||0)<3600e3));b.hidden=!on;if(!on)return;
+  const pct=Math.max(0,Math.min(100,+r.percent||0));b.querySelector('.rpt').textContent=r.state==='done'?'Render finished':(r.title||'Rendering');b.querySelector('.rpp').textContent=pct+'%';
+  b.querySelector('.rpbar').style.width=pct+'%';b.querySelector('.rpn').textContent=(r.stage||'')+(r.updatedAt?' · updated '+new Date(r.updatedAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'');});}
 /* rendered videos */
 function renderVideos(list){const box=$('vlist');box.replaceChildren();
   if(!list.length){box.append(el('div',{className:'empty',textContent:'No rendered videos yet. Click "Request video render" in the Scene Editor, then tell Claude "render my video".'}));return;}
@@ -717,6 +725,7 @@ paintSeg('len','length');paintSeg('quality','quality');renderSwatches();applyWal
   if(!db){status('wstat','Saving is not available in this view. Your work stays in this tab only.');return;}
   const t=setTimeout(()=>status('wstat','Still loading your saved work…'),10000);
   proj().onSnapshot(d=>{clearTimeout(t);if(d.exists){const v=d.data();S={...S,...v};if(document.activeElement!==$('story'))$('story').value=S.story||'';if(document.activeElement!==$('voiceName'))$('voiceName').value=S.voiceName||'Erika 2';paintTitleInputs();if(typeof paintMix==='function')paintMix();if(typeof paintCap==='function')paintCap();if(S.ui&&!document.activeElement?.matches?.('input[type=color]'))applyColors(S.ui);paintSeg('len','length');paintSeg('quality','quality');renderScript();renderSwatches();applyWall();}status('wstat','');},e=>status('wstat','Could not load saved work: '+(e.message||e.code),true));
+  db.doc('status/render').onSnapshot(d=>paintRender(d.exists?d.data():null),()=>{});
   db.collection('videos').orderBy('createdAt','desc').onSnapshot(q=>renderVideos(q.docs.map(d=>d.data())),()=>{});
   db.collection('music').orderBy('order').onSnapshot(q=>{tracks=q.docs.map(d=>({id:d.id,...d.data()}));if(M.idx>=0&&!tracks[M.idx]){if(M.el)M.el.pause();M.el=null;M.idx=-1;}renderMusic();},e=>status('mstat','Could not load music: '+(e.message||e.code),true));
   db.collection('scenes').orderBy('order').onSnapshot(q=>{scenes=q.docs.map(d=>({id:d.id,...d.data()}));renderScenes();preloadLocal().then(()=>{const cur=scenes.find(x=>x.id===P.id);if(cur&&!P.playing&&(voiceSrc(cur)||null)!==(P.src||null))loadScene(cur);paintPlay();});},e=>status('vstat','Could not load scenes: '+(e.message||e.code),true));
