@@ -236,7 +236,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
       <div class="mbar"><span class="micon" aria-hidden="true">♪</span><div class="mmeta"><span class="lbl" style="margin:0">Music</span><span id="snow" class="mnow">No songs yet</span></div>
         <label for="svol" class="vh">Music volume</label><input type="range" id="svol" min="0" max="100" step="1"><output id="svolo" for="svol" class="fixed" style="min-width:42px;text-align:right"></output>
         <button class="btn ghost small" id="son" aria-pressed="true">On</button></div>
-      <div class="row" style="margin-top:14px"><button class="btn" id="render">Request video render</button><button class="btn ghost" id="genAll">Generate all missing voices</button></div>
+      <div class="row" style="margin-top:14px"><button class="btn" id="render">Request video render</button><button class="btn ghost" id="genAll">Generate all missing voices</button><button class="btn ghost" id="syncNow">Sync voices now</button></div>
       <p class="status" id="rstat" role="status"></p>
       <p class="note">Voices are made automatically for every scene, the same way as in your Build Guide Generator: your voice is found by name, ElevenLabs reads the scene once, then times every word so the captions follow your voice exactly. Each scene uses your ElevenLabs credits. If a voice can't load into the player, use "Add voice file" on that scene or tell Claude "sync my voices". The final render (1080p or 4K, 60 FPS) is done by Claude in your session: click "Request video render", then tell Claude "render my video".</p>
     </div>
@@ -484,6 +484,15 @@ async function genAllMissing(){if(genRunning)return;genRunning=true;try{
   const waiting=scenes.filter(x=>x.needsSync||(x.status==='ready'&&!x.audio)).length;
   status('vstat',waiting?'All scenes have a voice. '+waiting+' voice(s) will be added to their scenes automatically within the hour (or right away if you tell Claude "sync my voices").':'All scenes have a voice.');}finally{genRunning=false;}}
 $('genAll').onclick=genAllMissing;
+const SYNC_TRIGGER='trig_01YLHzviAZjzWTmP598Bw8o1';
+$('syncNow').onclick=async()=>{const waiting=scenes.filter(x=>x.needsSync||(x.status==='ready'&&!x.audio)||String(x.audio||'').startsWith('local:')).length;
+  if(!waiting){status('vstat','Every voice is already in its scene.');return;}
+  if(!mcp){status('vstat','Syncing from here is not available in this view. Tell Claude "sync my voices".',true);return;}
+  $('syncNow').disabled=true;status('vstat','Starting the sync for '+waiting+' voice(s)…');
+  try{await mcp.callTool('Claude Code Remote','fire_trigger',{trigger_id:SYNC_TRIGGER,text:'Started from the Sync voices now button in Cat Desk Studio.'});
+    status('vstat','Sync started. Your '+waiting+' voice(s) will appear in their scenes in a few minutes.');}
+  catch(e){status('vstat',e.code==='server_not_connected'?'Syncing needs the Claude Code Remote connector. Tell Claude "sync my voices" instead.':'The sync could not start ('+(e.code||'error')+'). Tell Claude "sync my voices" instead.',true);}
+  finally{setTimeout(()=>{$('syncNow').disabled=false;},5000);}};
 
 /* scene player: live neon room + waveform + title + captions */
 const P={id:null,playing:false,t:0,last:0,dur:0,audio:null,an:null,buf:null};
