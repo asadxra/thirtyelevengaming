@@ -1,0 +1,184 @@
+<title>Cat Desk Studio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: left sidebar menu + main workspace; neon-purple night desk look, light mode = soft lavender daylight */
+:root{
+  --bg:#f3f0fb;--panel:#ffffff;--panel2:#ece7fb;--line:#dcd4f5;--fg:#1d1640;--muted:#6b6390;
+  --accent:#6b4dff;--pink:#d6338a;--glow:transparent;
+  --display:"Archivo",system-ui,sans-serif;--body:"Inter",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0826;--panel:#150d36;--panel2:#1d1348;--line:#2c2163;--fg:#eee9ff;--muted:#9a90c8;--accent:#a78bff;--pink:#ff7ad9;--glow:rgba(167,139,255,.25);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d0826;--panel:#150d36;--panel2:#1d1348;--line:#2c2163;--fg:#eee9ff;--muted:#9a90c8;--accent:#a78bff;--pink:#ff7ad9;--glow:rgba(167,139,255,.25);color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);margin:0}
+.app{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
+@media(max-width:760px){.app{grid-template-columns:1fr}}
+nav{background:var(--panel);border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;gap:6px}
+@media(max-width:760px){nav{flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--line);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}}
+.brand{font-family:var(--display);font-weight:800;font-size:18px;margin:0 8px 18px;display:flex;gap:8px;align-items:center;width:100%}
+.brand svg{flex:none}
+nav a{display:block;padding:10px 12px;border-radius:8px;color:var(--fg);text-decoration:none;font-weight:500}
+nav a:hover{background:var(--panel2)}
+nav a.on{background:var(--panel2);color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+nav .grp{font:500 11px var(--mono);letter-spacing:.12em;color:var(--muted);margin:14px 12px 4px;width:100%}
+.spacer{flex:1}
+.toggle{margin-top:12px;display:flex;gap:4px;background:var(--panel2);border-radius:8px;padding:4px}
+.toggle button{flex:1;border:0;background:none;color:var(--muted);padding:7px;border-radius:6px;font:500 13px var(--body);cursor:pointer}
+.toggle button.on{background:var(--panel);color:var(--fg);box-shadow:0 1px 3px #0002}
+main{padding-block:28px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));min-width:0}
+@media(min-width:761px){main{padding-left:36px;padding-right:36px}}
+h1{font-family:var(--display);font-weight:800;font-size:28px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 22px}
+.mock{font:500 11px var(--mono);letter-spacing:.1em;color:var(--pink);border:1px solid var(--pink);border-radius:4px;padding:2px 6px;margin-left:8px;vertical-align:middle}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media(max-width:1000px){.grid2{grid-template-columns:1fr}}
+label{font:500 12px var(--mono);letter-spacing:.08em;color:var(--muted);display:block;margin-bottom:8px;text-transform:uppercase}
+textarea{width:100%;min-height:300px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--fg);font:15px/1.6 var(--body);padding:14px;resize:vertical}
+.btn{border:0;background:var(--accent);color:#fff;font:600 14px var(--body);padding:10px 16px;border-radius:8px;cursor:pointer;box-shadow:0 0 18px var(--glow)}
+.btn.ghost{background:var(--panel2);color:var(--fg);box-shadow:none;border:1px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.script p{margin:0 0 12px;line-height:1.6}
+.ts{font:500 12px var(--mono);color:var(--accent);margin-right:8px}
+.sec{font:600 12px var(--mono);letter-spacing:.1em;color:var(--pink);margin:16px 0 6px}
+.empty{border:2px dashed var(--line);border-radius:12px;min-height:340px;display:grid;place-items:center;color:var(--muted);text-align:center;padding:20px}
+.preview{position:relative;border-radius:10px;overflow:hidden;aspect-ratio:16/9;max-width:100%;background:#1a1045}
+.preview img{width:100%;height:100%;object-fit:cover;display:block}
+.scenes{display:flex;flex-direction:column;gap:12px}
+.scene{display:grid;grid-template-columns:90px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px}
+@media(max-width:600px){.scene{grid-template-columns:1fr}}
+.scene .n{font:600 13px var(--mono);color:var(--accent)}
+.scene .n small{display:block;color:var(--muted);font-weight:500}
+.scene q{display:block;quotes:none;font-size:14px;line-height:1.5;color:var(--fg)}
+.pill{font:500 12px var(--mono);padding:4px 10px;border-radius:20px;white-space:nowrap}
+.ok{background:#3ccf8e22;color:#1f9a63}
+.todo{background:var(--panel);color:var(--muted);border:1px solid var(--line)}
+.settings{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.seg{display:inline-flex;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:3px}
+.seg button{border:0;background:none;color:var(--muted);font:600 13px var(--body);padding:6px 12px;border-radius:6px;cursor:pointer}
+.seg button.on{background:var(--accent);color:#fff}
+.fixed{font:500 13px var(--mono);color:var(--muted)}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.sw{border-radius:10px;overflow:hidden;border:2px solid var(--line);cursor:pointer;background:var(--panel)}
+.sw.on{border-color:var(--accent)}
+.sw img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.sw span{display:block;padding:8px 10px;font-size:13px;font-weight:500}
+.chat{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.msg{padding:10px 14px;border-radius:10px;font-size:14px;line-height:1.5;max-width:90%}
+.msg.me{background:var(--accent);color:#fff;align-self:flex-end}
+.msg.ai{background:var(--panel2);border:1px solid var(--line)}
+input[type=text]{flex:1;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--fg);padding:10px 12px;font:14px var(--body)}
+.view[hidden]{display:none!important}
+button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+
+<div class="app">
+<nav>
+  <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26"><path d="M4 22 V9 L8 3 L11 9 h4 L18 3 L22 9 V22 Z" fill="var(--accent)"/><circle cx="10" cy="14" r="1.5" fill="var(--bg)"/><circle cx="16" cy="14" r="1.5" fill="var(--bg)"/></svg>Cat Desk Studio</div>
+  <a href="#home" data-v="home">Home</a>
+  <div class="grp">MENU</div>
+  <a href="#scriptwriter" data-v="scriptwriter">Scriptwriter</a>
+  <a href="#scenes" data-v="scenes">Scene Editor</a>
+  <a href="#wallpaper" data-v="wallpaper">Wallpaper</a>
+  <div class="spacer"></div>
+  <div class="toggle" role="group" aria-label="Theme"><button data-t="light">Light</button><button data-t="dark">Dark</button></div>
+</nav>
+
+<main>
+<!-- HOME -->
+<section class="view" id="v-home">
+  <h1>Home</h1><p class="sub">Empty for now. You'll add things here later.</p>
+  <div class="empty">Your space. Nothing here yet.</div>
+</section>
+
+<!-- SCRIPTWRITER -->
+<section class="view" id="v-scriptwriter">
+  <h1>Scriptwriter <span class="mock">PREVIEW</span></h1>
+  <p class="sub">Write your story in your own words on the left. Claude turns it into a 10–15 minute script with a hook, timestamps and a strong ending.</p>
+  <div class="grid2">
+    <div class="card">
+      <label for="story">Your story</label>
+      <textarea id="story">I was 19 and working at a supermarket. A coworker showed me his phone during lunch break, a stock app, green numbers. I had never heard of it. That night I couldn't sleep...</textarea>
+      <div class="row" style="margin-top:12px"><button class="btn">Write full script</button>
+        <div class="seg" role="group" aria-label="Length"><button>10 min</button><button class="on">12 min</button><button>15 min</button></div></div>
+    </div>
+    <div class="card script">
+      <label>Generated script · example</label>
+      <div class="sec">HOOK</div>
+      <p><span class="ts">00:00</span>Three years ago, I didn't know what a stock was. Today, I trade every single day. This is how it all started.</p>
+      <div class="sec">PART 1 · THE LUNCH BREAK</div>
+      <p><span class="ts">00:12</span>I was nineteen, stacking shelves at a supermarket. Nothing about that day felt special…</p>
+      <p><span class="ts">01:40</span>Then a coworker turned his phone toward me. Green numbers. I had no idea what I was looking at.</p>
+      <div class="sec">PART 2 · THE SLEEPLESS NIGHT</div>
+      <p><span class="ts">03:05</span>That night I couldn't sleep…</p>
+      <div class="sec">ENDING</div>
+      <p><span class="ts">11:30</span>…and that's where the real journey began. Next episode: my first trade.</p>
+      <div class="row"><button class="btn ghost">Send to Scene Editor</button><button class="btn ghost">Rewrite hook</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- SCENE EDITOR -->
+<section class="view" id="v-scenes">
+  <h1>Scene Editor <span class="mock">PREVIEW</span></h1>
+  <p class="sub">One scene per timestamp. The background never changes. Pick a part of the script for each scene and generate your voice for it.</p>
+  <div class="settings">
+    <div><label>Quality</label><div class="seg" role="group" aria-label="Quality"><button class="on">1080p</button><button>4K</button></div></div>
+    <div><label>Frame rate</label><span class="fixed">60 FPS · always</span></div>
+    <div><label>Voice</label><span class="fixed">Erika 2 · calm storytelling</span></div>
+  </div>
+  <div class="grid2">
+    <div class="preview"><img src="preview.jpg" alt="Current scene preview: cat on a chair in front of two screens"></div>
+    <div class="scenes">
+      <div class="scene"><div class="n">SCENE 1<small>00:00</small></div><q>Three years ago, I didn't know what a stock was…</q><span class="pill ok">Voice ready</span></div>
+      <div class="scene"><div class="n">SCENE 2<small>00:12</small></div><q>I was nineteen, stacking shelves at a supermarket…</q><span class="pill ok">Voice ready</span></div>
+      <div class="scene"><div class="n">SCENE 3<small>01:40</small></div><q>Then a coworker turned his phone toward me…</q><button class="btn">Generate voice</button></div>
+      <div class="scene"><div class="n">SCENE 4<small>03:05</small></div><q style="color:var(--muted)">Pick a part of the script…</q><span class="pill todo">Empty</span></div>
+      <div class="row"><button class="btn ghost">+ Add scene</button><button class="btn">Render video</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- WALLPAPER -->
+<section class="view" id="v-wallpaper">
+  <h1>Wallpaper <span class="mock">PREVIEW</span></h1>
+  <p class="sub">Your background loop. Make colour variants or describe a new loop, and I'll design it as your designer.</p>
+  <div class="grid2">
+    <div class="card">
+      <div class="preview"><img src="preview.jpg" alt="Current wallpaper"></div>
+      <div class="chat">
+        <div class="msg me">Can you make a rainy version in midnight blue?</div>
+        <div class="msg ai">Sure. I'll keep the cat and screens, shift the room to navy and add rain on the window. Preview coming up.</div>
+      </div>
+      <div class="row" style="margin-top:12px"><input type="text" id="ask" aria-label="Describe a change" placeholder="Describe a change or a new loop…"><button class="btn">Send</button></div>
+    </div>
+    <div class="card">
+      <label>Colour variants</label>
+      <div class="swatches">
+        <div class="sw on"><img src="preview.jpg" alt=""><span>Neon purple · current</span></div>
+        <div class="sw"><img src="preview.jpg" alt="" style="filter:hue-rotate(-40deg)"><span>Midnight blue</span></div>
+        <div class="sw"><img src="preview.jpg" alt="" style="filter:hue-rotate(60deg)"><span>Rose night</span></div>
+        <div class="sw"><img src="preview.jpg" alt="" style="filter:hue-rotate(-120deg)"><span>Emerald</span></div>
+        <div class="sw"><img src="preview.jpg" alt="" style="filter:hue-rotate(150deg) saturate(.8)"><span>Sunset</span></div>
+        <div class="sw"><img src="preview.jpg" alt="" style="filter:grayscale(1)"><span>Mono</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+</div>
+
+<script>
+const views=['home','scriptwriter','scenes','wallpaper'];
+function show(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'home';
+  views.forEach(k=>document.getElementById('v-'+k).hidden=k!==v);
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));}
+addEventListener('hashchange',show);show();
+function setTheme(t){document.documentElement.setAttribute('data-theme',t);document.querySelectorAll('.toggle button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));try{localStorage.setItem('theme',t)}catch(e){}}
+let saved=null;try{saved=localStorage.getItem('theme')}catch(e){}
+setTheme(saved||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'));
+document.querySelectorAll('.toggle button').forEach(b=>b.onclick=()=>setTheme(b.dataset.t));
+document.querySelectorAll('.seg').forEach(s=>s.querySelectorAll('button').forEach(b=>b.onclick=()=>{s.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');}));
+document.querySelectorAll('.sw').forEach(s=>s.onclick=()=>{document.querySelectorAll('.sw').forEach(x=>x.classList.remove('on'));s.classList.add('on');});
+</script>
