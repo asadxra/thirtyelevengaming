@@ -398,7 +398,7 @@ function renderScenes(){const list=$('sceneList');list.replaceChildren();
     takes.append(el('label',{htmlFor:fid,className:'btn ghost small',textContent:'Add voice file',style:'cursor:pointer;display:inline-block'}),fin);
     if(s.voiceText&&s.voiceText.trim()!==(s.text||'').trim())takes.append(el('div',{className:'status err',textContent:'You changed the text after the voice was made. Make the voice again so it says the new words.'}));
     const play=el('button',{className:'playbtn',ariaLabel:(P.id===s.id&&P.playing?'Pause':'Play')+' scene '+(i+1),textContent:P.id===s.id&&P.playing?'❚❚':'▶'});play.onclick=()=>toggleScene(s);
-    list.append(el('div',{className:'scene'+(P.id===s.id?' active':'')},[el('div',{className:'hd'},[play,el('span',{className:'n',textContent:'SCENE '+(i+1)}),ts,pill,el('span',{className:'spacer',style:'flex:1'}),del]),ta,el('div',{className:'row'},[pick,gen]),takes]));});
+    list.append(el('div',{className:'scene'+(P.id===s.id?' active':'')},[el('div',{className:'hd'},[play,el('span',{className:'n',textContent:'SCENE '+(i+1)}),ts,pill,el('span',{className:'spacer',style:'flex:1'}),del]),ta,el('div',{className:'row'},[gen]),takes]));});
   fillPickers();}
 $('addScene').onclick=async()=>{if(!db){status('vstat','Saving scenes is not available in this view.',true);return;}
   const last=scenes[scenes.length-1];await db.collection('scenes').doc('s'+String(scenes.length).padStart(3,'0')+'_'+Date.now().toString(36)).set({order:(last?.order??-1)+1,ts:'',text:'',status:'empty',takes:[],chosen:0});};
@@ -446,7 +446,9 @@ async function addVoiceFile(s,file){if(!file)return;status('vstat','Adding the v
   let url=await keepAudio(file);
   if(!url){try{await idbPut('v_'+s.id,file);url='local:'+s.id;}catch(e){url=null;}}
   if(!url){status('vstat','The voice file could not be added.',true);return;}
+  if(url.startsWith('local:')){if(localVoice[s.id])URL.revokeObjectURL(localVoice[s.id]);localVoice[s.id]=URL.createObjectURL(file);}
   await db.collection('scenes').doc(s.id).update({audio:url,status:'ready',needsSync:url.startsWith('local:')});
+  const fresh={...s,audio:url,status:'ready'};if(P.playing)stopScene(false);loadScene(fresh);toggleScene(fresh,false);
   status('vstat',url.startsWith('local:')?'Voice added. It plays in this browser; tell Claude "sync my voices" to keep it for the render.':'Voice file added to this scene.');}
 $('render').onclick=async()=>{if(!db)return;if(!scenes.length){status('rstat','Add scenes first.',true);return;}
   const missing=scenes.filter(s=>s.status!=='ready').length;
@@ -506,18 +508,20 @@ function frame(now){const dt=P.last?(now-P.last)/1000:0;P.last=now;
   requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
 function paintPlay(){const s=scenes.find(x=>x.id===P.id);const i=scenes.indexOf(s);$('pp').textContent=P.playing?'❚❚':'▶';$('pp').ariaLabel=P.playing?'Pause':'Play';
-  $('nowlbl').textContent=s?`Scene ${i+1}${s.ts?' · '+s.ts:''}${s.audio?'':' · no voice in player yet'}`:'Pick a scene to play';renderScenes();}
+  $('nowlbl').textContent=s?`Scene ${i+1}${s.ts?' · '+s.ts:''}${voiceSrc(s)?'':(s.audio?' · voice loading…':' · no voice in player yet')}`:'Pick a scene to play';renderScenes();}
 function stopScene(ended){
   if(ended&&P.all){const i=scenes.findIndex(x=>x.id===P.id);const nx=scenes[i+1];if(nx){loadScene(nx);P.playing=true;if(P.audio)P.audio.play().catch(()=>{P.audio=null;});P.last=0;paintPlay();return;}}
   P.playing=false;if(ended)P.all=false;if(P.audio)P.audio.pause();if(ended){P.t=0;if(P.audio)P.audio.currentTime=0;}syncMusic();paintPlay();}
+const localVoice={};
+async function preloadLocal(){for(const sc of scenes){if(typeof sc.audio==='string'&&sc.audio.startsWith('local:')&&!localVoice[sc.id]){try{const b=await idbGet('v_'+sc.id);if(b)localVoice[sc.id]=URL.createObjectURL(b);}catch(e){}}}}
+function voiceSrc(s){if(typeof s.audio!=='string')return null;if(s.audio.startsWith('local:'))return localVoice[s.id]||null;if(s.audio.startsWith('/_blob/')||s.audio.startsWith('https://'))return s.audio;return null;}
 function loadScene(s){if(P.audio){P.audio.pause();P.audio=null;P.an=null;}P.id=s.id;P.t=0;P.dur=sceneDur(s);
-  if(typeof s.audio==='string'&&s.audio.startsWith('local:')){const id=s.id;idbGet('v_'+id).then(b=>{if(b&&P.id===id&&!P.audio){const u=URL.createObjectURL(b);loadAudioEl(u);if(P.playing)P.audio.play().catch(()=>{});}}).catch(()=>{});}
-  if(typeof s.audio==='string'&&(s.audio.startsWith('/_blob/')||s.audio.startsWith('https://')))loadAudioEl(s.audio);}
+  P.src=voiceSrc(s);if(P.src)loadAudioEl(P.src);}
 function loadAudioEl(src){{const au=new Audio(src);au.crossOrigin='anonymous';P.audio=au;
     au.onloadedmetadata=()=>{if(isFinite(au.duration))P.dur=au.duration;};au.onended=()=>stopScene(true);
     au.onerror=()=>{P.audio=null;status('vstat','The voice for this scene could not load. It plays silently.',true);};
     try{actx=actx||new AudioContext();const src=actx.createMediaElementSource(au);P.an=actx.createAnalyser();P.an.fftSize=512;P.buf=new Uint8Array(P.an.fftSize);src.connect(P.an);P.an.connect(actx.destination);}catch(e){P.an=null;}}}
-function toggleScene(s,all){P.all=!!all;if(P.id!==s.id){loadScene(s);P.playing=false;}
+function toggleScene(s,all){try{actx=actx||new AudioContext();if(actx.state==='suspended')actx.resume();}catch(e){}P.all=!!all;if(P.id!==s.id||(voiceSrc(s)||null)!==(P.src||null)){if(P.playing&&P.id===s.id)stopScene(false);loadScene(s);P.playing=false;}
   if(P.playing){stopScene(false);return;}
   P.playing=true;if(actx&&actx.state==='suspended')actx.resume();if(P.audio)P.audio.play().catch(()=>{P.audio=null;});P.last=0;paintPlay();}
 $('pp').onclick=()=>{const s=scenes.find(x=>x.id===P.id)||scenes[0];if(s)toggleScene(s,P.all);};
@@ -613,7 +617,7 @@ paintSeg('len','length');paintSeg('quality','quality');renderSwatches();applyWal
   const t=setTimeout(()=>status('wstat','Still loading your saved work…'),10000);
   proj().onSnapshot(d=>{clearTimeout(t);if(d.exists){const v=d.data();S={...S,...v};if(document.activeElement!==$('story'))$('story').value=S.story||'';if(document.activeElement!==$('voiceName'))$('voiceName').value=S.voiceName||'Erika 2';paintTitleInputs();if(typeof paintMix==='function')paintMix();if(S.ui&&!document.activeElement?.matches?.('input[type=color]'))applyColors(S.ui);paintSeg('len','length');paintSeg('quality','quality');renderScript();renderSwatches();applyWall();}status('wstat','');},e=>status('wstat','Could not load saved work: '+(e.message||e.code),true));
   db.collection('music').orderBy('order').onSnapshot(q=>{tracks=q.docs.map(d=>({id:d.id,...d.data()}));if(M.idx>=0&&!tracks[M.idx]){if(M.el)M.el.pause();M.el=null;M.idx=-1;}renderMusic();},e=>status('mstat','Could not load music: '+(e.message||e.code),true));
-  db.collection('scenes').orderBy('order').onSnapshot(q=>{scenes=q.docs.map(d=>({id:d.id,...d.data()}));renderScenes();},e=>status('vstat','Could not load scenes: '+(e.message||e.code),true));
+  db.collection('scenes').orderBy('order').onSnapshot(q=>{scenes=q.docs.map(d=>({id:d.id,...d.data()}));renderScenes();preloadLocal().then(()=>{const cur=scenes.find(x=>x.id===P.id);if(cur&&!P.playing&&(voiceSrc(cur)||null)!==(P.src||null))loadScene(cur);paintPlay();});},e=>status('vstat','Could not load scenes: '+(e.message||e.code),true));
   db.collection('wallpaperRequests').orderBy('at').onSnapshot(q=>{chat=q.docs.map(d=>d.data());renderChat();});
 })();
 </script>
