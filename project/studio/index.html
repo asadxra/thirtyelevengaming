@@ -96,6 +96,12 @@ select{background:var(--panel2);border:1px solid transparent;border-radius:999px
 .msg.ai{background:var(--panel2);border-bottom-left-radius:6px}
 .note{font-size:13px;color:var(--muted);margin-top:14px;line-height:1.6}
 .view[hidden]{display:none!important}
+.vlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:20px}
+.vcard{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
+.vcard video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+.vcard .vb{padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.vcard h3{margin:0;font:700 17px var(--display)}
+.vmeta{display:flex;flex-wrap:wrap;gap:6px}
 .scol{align-self:stretch}
 .stick{position:sticky;top:12px;z-index:2;background:var(--bg);padding-block:6px;border-radius:18px}
 @media(max-width:1000px){.stick{top:0}}
@@ -159,6 +165,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
   <a href="#scenes" data-v="scenes" aria-label="Scene Editor"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg></a>
   <a href="#wallpaper" data-v="wallpaper" aria-label="Wallpaper"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></a>
   <a href="#music" data-v="music" aria-label="Music"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></a>
+  <a href="#video" data-v="video" aria-label="Video"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="M17 10l5-3v10l-5-3z"/></svg></a>
 </aside>
 <nav aria-label="Menu">
   <div class="brand">Cat Desk Studio</div>
@@ -168,6 +175,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
   <a href="#scenes" data-v="scenes">Scene Editor</a>
   <a href="#wallpaper" data-v="wallpaper">Wallpaper</a>
   <a href="#music" data-v="music">Music</a>
+  <a href="#video" data-v="video">Video</a>
   <div class="spacer"></div>
   <div class="navnote">Episode 01 · How it all started</div>
 </nav>
@@ -251,6 +259,12 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
   </div>
 </section>
 
+<section class="view" id="v-video">
+  <h1>Video</h1>
+  <p class="sub">Your rendered videos. Watch a preview here; the full-quality file is sent to you in your Claude chat to download.</p>
+  <div id="vlist" class="vlist"><div class="empty">No rendered videos yet. Click "Request video render" in the Scene Editor, then tell Claude "render my video".</div></div>
+</section>
+
 <section class="view" id="v-music">
   <h1>Music</h1>
   <p class="sub">Upload your music. The playlist plays in order underneath your voice through all scenes, loops if it runs out, and fades out at the end of the last scene.</p>
@@ -301,9 +315,9 @@ const el=(tag,props={},kids=[])=>{const e=document.createElement(tag);Object.ass
 const status=(id,msg,err)=>{$(id).textContent=msg||'';$(id).classList.toggle('err',!!err);};
 
 /* navigation + theme */
-const views=['home','scriptwriter','scenes','wallpaper','music'];
+const views=['home','scriptwriter','scenes','wallpaper','music','video'];
 function show(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'home';
-  views.forEach(k=>$('v-'+k).hidden=k!==v);document.querySelectorAll('nav a,.rail a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));$('crumb').textContent={home:'Overview',scriptwriter:'Scriptwriter',scenes:'Scene Editor',wallpaper:'Wallpaper',music:'Music'}[v];}
+  views.forEach(k=>$('v-'+k).hidden=k!==v);document.querySelectorAll('nav a,.rail a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));$('crumb').textContent={home:'Overview',scriptwriter:'Scriptwriter',scenes:'Scene Editor',wallpaper:'Wallpaper',music:'Music',video:'Video'}[v];}
 addEventListener('hashchange',show);show();
 function setTheme(t){document.documentElement.setAttribute('data-theme',t);document.querySelectorAll('.toggle button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));try{localStorage.setItem('theme',t)}catch(e){}}
 let saved=null;try{saved=localStorage.getItem('theme')}catch(e){}
@@ -660,6 +674,13 @@ $('mfade').oninput=()=>{S.musicFade=+$('mfade').value;paintMix();saveProj({music
 $('mon').onchange=()=>{S.musicOn=$('mon').checked;paintMix();saveProj({musicOn:S.musicOn});};
 paintMix();renderMusic();paintCap();
 
+/* rendered videos */
+function renderVideos(list){const box=$('vlist');box.replaceChildren();
+  if(!list.length){box.append(el('div',{className:'empty',textContent:'No rendered videos yet. Click "Request video render" in the Scene Editor, then tell Claude "render my video".'}));return;}
+  list.forEach(v=>{const vid=el('video',{controls:true,preload:'metadata'});const ok=u=>typeof u==='string'&&u.startsWith('/_blob/');if(ok(v.previewUrl))vid.src=v.previewUrl;if(ok(v.thumbUrl))vid.poster=v.thumbUrl;
+    const m=Math.round(v.duration||0);const meta=el('div',{className:'vmeta'},[el('span',{className:'pill',textContent:v.quality||''}),el('span',{className:'pill',textContent:(v.fps||60)+' FPS'}),el('span',{className:'pill',textContent:Math.floor(m/60)+':'+String(m%60).padStart(2,'0')})]);
+    box.append(el('div',{className:'vcard'},[vid,el('div',{className:'vb'},[el('h3',{textContent:v.title||'Untitled'}),meta,el('p',{className:'note',style:'margin:0',textContent:(v.note||'')+(v.createdAt?' · '+new Date(v.createdAt).toLocaleString():'')})])]));});}
+
 /* wallpaper */
 function renderSwatches(){const box=$('swatches');box.replaceChildren();
   VARIANTS.forEach(v=>{const b=el('button',{className:'sw'+(S.wallpaper===v.id?' on':''),type:'button'},[el('img',{src:'preview.jpg',alt:'',style:'filter:'+v.f}),el('span',{textContent:v.name})]);b.onclick=()=>{S.wallpaper=v.id;saveProj({wallpaper:v.id});applyWall();renderSwatches();};box.append(b);});}
@@ -696,6 +717,7 @@ paintSeg('len','length');paintSeg('quality','quality');renderSwatches();applyWal
   if(!db){status('wstat','Saving is not available in this view. Your work stays in this tab only.');return;}
   const t=setTimeout(()=>status('wstat','Still loading your saved work…'),10000);
   proj().onSnapshot(d=>{clearTimeout(t);if(d.exists){const v=d.data();S={...S,...v};if(document.activeElement!==$('story'))$('story').value=S.story||'';if(document.activeElement!==$('voiceName'))$('voiceName').value=S.voiceName||'Erika 2';paintTitleInputs();if(typeof paintMix==='function')paintMix();if(typeof paintCap==='function')paintCap();if(S.ui&&!document.activeElement?.matches?.('input[type=color]'))applyColors(S.ui);paintSeg('len','length');paintSeg('quality','quality');renderScript();renderSwatches();applyWall();}status('wstat','');},e=>status('wstat','Could not load saved work: '+(e.message||e.code),true));
+  db.collection('videos').orderBy('createdAt','desc').onSnapshot(q=>renderVideos(q.docs.map(d=>d.data())),()=>{});
   db.collection('music').orderBy('order').onSnapshot(q=>{tracks=q.docs.map(d=>({id:d.id,...d.data()}));if(M.idx>=0&&!tracks[M.idx]){if(M.el)M.el.pause();M.el=null;M.idx=-1;}renderMusic();},e=>status('mstat','Could not load music: '+(e.message||e.code),true));
   db.collection('scenes').orderBy('order').onSnapshot(q=>{scenes=q.docs.map(d=>({id:d.id,...d.data()}));renderScenes();preloadLocal().then(()=>{const cur=scenes.find(x=>x.id===P.id);if(cur&&!P.playing&&(voiceSrc(cur)||null)!==(P.src||null))loadScene(cur);paintPlay();});},e=>status('vstat','Could not load scenes: '+(e.message||e.code),true));
   db.collection('wallpaperRequests').orderBy('at').onSnapshot(q=>{chat=q.docs.map(d=>d.data());renderChat();});
