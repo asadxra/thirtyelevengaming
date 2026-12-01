@@ -7,7 +7,7 @@ function glow(ctx,c,b){ctx.shadowColor=c;ctx.shadowBlur=b;}
 window.drawWave=function(ctx,style,t,a){ // a = voice level 0..1
   if(window.WAVEPOS){({CX,CY,HALFW,HALFH}=window.WAVEPOS);}
   ctx.save();
-  const N1=window.WAVEPOS?20:36;
+  const N1=window.WAVEPOS?26:36;
   if(style===1){ // clean mirrored bars
     const N=N1,gap=4,bw=(HALFW*2-gap*(N-1))/N;
     for(let i=0;i<N;i++){const c=1-Math.abs(i-(N-1)/2)/(N/2)*0.55;const h=6+(0.08+a*0.92)*c*(0.55+0.45*n(i,t))*HALFH*1.7;
