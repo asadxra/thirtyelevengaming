@@ -240,15 +240,20 @@ $('rehook').onclick=async()=>{
     const sc=structuredClone(S.script);const first=sc.sections[0];if(first&&first.paragraphs?.length)first.paragraphs[0].text=r.text;S.script=sc;saveProj({script:sc});renderScript();status('wstat','New hook written.');}
   catch(e){status('wstat',e.message||'Could not rewrite the hook.',true);}finally{$('rehook').disabled=false;}
 };
+let sending=false;
 $('toScenes').onclick=async()=>{
   const paras=allParas();if(!paras.length)return;
   if(scenes.length&&!$('toScenes').dataset.confirm){$('toScenes').dataset.confirm='1';$('toScenes').textContent='Replace existing scenes? Click again';setTimeout(()=>{delete $('toScenes').dataset.confirm;$('toScenes').textContent='Send to Scene Editor';},4000);return;}
   delete $('toScenes').dataset.confirm;$('toScenes').textContent='Send to Scene Editor';
   if(!db){status('wstat','Saving scenes is not available in this view.',true);return;}
-  try{for(const s of scenes)await db.collection('scenes').doc(s.id).delete();
-    for(let i=0;i<paras.length;i++)await db.collection('scenes').doc('s'+String(i).padStart(3,'0')+'_'+Date.now().toString(36)).set({order:i,ts:paras[i].ts,text:paras[i].text,status:'empty',takes:[],chosen:0});
+  if(sending)return;sending=true;$('toScenes').disabled=true;
+  try{const ids=paras.map((_,i)=>'scene_'+String(i).padStart(3,'0'));
+    const old=(await db.collection('scenes').get()).docs.map(d=>d.id).filter(id=>!ids.includes(id));
+    for(const id of old)await db.collection('scenes').doc(id).delete();
+    for(let i=0;i<paras.length;i++)await db.collection('scenes').doc(ids[i]).set({order:i,ts:paras[i].ts,text:paras[i].text,status:'empty',takes:[],chosen:0,audio:null});
     status('wstat',paras.length+' scenes sent to the Scene Editor. Generating voices…');location.hash='scenes';setTimeout(genAllMissing,1500);}
   catch(e){status('wstat','Could not create scenes: '+(e.message||e.code),true);}
+  finally{sending=false;$('toScenes').disabled=false;}
 };
 
 /* scenes */
