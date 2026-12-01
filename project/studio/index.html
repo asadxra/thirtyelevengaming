@@ -1,6 +1,6 @@
 <title>Cat Desk Studio</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Manrope:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Cinzel:wght@700;800&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Manrope:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: airy sidebar on the page ground + floating rounded workspace cards; warm sand palette, dune-night dark mode */
 :root{
@@ -96,6 +96,13 @@ select{background:var(--panel2);border:1px solid transparent;border-radius:999px
 .msg.ai{background:var(--panel2);border-bottom-left-radius:6px}
 .note{font-size:13px;color:var(--muted);margin-top:14px;line-height:1.6}
 .view[hidden]{display:none!important}
+.capcard{margin-bottom:22px;padding:18px 20px}
+.capst{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.capst button{border:1px solid var(--line);background:var(--panel2);color:var(--fg);font:600 13px var(--body);padding:8px 14px;border-radius:999px;cursor:pointer}
+.capst button.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.capgrid{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);gap:10px 16px;align-items:center}
+@media(max-width:800px){.capgrid{grid-template-columns:auto minmax(0,1fr)}}
+.capgrid label{margin:0}
 input[type=range]{accent-color:var(--accent)}
 .mbar{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(90px,180px) auto auto;gap:12px;align-items:center;margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
 @media(max-width:600px){.mbar{grid-template-columns:auto minmax(0,1fr) auto}.mbar input[type=range]{grid-column:1/-1;order:5}}
@@ -196,6 +203,15 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
 <section class="view" id="v-scenes">
   <h1>Scene Editor</h1>
   <p class="sub">One scene per timestamp. The background never changes. Pick a part of the script for each scene and generate your voice for it.</p>
+  <div class="card capcard"><span class="lbl">Caption design</span>
+    <div class="capst" id="capst" role="group" aria-label="Caption style">
+      <button data-cst="gradient">Gradient Fill</button><button data-cst="karaoke">Karaoke</button><button data-cst="box">Highlight Box</button><button data-cst="pop">One Word Pop</button><button data-cst="genshin">Genshin Gold</button><button data-cst="one">Classic</button></div>
+    <div class="capgrid">
+      <label for="capSize">Size</label><div class="row"><input type="range" id="capSize" min="36" max="120" step="1" style="flex:1"><output id="capSizeO" class="fixed" style="min-width:52px"></output></div>
+      <label for="capY">Position</label><div class="row"><input type="range" id="capY" min="55" max="95" step="1" style="flex:1"><output id="capYO" class="fixed" style="min-width:52px"></output></div>
+      <label for="capHi">Highlight colour</label><input type="color" id="capHi" style="width:60px;height:32px;border:1px solid var(--line);border-radius:8px;padding:2px;background:none">
+      <label for="capUp">Capitals</label><input type="checkbox" id="capUp" style="width:18px;height:18px;accent-color:var(--accent)">
+    </div></div>
   <div class="settings">
     <div><span class="lbl">Quality</span><div class="seg" id="quality" role="group" aria-label="Quality"><button data-v="1080p">1080p</button><button data-v="4K">4K</button></div></div>
     <div><span class="lbl">Frame rate</span><span class="fixed">60 FPS</span></div>
@@ -473,15 +489,50 @@ function drawTitle(c,t){const [a,b]=titleLines();const T=S.screenTitle||{};const
   c.fillStyle='#a78bff';fitText(c,lab,x,y-62,290,18,500,'JetBrains Mono, monospace');
   c.shadowColor='#a78bff';c.shadowBlur=18;c.fillStyle='#f1ebff';fitText(c,a,x,y-12,290,40,800,'Archivo, sans-serif');
   c.fillStyle='#ff9be3';c.shadowColor='#ff7ad9';fitText(c,b,x,y+40,290,40,800,'Archivo, sans-serif');c.restore();}
-function drawCaption(c,s,t){const timed=Array.isArray(s.words)&&s.words.length?s.words:null;
-  const words=timed?timed.map(w=>w.text):(s.text||'').split(/\s+/).filter(Boolean);if(!words.length)return;
-  let idx;if(timed){idx=-1;for(let k=0;k<timed.length;k++){if(timed[k].start<=t)idx=k;else break;}if(idx<0)return;}
-  else{const dur=P.dur||sceneDur(s);const per=dur/words.length;idx=Math.min(words.length-1,Math.floor(t/per));}
-  const start=Math.floor(idx/8)*8;const chunk=words.slice(start,start+8);
-  c.save();const g=c.createLinearGradient(0,800,0,1080);g.addColorStop(0,'rgba(10,5,25,0)');g.addColorStop(1,'rgba(10,5,25,.8)');c.fillStyle=g;c.fillRect(0,800,1920,280);
-  c.font='900 60px Archivo, sans-serif';c.textBaseline='middle';const sp=c.measureText(' ').width;
-  const widths=chunk.map(w=>c.measureText(w).width);let total=widths.reduce((a,b)=>a+b,0)+sp*(chunk.length-1);let x=960-total/2;
-  chunk.forEach((w,k)=>{const shown=start+k<=idx;c.globalAlpha=shown?1:0;c.fillStyle='#fff';c.shadowColor='#000';c.shadowBlur=24;c.fillText(w,x,960);x+=widths[k]+sp;});c.restore();}
+/* captions: Genshin Studio designs (same logic as the Build Guide Shorts generator) */
+const CAPDEF={st:'gradient',size:72,y:84,hi:'#ffd54a',upper:true};
+const capC=()=>Object.assign({},CAPDEF,S.cap||{});
+const SIRI=[[0,'#fe9f1b'],[0.1,'#f76e49'],[0.2,'#ff2063'],[0.3,'#fd56cb'],[0.4,'#ef7aff'],[0.5,'#fe9f1b'],[0.505,'#ffffff'],[1,'#ffffff']];
+const CAPFONT='"Fredoka", "Bricolage Grotesque", system-ui, sans-serif';
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function capGroups(words,max){const out=[];let cur=[];words.forEach((w,i)=>{cur.push(i);const len=cur.map(j=>words[j].text).join(' ').length;if(cur.length>=max||len>=26||/[.!?,;:]$/.test(w.text)){out.push(cur);cur=[];}});if(cur.length)out.push(cur);return out;}
+function sceneWords(s){const timed=Array.isArray(s.words)&&s.words.length?s.words:null;
+  if(timed)return timed.map(w=>({text:w.text,t:+w.start||0}));
+  const ws=(s.text||'').split(/\s+/).filter(Boolean);const dur=P.dur||sceneDur(s);const per=dur/Math.max(1,ws.length);return ws.map((w,i)=>({text:w,t:i*per}));}
+function drawCaption(x,s,t){const C=capC();const words=sceneWords(s);if(!words.length)return;
+  let cur=-1;words.forEach((w,i)=>{if(w.t<=t)cur=i;});if(cur<0)return;
+  const W=1920,H=1080,U=1.25,cy=H*C.y/100,maxW=W*0.7;
+  const disp=w=>{const q=w.text.replace(/[.,;:…]+/g,'');return C.upper?q.toUpperCase():q;};
+  const endOf=i=>i+1<words.length?words[i+1].t:words[i].t+0.6;
+  x.save();x.textBaseline='middle';
+  const g0=x.createLinearGradient(0,H*0.68,0,H);g0.addColorStop(0,'rgba(10,5,25,0)');g0.addColorStop(1,'rgba(10,5,25,.55)');x.fillStyle=g0;x.fillRect(0,H*0.68,W,H*0.32);
+  x.shadowColor='rgba(0,0,0,0.69)';x.shadowBlur=12.5*U;x.shadowOffsetY=3.75*U;
+  const st=C.st,acc=C.hi;const F=(sz,w)=>(w||700)+' '+sz+'px '+(st==='genshin'?'"Cinzel", serif':CAPFONT);
+  const bw=6*U,border=(txt,px,py)=>{x.save();x.shadowColor='transparent';x.lineJoin='round';x.miterLimit=2;x.lineWidth=bw*2;x.strokeStyle='#000';x.strokeText(txt,px,py);x.restore();};
+  if(st==='one'){x.font=F(C.size*U);let sz=C.size*U;const tw=x.measureText(disp(words[cur])).width;if(tw>maxW){sz*=maxW/tw;x.font=F(sz);}x.textAlign='center';border(disp(words[cur]),W/2,cy);x.fillStyle='#fff';x.fillText(disp(words[cur]),W/2,cy);x.restore();return;}
+  let groups=capGroups(words,st==='pop'?1:4);
+  const gi=groups.findIndex(g=>g.includes(cur)),g=groups[gi];if(!g){x.restore();return;}
+  if(st==='pop'){const w=words[g[0]],q=clamp((t-w.t)/0.12,0,1);let sz=C.size*U*1.3;x.font=F(sz);const tw=x.measureText(disp(w)).width;if(tw>maxW){sz*=maxW/tw;x.font=F(sz);}
+    const sc=0.6+0.4*q+(q<1?0.1*q:0);x.translate(W/2,cy);x.scale(sc,sc);x.textAlign='center';border(disp(w),0,0);x.fillStyle=acc;x.fillText(disp(w),0,0);x.restore();return;}
+  const k=st==='gradient'?1:st==='karaoke'?0.9:st==='box'?0.85:0.8;
+  let sz=C.size*U*k,gap=sz*(st==='karaoke'?0.42:st==='box'?0.5:0.3),ws;const gk=gap/sz;
+  for(let n=0;n<6;n++){x.font=F(sz,st==='genshin'?800:700);ws=g.map(i=>x.measureText(disp(words[i])).width);const tot=ws.reduce((p,v)=>p+v,0)+gap*(g.length-1);if(tot<=maxW)break;sz*=maxW/tot;gap=sz*gk;}
+  const tot=ws.reduce((p,v)=>p+v,0)+gap*(g.length-1);let xx=W/2-tot/2;x.textAlign='left';
+  g.forEach((i,j)=>{const w=words[i],txt=disp(w),ww=ws[j],live=t>=w.t&&t<endOf(i),done=t>=endOf(i);x.save();
+    const scl=live?(st==='karaoke'?1.12:st==='box'?1.06:st==='gradient'?1.04:1):1;x.translate(xx+ww/2,cy);x.scale(scl,scl);x.translate(-(xx+ww/2),-cy);
+    if(st==='gradient'){const pos=live?45-45*clamp((t-w.t)/Math.max(0.05,endOf(i)-w.t),0,1):100,gw=ww*3.5,off=-(gw-ww)*pos/100;
+      const gr=x.createLinearGradient(xx+off,0,xx+off+gw,0);SIRI.forEach(([o,c])=>gr.addColorStop(o,c));border(txt,xx,cy);x.fillStyle=gr;x.fillText(txt,xx,cy);}
+    else if(st==='karaoke'){border(txt,xx,cy);x.fillStyle=live?acc:'#ffffff';x.fillText(txt,xx,cy);}
+    else if(st==='box'){if(live){x.save();x.shadowColor='transparent';x.beginPath();x.roundRect(xx-sz*0.22,cy-sz*0.62,ww+sz*0.44,sz*1.22,sz*0.19);x.fillStyle=acc;x.fill();x.restore();}border(txt,xx,cy);x.fillStyle='#fff';x.fillText(txt,xx,cy);}
+    else{const gold=acc||'#c9a063';if(live){x.shadowColor=gold;x.shadowBlur=22*U;}border(txt,xx,cy);x.fillStyle=live?'#f1d79c':done?'#ffffff':'rgba(255,255,255,0.85)';x.fillText(txt,xx,cy);if(live){x.shadowBlur=0;x.fillStyle=gold;x.fillRect(xx,cy+sz*0.55,ww,Math.max(3*U,sz*0.06));}}
+    x.restore();xx+=ww+gap;});
+  x.restore();}
+function paintCap(){const C=capC();document.querySelectorAll('#capst button').forEach(b=>b.classList.toggle('on',b.dataset.cst===C.st));
+  $('capSize').value=C.size;$('capSizeO').textContent=C.size+' px';$('capY').value=C.y;$('capYO').textContent=C.y+'%';$('capHi').value=C.hi;$('capUp').checked=!!C.upper;}
+function setCap(p){S.cap=Object.assign(capC(),p);paintCap();saveProj({cap:S.cap});}
+document.querySelectorAll('#capst button').forEach(b=>b.onclick=()=>setCap({st:b.dataset.cst}));
+$('capSize').oninput=()=>setCap({size:+$('capSize').value});$('capY').oninput=()=>setCap({y:+$('capY').value});
+$('capHi').oninput=()=>setCap({hi:$('capHi').value});$('capUp').onchange=()=>setCap({upper:$('capUp').checked});
 function level(t){if(P.an&&P.playing){P.an.getByteTimeDomainData(P.buf);let m=0;for(const v of P.buf)m=Math.max(m,Math.abs(v-128));return Math.min(1,m/60);}
   return P.playing?0.35+0.3*Math.abs(Math.sin(t*7)*Math.sin(t*2.3)):0.05;}
 function drawHud(c,t){const tag=((S.screenTitle||{}).tag||'EP. 01 · THE BEGINNING').toUpperCase();
@@ -578,7 +629,7 @@ $('svol').oninput=()=>{S.musicVol=+$('svol').value;paintMix();saveProj({musicVol
 $('son').onclick=()=>{S.musicOn=S.musicOn===false;paintMix();saveProj({musicOn:S.musicOn});syncMusic();};
 $('mfade').oninput=()=>{S.musicFade=+$('mfade').value;paintMix();saveProj({musicFade:S.musicFade});};
 $('mon').onchange=()=>{S.musicOn=$('mon').checked;paintMix();saveProj({musicOn:S.musicOn});};
-paintMix();renderMusic();
+paintMix();renderMusic();paintCap();
 
 /* wallpaper */
 function renderSwatches(){const box=$('swatches');box.replaceChildren();
@@ -615,7 +666,7 @@ paintSeg('len','length');paintSeg('quality','quality');renderSwatches();applyWal
   db=await c.use('db');
   if(!db){status('wstat','Saving is not available in this view. Your work stays in this tab only.');return;}
   const t=setTimeout(()=>status('wstat','Still loading your saved work…'),10000);
-  proj().onSnapshot(d=>{clearTimeout(t);if(d.exists){const v=d.data();S={...S,...v};if(document.activeElement!==$('story'))$('story').value=S.story||'';if(document.activeElement!==$('voiceName'))$('voiceName').value=S.voiceName||'Erika 2';paintTitleInputs();if(typeof paintMix==='function')paintMix();if(S.ui&&!document.activeElement?.matches?.('input[type=color]'))applyColors(S.ui);paintSeg('len','length');paintSeg('quality','quality');renderScript();renderSwatches();applyWall();}status('wstat','');},e=>status('wstat','Could not load saved work: '+(e.message||e.code),true));
+  proj().onSnapshot(d=>{clearTimeout(t);if(d.exists){const v=d.data();S={...S,...v};if(document.activeElement!==$('story'))$('story').value=S.story||'';if(document.activeElement!==$('voiceName'))$('voiceName').value=S.voiceName||'Erika 2';paintTitleInputs();if(typeof paintMix==='function')paintMix();if(typeof paintCap==='function')paintCap();if(S.ui&&!document.activeElement?.matches?.('input[type=color]'))applyColors(S.ui);paintSeg('len','length');paintSeg('quality','quality');renderScript();renderSwatches();applyWall();}status('wstat','');},e=>status('wstat','Could not load saved work: '+(e.message||e.code),true));
   db.collection('music').orderBy('order').onSnapshot(q=>{tracks=q.docs.map(d=>({id:d.id,...d.data()}));if(M.idx>=0&&!tracks[M.idx]){if(M.el)M.el.pause();M.el=null;M.idx=-1;}renderMusic();},e=>status('mstat','Could not load music: '+(e.message||e.code),true));
   db.collection('scenes').orderBy('order').onSnapshot(q=>{scenes=q.docs.map(d=>({id:d.id,...d.data()}));renderScenes();preloadLocal().then(()=>{const cur=scenes.find(x=>x.id===P.id);if(cur&&!P.playing&&(voiceSrc(cur)||null)!==(P.src||null))loadScene(cur);paintPlay();});},e=>status('vstat','Could not load scenes: '+(e.message||e.code),true));
   db.collection('wallpaperRequests').orderBy('at').onSnapshot(q=>{chat=q.docs.map(d=>d.data());renderChat();});
