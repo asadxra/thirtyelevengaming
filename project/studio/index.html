@@ -457,7 +457,7 @@ async function genVoice(s,text){
     status('vstat','Loading the voice…');let kept=null;
     try{const res=await fetch(audioUrl);if(res.ok)kept=await keepAudio(await res.blob());}catch(e){kept=null;}
     await ref.update({status:'ready',takes:audioUrl.startsWith('https://')?[audioUrl]:[],flowId:flow,sessionIds:g.session_ids||[],flowUrl:g.flow_url||g.url||'',words,dur,voiceText:text,generatedAt:Date.now(),audio:kept,needsSync:!kept});
-    status('vstat',kept?'Done. The captions follow '+v.name+' word by word.':'Voice made and timed. Your browser blocks ElevenLabs audio inside this page, so click "Get voice" under the scene, then "Add voice file" — or tell Claude "sync my voices" to add every waiting voice at once.');}
+    status('vstat',kept?'Done. The captions follow '+v.name+' word by word.':'Voice made and timed. It will be added to this scene automatically within the hour (or right away if you tell Claude "sync my voices").');}
   catch(e){await ref.update({status:'empty'}).catch(()=>{});const c=e&&e.code;
     status('vstat',c==='server_not_connected'||c==='server_not_found'?'Add the ElevenLabs connector in claude.ai Settings → Connectors, then try again.':
       c==='needs_reauth'?'Reconnect ElevenLabs in claude.ai Settings → Connectors, then try again.':
@@ -481,7 +481,8 @@ $('render').onclick=async()=>{if(!db)return;if(!scenes.length){status('rstat','A
 let genRunning=false;
 async function genAllMissing(){if(genRunning)return;genRunning=true;try{
   for(const s of [...scenes]){const cur=scenes.find(x=>x.id===s.id);if(!cur||cur.status==='ready'||cur.status==='busy'||!(cur.text||'').trim())continue;await genVoice(cur,cur.text);if(!mcp)break;}
-  status('vstat','All scenes have a voice.');}finally{genRunning=false;}}
+  const waiting=scenes.filter(x=>x.needsSync||(x.status==='ready'&&!x.audio)).length;
+  status('vstat',waiting?'All scenes have a voice. '+waiting+' voice(s) will be added to their scenes automatically within the hour (or right away if you tell Claude "sync my voices").':'All scenes have a voice.');}finally{genRunning=false;}}
 $('genAll').onclick=genAllMissing;
 
 /* scene player: live neon room + waveform + title + captions */
