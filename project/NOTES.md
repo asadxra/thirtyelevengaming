@@ -1,5 +1,6 @@
 # Faceless trading podcast — decisions so far
 
+- Narrator: a young woman (scripts written from her perspective, she/her).
 - Format: long-form podcast-style videos, cut into 3–5 Shorts each. Fully anonymous.
 - Voice: own ElevenLabs clone "Erika 2", model eleven_v4. Current direction: [natural, calm, warm, telling the story of my own life like a biography, relaxed normal speaking voice, not whispering]. Always check takes for repeated lines.
 
