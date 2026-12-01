@@ -617,7 +617,7 @@ function drawCaption(x,s,t){const C=capC();const words=sceneWords(s);if(!words.l
   const disp=w=>{const q=w.text.replace(/[.,;:…]+/g,'');return C.upper?q.toUpperCase():q;};
   const endOf=i=>i+1<words.length?words[i+1].t:words[i].t+0.6;
   x.save();x.textBaseline='middle';
-  const g0=x.createLinearGradient(0,H*0.68,0,H);g0.addColorStop(0,'rgba(10,5,25,0)');g0.addColorStop(1,'rgba(10,5,25,.55)');x.fillStyle=g0;x.fillRect(0,H*0.68,W,H*0.32);
+  const g0=x.createLinearGradient(0,H*0.68,0,H);g0.addColorStop(0,'rgba(10,5,25,0)');g0.addColorStop(1,'rgba(10,5,25,.55)');if(!window.CAP_NOSHADE){x.fillStyle=g0;x.fillRect(0,H*0.68,W,H*0.32);}
   if(C.shadow!==false){x.shadowColor='rgba(0,0,0,0.69)';x.shadowBlur=12.5*U;x.shadowOffsetY=3.75*U;}
   const st=C.st,acc=C.hi;const F=(sz,w)=>(w||700)+' '+sz+'px '+(st==='genshin'?'"Cinzel", serif':capFont());
   const bw=6*U,border=(txt,px,py)=>{x.save();x.shadowColor='transparent';x.lineJoin='round';x.miterLimit=2;x.lineWidth=bw*2;x.strokeStyle='#000';x.strokeText(txt,px,py);x.restore();};
@@ -844,9 +844,13 @@ function drawShortFrame(c,t,title,sc){const f=SHORT_FOCUS[S.loop]||960;const k=1
     lines.slice(0,3).forEach((l,i)=>{const y=220+i*100;c.lineWidth=14;c.strokeStyle='#0a0520';c.strokeText(l,540,y);if(i===lines.length-1){const gc=(GRADS[capC().grad]||GRADS.sunset).c,w=c.measureText(l).width,g2=c.createLinearGradient(540-w/2,0,540+w/2,0);gc.forEach((k,j)=>g2.addColorStop(j/(gc.length-1),k));c.fillStyle=g2;}else c.fillStyle='#fff';c.fillText(l,540,y);});c.restore();}
   if(sc){c.save();c.font='600 30px "Fredoka", sans-serif';c.fillStyle='rgba(255,255,255,.7)';c.textAlign='center';c.fillText(sc,540,1820);c.restore();}}
 let shorts=[];const shM=()=>{const m=+((S.short||{}).margin);return Number.isFinite(m)?m:60;};
-function drawShortCap(c,k,m){const cy=1080*((capC().y)||80)/100,dw=1080-2*m,dh=Math.round(300*dw/1200);c.drawImage(k,360,cy-150,1200,300,m,1535-dh/2,dw,dh);}
+function drawShortCap(c,k,m){window.CAP_NOSHADE=false;const cy=Math.round(1080*((capC().y)||80)/100),y0=Math.max(0,cy-150),h=300;
+  const d=k.getContext('2d').getImageData(0,y0,1920,h).data;let x0=1920,x1=-1;
+  for(let x=0;x<1920;x+=2){for(let y=0;y<h;y+=3){if(d[(y*1920+x)*4+3]>8){if(x<x0)x0=x;if(x>x1)x1=x;break;}}}
+  if(x1<0)return;x0=Math.max(0,x0-8);x1=Math.min(1919,x1+8);const w=x1-x0,avail=1080-2*m,sc=Math.min(0.95,avail/w),dw=w*sc,dh=h*sc;
+  c.drawImage(k,x0,y0,w,h,540-dw/2,1535-dh/2,dw,dh);}
 function paintShortPrev(sh){const c=$('shPrev').getContext('2d');drawShortFrame(c,3.3,sh?sh.hook:(S.screenTitle?(S.screenTitle.line1+' '+S.screenTitle.line2):''),'');
-  const k=document.createElement('canvas');k.width=1920;k.height=1080;const w=[['Then',0,.3],['the',.3,.5],['market',.5,.9],['crashed',.9,1.4]].map(([text,start,end])=>({text,start,end}));P.dur=2;try{drawCaption(k.getContext('2d'),{id:'shprev',text:'Then the market crashed',words:w,dur:2},0.7);}catch(e){}drawShortCap(c,k,shM());$('shMargin').value=shM();$('shMarginV').textContent=shM()+' px';}
+  const k=document.createElement('canvas');k.width=1920;k.height=1080;const w=[['Then',0,.3],['the',.3,.5],['market',.5,.9],['crashed',.9,1.4]].map(([text,start,end])=>({text,start,end}));P.dur=2;window.CAP_NOSHADE=true;try{drawCaption(k.getContext('2d'),{id:'shprev',text:'Then the market crashed',words:w,dur:2},0.7);}catch(e){}drawShortCap(c,k,shM());$('shMargin').value=shM();$('shMarginV').textContent=shM()+' px';}
 $('shMargin').oninput=()=>{S.short={...(S.short||{}),margin:+$('shMargin').value};paintShortPrev(null);};$('shMargin').onchange=()=>saveProj({short:S.short});
 function renderShorts(){const box=$('shlist');box.replaceChildren();if(!shorts.length){box.append(el('div',{className:'empty',textContent:'No shorts yet. Click "Plan shorts from this episode".'}));return;}
   shorts.forEach(sh=>{const ok=u=>typeof u==='string'&&u.startsWith('/_blob/');const kids=[];
