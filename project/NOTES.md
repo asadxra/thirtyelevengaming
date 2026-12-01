@@ -2,7 +2,7 @@
 
 - Narrator: a young woman (scripts written from her perspective, she/her).
 - Format: long-form podcast-style videos, cut into 3–5 Shorts each. Fully anonymous.
-- Voice: own ElevenLabs clone "Erika 2", model eleven_v4. Current direction: [natural, calm, warm, telling the story of my own life like a biography, relaxed normal speaking voice, not whispering]. Always check takes for repeated lines.
+- Voice: own ElevenLabs clone "Erika 2", model eleven_v4. Current direction: [natural storytelling, conversational and warm, like telling a close friend about my own life, relaxed pace with small natural pauses, normal speaking voice, not whispering, not announcer-like]. Always check takes for repeated lines.
 
 - Visual style: Podcast studio, colour variant **Midnight Blue** (navy bg, ice-blue waveform, light-blue highlight words).
 - Episode 1: "The Beginning" — the day I was introduced to investing. Script: user gives notes, Claude writes full story.

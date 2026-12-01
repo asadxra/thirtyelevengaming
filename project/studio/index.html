@@ -404,7 +404,7 @@ $('addScene').onclick=async()=>{if(!db){status('vstat','Saving scenes is not ava
   const last=scenes[scenes.length-1];await db.collection('scenes').doc('s'+String(scenes.length).padStart(3,'0')+'_'+Date.now().toString(36)).set({order:(last?.order??-1)+1,ts:'',text:'',status:'empty',takes:[],chosen:0});};
 
 /* voice: same flow as the Build Guide Generator — find the voice by name, one take, time every word, load the audio */
-const EL='ElevenLabs',DIRECTION='[natural, calm, warm, telling the story of my own life like a biography, relaxed normal speaking voice, not whispering] ';
+const EL='ElevenLabs',DIRECTION='[natural storytelling, conversational and warm, like telling a close friend about my own life, relaxed pace with small natural pauses, normal speaking voice, not whispering, not announcer-like] ';
 let voiceCache=null;
 async function elCall(tool,input){const r=await mcp.callTool(EL,tool,Object.assign({context:'Voiceover for a faceless trading-journey podcast scene, made in Cat Desk Studio.'},input),{cache:false});return r&&r.payload;}
 async function elWait(flow_id,session_ids,label){for(let i=0;i<200;i++){const st=await elCall('creative_get_flow_run_status',{flow_id,session_ids});
