@@ -490,7 +490,7 @@ function renderScenes(){const list=$('sceneList');list.replaceChildren();
     const del=el('button',{className:'btn ghost small',textContent:'Remove'});del.onclick=()=>db.collection('scenes').doc(s.id).delete();
     const ta=el('textarea',{value:s.text||'',ariaLabel:'Text of scene '+(i+1)});ta.onchange=()=>db.collection('scenes').doc(s.id).update({text:ta.value,status:'empty',takes:[],audio:null}).then(()=>{if(ta.value.trim())genVoice({...s,text:ta.value},ta.value);});
     const pick=el('select',{className:'pick',ariaLabel:'Pick a part of the script'});pick.onchange=()=>{const p=allParas()[+pick.value];if(p){ta.value=p.text;ts.value=p.ts;db.collection('scenes').doc(s.id).update({text:p.text,ts:p.ts,status:'empty',takes:[],audio:null}).then(()=>genVoice({...s,text:p.text},p.text));}};
-    const gen=el('button',{className:'btn small',textContent:s.status==='ready'?'Regenerate voice':'Generate voice',disabled:s.status==='busy'});gen.onclick=()=>genVoice(s,ta.value);
+    const gen=el('button',{className:'btn small',textContent:s.status==='ready'?'Regenerate voice':'Generate voice',disabled:s.status==='busy'&&Date.now()-(s.busyAt||0)<240000});gen.onclick=()=>genVoice(s,ta.value);
     const takes=el('div',{className:'takes'});(s.takes||[]).forEach((u,k)=>{if(typeof u==='string'&&u.startsWith('https://'))takes.append(el('a',{href:u,target:'_blank',rel:'noopener',textContent:'Get voice'}));});
     if(s.audio)takes.prepend(el('span',{className:'pill ok',textContent:'Voice in player',style:'margin-right:12px'}));
     else if(s.status==='ready')takes.prepend(el('span',{className:'pill busy',textContent:'Waiting for audio',style:'margin-right:12px'}));
@@ -519,7 +519,7 @@ async function keepAudio(blob){if(!assets)return null;try{const a=await assets.u
 async function genVoice(s,text){
   text=(text||'').trim();if(!text){status('vstat','This scene has no text yet.',true);return;}
   if(!mcp){status('vstat','ElevenLabs can\'t be reached from this view. Open the page on claude.ai with your ElevenLabs connector added.',true);return;}
-  const ref=db.collection('scenes').doc(s.id);await ref.update({status:'busy'});
+  const ref=db.collection('scenes').doc(s.id);await ref.update({status:'busy',busyAt:Date.now()});
   try{status('vstat','Finding your voice…');const v=await findVoice();
     status('vstat','ElevenLabs is reading this scene with '+v.name+'…');
     const g=await elCall('creative_generate_speech',{prompt:DIRECTION+text,model_id:'eleven_v4',voice_id:v.voice_id,generations_count:1});
@@ -560,7 +560,7 @@ $('render').onclick=async()=>{if(!db)return;if(!scenes.length){status('rstat','A
 
 let genRunning=false;
 async function genAllMissing(){if(genRunning)return;genRunning=true;try{
-  for(const s of [...scenes]){const cur=scenes.find(x=>x.id===s.id);if(!cur||cur.status==='ready'||cur.status==='busy'||!(cur.text||'').trim())continue;await genVoice(cur,cur.text);if(!mcp)break;}
+  for(const s of [...scenes]){const cur=scenes.find(x=>x.id===s.id);if(!cur||cur.status==='ready'||(cur.status==='busy'&&Date.now()-(cur.busyAt||0)<240000)||!(cur.text||'').trim())continue;await genVoice(cur,cur.text);if(!mcp)break;}
   const waiting=scenes.filter(x=>x.needsSync||(x.status==='ready'&&!x.audio)).length;
   status('vstat',waiting?'All scenes have a voice. '+waiting+' voice(s) will be added to their scenes automatically within the hour (or right away if you tell Claude "sync my voices").':'All scenes have a voice.');}finally{genRunning=false;}}
 $('genAll').onclick=genAllMissing;
