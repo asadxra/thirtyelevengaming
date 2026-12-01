@@ -390,8 +390,9 @@ function renderScenes(){const list=$('sceneList');list.replaceChildren();
     const ta=el('textarea',{value:s.text||'',ariaLabel:'Text of scene '+(i+1)});ta.onchange=()=>db.collection('scenes').doc(s.id).update({text:ta.value,status:'empty',takes:[],audio:null}).then(()=>{if(ta.value.trim())genVoice({...s,text:ta.value},ta.value);});
     const pick=el('select',{className:'pick',ariaLabel:'Pick a part of the script'});pick.onchange=()=>{const p=allParas()[+pick.value];if(p){ta.value=p.text;ts.value=p.ts;db.collection('scenes').doc(s.id).update({text:p.text,ts:p.ts,status:'empty',takes:[],audio:null}).then(()=>genVoice({...s,text:p.text},p.text));}};
     const gen=el('button',{className:'btn small',textContent:s.status==='ready'?'Regenerate voice':'Generate voice',disabled:s.status==='busy'});gen.onclick=()=>genVoice(s,ta.value);
-    const takes=el('div',{className:'takes'});(s.takes||[]).forEach((u,k)=>{if(typeof u==='string'&&u.startsWith('https://'))takes.append(el('a',{href:u,target:'_blank',rel:'noopener',textContent:'Listen'}));});
+    const takes=el('div',{className:'takes'});(s.takes||[]).forEach((u,k)=>{if(typeof u==='string'&&u.startsWith('https://'))takes.append(el('a',{href:u,target:'_blank',rel:'noopener',textContent:'Get voice'}));});
     if(s.audio)takes.prepend(el('span',{className:'pill ok',textContent:'Voice in player',style:'margin-right:12px'}));
+    else if(s.status==='ready')takes.prepend(el('span',{className:'pill busy',textContent:'Waiting for audio',style:'margin-right:12px'}));
     if(s.flowUrl&&String(s.flowUrl).startsWith('https://'))takes.append(el('a',{href:s.flowUrl,target:'_blank',rel:'noopener',textContent:'Open in ElevenLabs'}));
     const fid='vf_'+s.id;const fin=el('input',{type:'file',id:fid,accept:'audio/*,.mp3,.m4a,.wav,.ogg,.aac',hidden:true});fin.onchange=()=>addVoiceFile(s,fin.files[0]);
     takes.append(el('label',{htmlFor:fid,className:'btn ghost small',textContent:'Add voice file',style:'cursor:pointer;display:inline-block'}),fin);
@@ -427,12 +428,13 @@ async function genVoice(s,text){
     status('vstat','Timing every word…');
     const tr=await elCall('creative_transcribe_audio',{flow_id:flow,model_id:'eleven_scribe_v1',connect_from:[node]});
     const st2=await elWait(flow,tr.session_ids,'Timing every word');const tx=(st2.transcripts||[])[0]||{};
-    const words=(tx.words||[]).filter(w=>w.type!=='spacing'&&w.text&&w.text.trim()).map(w=>({text:w.text,start:+w.start||0,end:+w.end||0}));
+    let words=(tx.words||[]).filter(w=>w.type!=='spacing'&&w.text&&w.text.trim()).map(w=>({text:w.text,start:+w.start||0,end:+w.end||0}));
+    if(words.length&&words[0].text.startsWith('[')){const k=words.findIndex(w=>w.text.endsWith(']'));if(k>=0)words=words.slice(k+1);}
     const dur=+(media.duration_secs||tx.spoken_duration_secs||0);
     status('vstat','Loading the voice…');let kept=null;
     try{const res=await fetch(audioUrl);if(res.ok)kept=await keepAudio(await res.blob());}catch(e){kept=null;}
-    await ref.update({status:'ready',takes:audioUrl.startsWith('https://')?[audioUrl]:[],flowId:flow,flowUrl:g.flow_url||g.url||'',words,dur,voiceText:text,generatedAt:Date.now(),audio:kept});
-    status('vstat',kept?'Done. The captions follow '+v.name+' word by word.':'The words are timed, but this page couldn\'t load the audio itself. Open the take, download the MP3 and add it with "Add voice file" (or tell Claude "sync my voices").');}
+    await ref.update({status:'ready',takes:audioUrl.startsWith('https://')?[audioUrl]:[],flowId:flow,sessionIds:g.session_ids||[],flowUrl:g.flow_url||g.url||'',words,dur,voiceText:text,generatedAt:Date.now(),audio:kept,needsSync:!kept});
+    status('vstat',kept?'Done. The captions follow '+v.name+' word by word.':'Voice made and timed. Your browser blocks ElevenLabs audio inside this page, so click "Get voice" under the scene, then "Add voice file" — or tell Claude "sync my voices" to add every waiting voice at once.');}
   catch(e){await ref.update({status:'empty'}).catch(()=>{});const c=e&&e.code;
     status('vstat',c==='server_not_connected'||c==='server_not_found'?'Add the ElevenLabs connector in claude.ai Settings → Connectors, then try again.':
       c==='needs_reauth'?'Reconnect ElevenLabs in claude.ai Settings → Connectors, then try again.':
@@ -440,9 +442,12 @@ async function genVoice(s,text){
       c==='el_failed'?'ElevenLabs couldn\'t make the voice this time. Check your credits and try again.':
       c==='rate_limited'?'ElevenLabs is busy. Wait a moment and try again.':(e.message||'The voice couldn\'t be made right now ('+(c||'error')+').'),true);}
 }
-async function addVoiceFile(s,file){if(!file)return;if(!assets){status('vstat','Adding files is not available in this view.',true);return;}
-  status('vstat','Adding the voice file…');const url=await keepAudio(file);if(!url){status('vstat','The voice file could not be added.',true);return;}
-  await db.collection('scenes').doc(s.id).update({audio:url,status:'ready'});status('vstat','Voice file added to this scene.');}
+async function addVoiceFile(s,file){if(!file)return;status('vstat','Adding the voice file…');
+  let url=await keepAudio(file);
+  if(!url){try{await idbPut('v_'+s.id,file);url='local:'+s.id;}catch(e){url=null;}}
+  if(!url){status('vstat','The voice file could not be added.',true);return;}
+  await db.collection('scenes').doc(s.id).update({audio:url,status:'ready',needsSync:url.startsWith('local:')});
+  status('vstat',url.startsWith('local:')?'Voice added. It plays in this browser; tell Claude "sync my voices" to keep it for the render.':'Voice file added to this scene.');}
 $('render').onclick=async()=>{if(!db)return;if(!scenes.length){status('rstat','Add scenes first.',true);return;}
   const missing=scenes.filter(s=>s.status!=='ready').length;
   await db.collection('renderRequests').add({quality:S.quality,fps:60,wallpaper:S.wallpaper,scenes:scenes.map(s=>({ts:s.ts,text:s.text,takes:s.takes||[]})),requestedAt:Date.now()});
@@ -506,7 +511,9 @@ function stopScene(ended){
   if(ended&&P.all){const i=scenes.findIndex(x=>x.id===P.id);const nx=scenes[i+1];if(nx){loadScene(nx);P.playing=true;if(P.audio)P.audio.play().catch(()=>{P.audio=null;});P.last=0;paintPlay();return;}}
   P.playing=false;if(ended)P.all=false;if(P.audio)P.audio.pause();if(ended){P.t=0;if(P.audio)P.audio.currentTime=0;}syncMusic();paintPlay();}
 function loadScene(s){if(P.audio){P.audio.pause();P.audio=null;P.an=null;}P.id=s.id;P.t=0;P.dur=sceneDur(s);
-  if(typeof s.audio==='string'&&(s.audio.startsWith('/_blob/')||s.audio.startsWith('https://'))){const au=new Audio(s.audio);au.crossOrigin='anonymous';P.audio=au;
+  if(typeof s.audio==='string'&&s.audio.startsWith('local:')){const id=s.id;idbGet('v_'+id).then(b=>{if(b&&P.id===id&&!P.audio){const u=URL.createObjectURL(b);loadAudioEl(u);if(P.playing)P.audio.play().catch(()=>{});}}).catch(()=>{});}
+  if(typeof s.audio==='string'&&(s.audio.startsWith('/_blob/')||s.audio.startsWith('https://')))loadAudioEl(s.audio);}
+function loadAudioEl(src){{const au=new Audio(src);au.crossOrigin='anonymous';P.audio=au;
     au.onloadedmetadata=()=>{if(isFinite(au.duration))P.dur=au.duration;};au.onended=()=>stopScene(true);
     au.onerror=()=>{P.audio=null;status('vstat','The voice for this scene could not load. It plays silently.',true);};
     try{actx=actx||new AudioContext();const src=actx.createMediaElementSource(au);P.an=actx.createAnalyser();P.an.fftSize=512;P.buf=new Uint8Array(P.an.fftSize);src.connect(P.an);P.an.connect(actx.destination);}catch(e){P.an=null;}}}
