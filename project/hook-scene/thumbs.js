@@ -10,7 +10,7 @@ const {chromium}=require('playwright');const fs=require('fs');const R=__dirname;
     const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.filter=blur?'blur('+blur+'px)':'none';
     const sw=1920/zoom,sh=1080/zoom;x.drawImage(b,cx-sw/2,cy-sh/2,sw,sh,0,0,W,H);x.filter='none';return [c,x];};
   const F=(w,s)=>w+' '+s+'px "Fredoka", sans-serif';
-  const txt=(x,t,X,Y,size,fill,opt={})=>{x.save();x.font=F(opt.w||700,size);x.textAlign=opt.align||'left';x.textBaseline='middle';x.lineJoin='round';
+  const txt=(x,t,X,Y,size,fill,opt={})=>{x.save();x.font=opt.fam?('700 '+size+'px '+opt.fam):F(opt.w||700,size);x.textAlign=opt.align||'left';x.textBaseline='middle';x.lineJoin='round';
     if(opt.rot)x.translate(X,Y),x.rotate(opt.rot),X=0,Y=0;x.lineWidth=opt.stroke??size*.16;x.strokeStyle=opt.sc||'#0a0520';if(x.lineWidth>0)x.strokeText(t,X,Y);
     if(opt.glow){x.shadowColor=opt.glow;x.shadowBlur=30;}x.fillStyle=fill;x.fillText(t,X,Y);x.restore();};
   const badge=(x,t,X,Y,bg,fg,size=34)=>{x.save();x.font=F(700,size);const w=x.measureText(t).width+44;x.fillStyle=bg;x.beginPath();x.roundRect(X,Y,w,size*1.6,12);x.fill();x.fillStyle=fg;x.textBaseline='middle';x.fillText(t,X+22,Y+size*.82);x.restore();};
@@ -31,12 +31,12 @@ const {chromium}=require('playwright');const fs=require('fs');const R=__dirname;
    txt(x,'+$6,000',60,130,110,'#5fe0a0',{glow:'#5fe0a0'});txt(x,'-$6,000',W-60,130,110,'#ff4d6a',{align:'right',glow:'#ff4d6a'});badge(x,'SAME MONTH',W/2-150,640,'#ffffff','#120a33',30);res.push(c.toDataURL('image/png'));}
   // 4 — clean title on the scene, EP badge (matches the channel look)
   {const [c,x]=scene(0,1,960,540,.9);x.fillStyle='rgba(8,4,24,.35)';x.fillRect(0,0,W,H);
-   txt(x,'HOW IT ALL',W/2,300,130,'#ffffff',{align:'center'});txt(x,'STARTED',W/2,440,150,'#ff9be3',{align:'center',glow:'#ff7ad9'});
-   badge(x,'EP. 01',W/2-75,90,'#ff2a4a','#ffffff',38);txt(x,'my trading journey',W/2,580,48,'#c9b8ff',{align:'center',w:600,stroke:8});res.push(c.toDataURL('image/png'));}
+   txt(x,'HOW IT ALL',W/2,300,130,'#ffffff',{align:'center',fam:'"Good Matcha", sans-serif'});txt(x,'STARTED',W/2,440,150,'#ff9be3',{align:'center',glow:'#ff7ad9',fam:'"Good Matcha", sans-serif'});
+   badge(x,'EP. 01',W/2-75,90,'#ff2a4a','#ffffff',38);txt(x,'my trading journey',W/2,580,48,'#c9b8ff',{align:'center',stroke:8,fam:'"Good Matcha", sans-serif'});res.push(c.toDataURL('image/png'));}
   // 5 — honest hook: "I'm still not profitable"
   {const [c,x]=scene(6,1.1,960,520);x.fillStyle='rgba(8,4,24,.5)';x.fillRect(0,0,W,H);
    x.save();x.fillStyle='#fff8e8';x.translate(170,190);x.rotate(-.04);x.beginPath();x.roundRect(0,0,940,330,22);x.fill();x.restore();
    x.save();const GM=(sz)=>'700 '+sz+'px "Good Matcha", sans-serif';x.translate(640,355);x.rotate(-.04);x.textAlign='center';x.textBaseline='middle';x.font=GM(112);x.fillStyle='#1a1035';x.fillText('"I\'m still not',0,-62);x.font=GM(128);x.fillStyle='#d6336c';x.fillText('profitable."',0,68);x.restore();
    badge(x,'EPISODE 1 · THE BEGINNING',350,580,'#a78bff','#120a33',30);res.push(c.toDataURL('image/png'));}
   return res;});
- out.forEach((d,i)=>i===4&&fs.writeFileSync(R+'/thumb-5-matcha.png',Buffer.from(d.split(',')[1],'base64')));await br.close();})();
+ out.forEach((d,i)=>i===3&&fs.writeFileSync(R+'/thumb-4-matcha.png',Buffer.from(d.split(',')[1],'base64')));await br.close();})();
