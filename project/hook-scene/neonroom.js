@@ -39,14 +39,14 @@ window.drawNeon=function(ctx,t){
   for(let i=0;i<5;i++){ctx.fillStyle=Math.sin(t*3+i*1.7)>0?C.cyan:'#3a2a7a';ctx.fillRect(1670+i*22,600,10,6);}
   ctx.fillStyle=Math.sin(t*2)>0?C.accent:'#3a2a7a';ctx.fillRect(40,640,10,6);
   // monitors
-  monitor(ctx,540,450,360,220,t,3);monitor(ctx,1020,450,360,220,t,7);
-  if(window.onScreens){ctx.save();ctx.beginPath();ctx.rect(548,458,344,204);ctx.rect(1028,458,344,204);ctx.clip();window.onScreens(ctx,t);ctx.restore();}
+  monitor(ctx,560,450,360,220,t,3);monitor(ctx,1000,450,360,220,t,7);
+  if(window.onScreens){ctx.save();ctx.beginPath();ctx.rect(568,458,344,204);ctx.rect(1008,458,344,204);ctx.clip();window.onScreens(ctx,t);ctx.restore();}
   // desk lamp left
-  ctx.strokeStyle=C.darker;ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(350,710);ctx.lineTo(330,600);ctx.lineTo(395,560);ctx.stroke();
-  rr(ctx,380,545,56,30,8,C.darker);
-  ctx.globalAlpha=.18;ctx.fillStyle=C.cyan;ctx.beginPath();ctx.moveTo(392,575);ctx.lineTo(428,575);ctx.lineTo(432,710);ctx.lineTo(352,710);ctx.fill();ctx.globalAlpha=1;
+  ctx.strokeStyle=C.darker;ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(450,710);ctx.lineTo(420,600);ctx.lineTo(495,560);ctx.stroke();
+  rr(ctx,482,545,60,30,8,C.darker);
+  ctx.globalAlpha=.18;ctx.fillStyle=C.cyan;ctx.beginPath();ctx.moveTo(495,575);ctx.lineTo(535,575);ctx.lineTo(615,710);ctx.lineTo(450,710);ctx.fill();ctx.globalAlpha=1;
   // right desk stuff: speaker + mug-less holder
-  rr(ctx,1490,580,44,130,8,C.darker);rim(ctx,1490,580,44,130,8);ctx.fillStyle=C.dark;ctx.beginPath();ctx.arc(1512,650,14,0,7);ctx.fill();
+  rr(ctx,1424,565,60,145,8,C.darker);rim(ctx,1424,565,60,145,8);ctx.fillStyle=C.dark;ctx.beginPath();ctx.arc(1454,645,18,0,7);ctx.fill();
   // desk
   rr(ctx,380,705,1160,26,4,C.darker);rim(ctx,380,705,1160,26,4);
   rr(ctx,410,731,24,340,2,C.darker);rr(ctx,1486,731,24,340,2,C.darker);

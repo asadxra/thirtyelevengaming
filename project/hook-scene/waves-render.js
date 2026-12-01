@@ -2,11 +2,11 @@ const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();
 const p=await b.newPage({viewport:{width:1920,height:1080}});
 await p.goto('file://'+process.cwd()+'/scene-calm.html');
-await p.addScriptTag({path:'neonroom.js'});await p.addScriptTag({path:'waves.js'});await p.addScriptTag({content:`window.drawTitle=function(ctx,t){const x=1240,y=560;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
+await p.addScriptTag({path:'neonroom.js'});await p.addScriptTag({path:'waves.js'});await p.addScriptTag({content:`window.drawTitle=function(ctx,t){const x=1230,y=560;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
 ctx.fillStyle='#a78bff';ctx.font='500 18px JetBrains Mono, monospace';ctx.fillText('EPISODE 01',x,y-62);
-ctx.shadowColor='#a78bff';ctx.shadowBlur=18;ctx.fillStyle='#f1ebff';ctx.font='800 36px Archivo, sans-serif';ctx.fillText('HOW IT ALL',x,y-12);
+ctx.shadowColor='#a78bff';ctx.shadowBlur=18;ctx.fillStyle='#f1ebff';ctx.font='800 34px Archivo, sans-serif';ctx.fillText('HOW IT ALL',x,y-12);
 ctx.fillStyle='#ff9be3';ctx.shadowColor='#ff7ad9';ctx.fillText('STARTED',x,y+40);
-ctx.shadowBlur=0;const cur=Math.floor(t*1.6)%2;if(cur){ctx.fillStyle='#ff9be3';ctx.fillRect(x+96,y+26,10,28);}
+ctx.shadowBlur=0;const cur=Math.floor(t*1.6)%2;if(cur){ctx.fillStyle='#ff9be3';ctx.fillRect(x+92,y+27,9,26);}
 ctx.restore();};`});
 await p.evaluate(()=>{
  const st=document.createElement('style');st.textContent=`
@@ -24,6 +24,6 @@ await p.evaluate(()=>{
 });
 await p.evaluate(()=>document.fonts.ready);
 const only=process.argv[2];if(process.env.HIDEUI)await p.addStyleTag({content:'.ep,.rec{display:none!important}'});const ST=+(process.env.STYLE||1);const OUT=process.env.OUT||'f';await p.evaluate(l=>document.getElementById('lbl').textContent=l,process.env.LBL||'');
-for(let f=0;f<300;f++){if(only&&f!=+only)continue;await p.evaluate(([t,ST])=>{render(t);const a=Math.min(1,(window.ENV[Math.min(299,Math.round(t*30))]||0)*2.2);window.WAVEPOS={CX:682,CY:560,HALFW:112,HALFH:70};window.onScreens=(c,tt)=>{drawWave(c,ST,tt,a);drawTitle(c,tt);};drawNeon(ctx,t);},[f/30,ST]);
+for(let f=0;f<300;f++){if(only&&f!=+only)continue;await p.evaluate(([t,ST])=>{render(t);const a=Math.min(1,(window.ENV[Math.min(299,Math.round(t*30))]||0)*2.2);window.WAVEPOS={CX:690,CY:560,HALFW:110,HALFH:70};window.onScreens=(c,tt)=>{drawWave(c,ST,tt,a);drawTitle(c,tt);};drawNeon(ctx,t);},[f/30,ST]);
  await p.screenshot({path:only?'neon-still.jpg':`${OUT}/${String(f).padStart(4,'0')}.jpg`,type:'jpeg',quality:92});}
 await b.close();})();
