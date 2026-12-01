@@ -6,7 +6,7 @@ const proj=JSON.parse(fs.readFileSync(R+'/project/main.json'));
 (async()=>{const br=await chromium.launch();const p=await br.newPage({viewport:{width:1280,height:800}});
  await p.addInitScript(()=>{window.requestAnimationFrame=()=>0;});
  await p.goto('file://'+R+'/index.html#shorts');await p.evaluate(async()=>{await Promise.all(['700 86px "Good Matcha"','700 60px Fredoka'].map(f=>document.fonts.load(f)));});await p.waitForTimeout(1200);
- await p.evaluate(({clip,proj})=>{Object.assign(S,{cap:{...proj.cap,...clip.cap},loop:clip.loop,short:proj.short||{}});window.__c=document.createElement('canvas');__c.width=1080;__c.height=1920;window.__k=document.createElement('canvas');__k.width=1920;__k.height=1080;},{clip,proj});
+ await p.evaluate(({clip,proj})=>{Object.assign(S,{cap:{...proj.cap,...clip.cap},loop:clip.loop,short:clip.margin!=null?{margin:clip.margin}:(proj.short||{})});window.__c=document.createElement('canvas');__c.width=1080;__c.height=1920;window.__k=document.createElement('canvas');__k.width=1920;__k.height=1080;},{clip,proj});
  const ff=spawn('ffmpeg',['-nostdin','-y','-loglevel','error','-f','image2pipe','-framerate','60','-c:v','mjpeg','-i','-','-ss',String(t0s),'-t',String(dur),'-i',R+'/voice/voice.wav','-map','0:v','-map','1:a','-c:v','libx264','-preset','veryfast','-crf','19','-pix_fmt','yuv420p','-r','60','-c:a','aac','-b:a','192k','-shortest',out],{stdio:['pipe','inherit','inherit']});
  const N=Math.round(dur*60);
  for(let f=0;f<N;f++){const T=f/60;

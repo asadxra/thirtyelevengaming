@@ -319,7 +319,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
 
 <section class="view" id="v-shorts">
   <h1>Shorts</h1>
-  <p class="sub">3 to 4 YouTube Shorts are planned automatically from every episode: the strongest moments, 30 to 58 seconds each, in 9:16 with the wallpaper reframed around the cat. They are made when you request a video render, or with the button below.</p>
+  <p class="sub">3 to 4 YouTube Shorts are planned automatically from every episode: the strongest moments, 30 to 58 seconds each, in 9:16 with the wallpaper reframed around the cat. They are planned when you request a video render. Render each short on its own with its button, whenever you like.</p>
   <div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn" id="shPlan">Plan shorts from this episode</button><button class="btn ghost" id="shRender">Render planned shorts</button></div>
   <p class="note" id="shstat" role="status"></p>
   <div class="row" style="gap:12px;align-items:center;flex-wrap:wrap;margin:6px 0"><label for="shMargin"><b>Caption side spacing</b></label><input type="range" id="shMargin" min="0" max="240" step="5" style="width:220px"><span id="shMarginV" class="pill"></span><span class="note" style="margin:0">Space left and right of the captions in your shorts. Less space = bigger captions.</span></div>
@@ -855,10 +855,12 @@ $('shMargin').oninput=()=>{S.short={...(S.short||{}),margin:+$('shMargin').value
 function renderShorts(){const box=$('shlist');box.replaceChildren();if(!shorts.length){box.append(el('div',{className:'empty',textContent:'No shorts yet. Click "Plan shorts from this episode".'}));return;}
   shorts.forEach(sh=>{const ok=u=>typeof u==='string'&&u.startsWith('/_blob/');const kids=[];
     if(ok(sh.previewUrl)){const v=el('video',{controls:true,preload:'metadata',style:'aspect-ratio:9/16;max-height:420px;background:#000'});v.src=sh.previewUrl;kids.push(v);}
-    const st={planned:'Planned',rendering:'Rendering…',done:'Ready'}[sh.status]||sh.status||'';
+    const st={idea:'Not rendered',planned:'Queued',rendering:'Rendering…',done:'Ready'}[sh.status]||sh.status||'';
     kids.push(el('div',{className:'vb'},[el('h3',{textContent:'Short '+sh.n+' · '+(sh.title||sh.hook||'')}),
       el('div',{className:'vmeta'},[el('span',{className:'pill'+(sh.status==='done'?' ok':''),textContent:st}),el('span',{className:'pill',textContent:Math.round(sh.dur||0)+' s'}),el('span',{className:'pill',textContent:'Ep. '+(sh.episode||'')})]),
       el('p',{className:'note',style:'margin:0',textContent:'Scenes '+(sh.from+1)+'–'+(sh.to+1)+(sh.hashtags?' · '+sh.hashtags.join(' '):'')})]));
+    const busy=sh.status==='planned'||sh.status==='rendering';const rb=el('button',{className:'btn small',type:'button',textContent:sh.status==='done'?'Render again':busy?'Rendering…':'Render this short',disabled:busy});
+    rb.onclick=async ev=>{ev.stopPropagation();await renderOneShort(sh);};kids[kids.length-1].append(el('div',{className:'row',style:'margin-top:8px'},[rb]));
     const card=el('div',{className:'vcard',style:'cursor:pointer'},kids);card.onclick=()=>paintShortPrev(sh);box.append(card);});}
 async function planShorts(auto){if(!db)return;if(!scenes.length){status('shstat','Add scenes first.',true);return;}
   if(!sample){status('shstat','Planning needs Claude in this view.',true);return;}
@@ -874,10 +876,14 @@ Return JSON only: {"shorts":[{"from":0,"to":1,"hook":"...","title":"..."}]}`,{mo
     if(!arr.length)throw {message:'no usable clips came back'};
     const old=shorts.filter(x=>x.episode===ep);for(const o of old)await db.collection('shorts').doc(o.id).delete().catch(()=>{});
     let n=1;for(const x of arr){const dur=scenes.slice(x.from,x.to+1).reduce((a,b)=>a+(b.dur||0),0);
-      await db.collection('shorts').doc('ep'+String(ep).padStart(2,'0')+'_s'+n).set({episode:ep,n,from:x.from,to:x.to,hook:x.hook||'',title:x.title||x.hook||'',dur,hashtags:['#shorts',...STD_TAGS.slice(0,4)],loop:S.loop||'neon-desk',sceneIds:scenes.slice(x.from,x.to+1).map(s=>s.id),status:'planned',createdAt:Date.now()});n++;}
-    status('shstat',arr.length+' shorts planned.'+(auto?'':' Click "Render planned shorts" or they render with your next video.'));if(auto)await requestShortRender(true);}
+      await db.collection('shorts').doc('ep'+String(ep).padStart(2,'0')+'_s'+n).set({episode:ep,n,from:x.from,to:x.to,hook:x.hook||'',title:x.title||x.hook||'',dur,hashtags:['#shorts',...STD_TAGS.slice(0,4)],loop:S.loop||'neon-desk',sceneIds:scenes.slice(x.from,x.to+1).map(s=>s.id),status:'idea',createdAt:Date.now()});n++;}
+    status('shstat',arr.length+' shorts planned. Render each one with its own button, or all at once with "Render planned shorts".');}
   catch(e){status('shstat','Could not plan shorts: '+(e.message||e.code||e),true);}}
-async function requestShortRender(quiet){const n=shorts.filter(x=>x.status==='planned').length;if(!n&&!quiet){status('shstat','Plan shorts first.',true);return;}
+async function renderOneShort(sh){if(!db)return;
+  await db.collection('shorts').doc(sh.id).update({status:'planned',margin:shM(),cap:{grad:capC().grad,font:capC().font},requestedAt:Date.now()});
+  if(mcp){try{await mcp.callTool('Claude Code Remote','fire_trigger',{trigger_id:SYNC_TRIGGER,text:'Render only short '+sh.id+' from Cat Desk Studio.'});status('shstat','Short '+sh.n+' is rendering. It appears here when it is ready.');return;}catch(e){}}
+  status('shstat','Short '+sh.n+' is queued. Tell Claude "render my shorts" if it has not started within the hour.');}
+async function requestShortRender(quiet){const todo=shorts.filter(x=>x.status==='idea');for(const x of todo)await db.collection('shorts').doc(x.id).update({status:'planned',margin:shM(),requestedAt:Date.now()});const n=shorts.filter(x=>x.status==='planned').length+todo.length;if(!n&&!quiet){status('shstat','Plan shorts first.',true);return;}
   await db.collection('renderRequests').add({type:'shorts',fps:60,requestedAt:Date.now()});
   if(mcp){try{await mcp.callTool('Claude Code Remote','fire_trigger',{trigger_id:SYNC_TRIGGER,text:'Render the planned shorts from Cat Desk Studio.'});status('shstat','Shorts render started. They appear here when they are ready.');return;}catch(e){}}
   status('shstat','Shorts render requested. Tell Claude "render my shorts" if it has not started within the hour.');}
