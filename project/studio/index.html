@@ -109,6 +109,12 @@ select{background:var(--panel2);border:1px solid transparent;border-radius:999px
 .ytopts button{text-align:left;border:1px solid var(--line);background:var(--panel2);color:var(--fg);border-radius:12px;padding:9px 12px;font:500 14px var(--body);cursor:pointer}
 .ytopts button:hover{border-color:var(--accent)}
 .kw{display:flex;flex-wrap:wrap;gap:6px}.kw span{font:500 12px var(--mono);background:var(--panel2);padding:4px 10px;border-radius:999px;color:var(--muted)}
+.wpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.wp{border:2px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel2)}
+.wp.on{border-color:var(--accent)}
+.wp img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#1a1045}
+.wp .wb{padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.wp .wn{font-weight:700;font-size:14px;display:flex;gap:8px;align-items:center;justify-content:space-between}
 .vlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:20px}
 .vcard{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
 .vcard video{display:block;width:100%;aspect-ratio:16/9;background:#000}
@@ -344,6 +350,12 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
       <div class="swatches" id="swatches"></div>
       <p class="note">Variants here are a quick colour preview. Your chosen variant is saved, and Claude redraws it properly for the render.</p>
     </div>
+  </div>
+  <div class="card" style="margin-top:22px">
+    <span class="lbl">Saved wallpapers</span>
+    <div class="row" style="margin-bottom:14px"><input type="text" id="wpName" maxlength="40" placeholder="Name, e.g. Neon cat desk" aria-label="Wallpaper name"><button class="btn" id="wpSave">Save current wallpaper</button><button class="btn ghost" id="wpNew">Start a new wallpaper</button></div>
+    <p class="status" id="wpStat" role="status"></p>
+    <div class="wpgrid" id="wpList"></div>
   </div>
 </section>
 </main>
@@ -783,6 +795,22 @@ ${script.slice(0,12000)}`,{modelTier:'complex'});
     S.yt={keywords:r.keywords||[],options:r.options||[],title:r.title,description:r.description||'',hashtags:(r.hashtags||[]).map(t=>String(t).startsWith('#')?t:'#'+t)};saveProj({yt:S.yt});paintYt();status('ytStat','Done. Click another title option to use it, or edit anything.');}
   catch(e){status('ytStat',e.code==='rate_limited'?'Too many requests. Wait a moment and try again.':(e.message||'Something went wrong.'),true);}finally{$('ytGen').disabled=false;}};
 paintYt();
+/* saved wallpapers: the loop + its colour variant, with a snapshot */
+let wallpapers=[];
+function wpSnapshot(){try{const c=$('stage'),t=document.createElement('canvas');t.width=480;t.height=270;const x=t.getContext('2d');const f=(VARIANTS.find(v=>v.id===S.wallpaper)||{}).f;if(f)x.filter=f;x.drawImage(c,0,0,480,270);return t.toDataURL('image/jpeg',.8);}catch(e){return null;}}
+$('wpSave').onclick=async()=>{if(!db){status('wpStat','Saving is not available in this view.',true);return;}
+  const v=VARIANTS.find(v=>v.id===S.wallpaper)||VARIANTS[0];const name=$('wpName').value.trim()||('Neon cat desk · '+v.name);
+  try{await db.collection('wallpapers').add({name,loop:S.loop||'neon-desk',variant:S.wallpaper||'purple',thumb:wpSnapshot(),createdAt:Date.now()});$('wpName').value='';status('wpStat','Saved "'+name+'".');}
+  catch(e){status('wpStat','Could not save: '+(e.message||e.code),true);}};
+$('wpNew').onclick=()=>{$('ask').focus();$('ask').placeholder='Describe your new wallpaper loop…';status('wpStat','Your current wallpaper stays saved. Describe the new loop in the chat above; Claude designs it and you can switch between them here.');};
+function renderWallpapers(){const box=$('wpList');box.replaceChildren();
+  if(!wallpapers.length){box.append(el('div',{className:'empty',style:'min-height:120px',textContent:'No saved wallpapers yet. Save the current one to keep it.'}));return;}
+  wallpapers.forEach(w=>{const active=(S.loop||'neon-desk')===w.loop&&S.wallpaper===w.variant;
+    const use=el('button',{className:'btn small',textContent:active?'In use':'Use',disabled:active});use.onclick=()=>{S.loop=w.loop;S.wallpaper=w.variant;saveProj({loop:S.loop,wallpaper:S.wallpaper});applyWall();renderSwatches();renderWallpapers();status('wpStat','Now using "'+w.name+'".');};
+    const del=el('button',{className:'btn ghost small',textContent:'Delete'});del.onclick=async()=>{if(!del.dataset.c){del.dataset.c=1;del.textContent='Click again';setTimeout(()=>{delete del.dataset.c;del.textContent='Delete';},4000);return;}await db.collection('wallpapers').doc(w.id).delete();};
+    const img=el('img',{alt:w.name});if(typeof w.thumb==='string'&&w.thumb.startsWith('data:image/jpeg'))img.src=w.thumb;
+    box.append(el('div',{className:'wp'+(active?' on':'')},[img,el('div',{className:'wb'},[el('div',{className:'wn'},[el('span',{textContent:w.name})]),el('div',{className:'row'},[use,del])])]));});}
+renderWallpapers();
 /* rendered videos */
 function renderVideos(list){const box=$('vlist');box.replaceChildren();
   if(!list.length){box.append(el('div',{className:'empty',textContent:'No rendered videos yet. Click "Request video render" in the Scene Editor, then tell Claude "render my video".'}));return;}
@@ -826,6 +854,7 @@ paintSeg('len','length');paintSeg('quality','quality');renderSwatches();applyWal
   if(!db){status('wstat','Saving is not available in this view. Your work stays in this tab only.');return;}
   const t=setTimeout(()=>status('wstat','Still loading your saved work…'),10000);
   proj().onSnapshot(d=>{clearTimeout(t);if(d.exists){const v=d.data();S={...S,...v};if(document.activeElement!==$('story'))$('story').value=S.story||'';if(document.activeElement!==$('voiceName'))$('voiceName').value=S.voiceName||'Erika 2';paintTitleInputs();if(typeof paintMix==='function')paintMix();if(typeof paintYt==='function')paintYt();if(typeof paintCap==='function')paintCap();if(S.ui&&!document.activeElement?.matches?.('input[type=color]'))applyColors(S.ui);paintSeg('len','length');paintSeg('quality','quality');renderScript();renderSwatches();applyWall();}status('wstat','');},e=>status('wstat','Could not load saved work: '+(e.message||e.code),true));
+  db.collection('wallpapers').orderBy('createdAt','desc').onSnapshot(q=>{wallpapers=q.docs.map(d=>({id:d.id,...d.data()}));renderWallpapers();},()=>{});
   db.collection('episodes').orderBy('number','desc').onSnapshot(q=>{episodes=q.docs.map(d=>({id:d.id,...d.data()}));renderEpisodes();},()=>{});
   db.doc('status/render').onSnapshot(d=>paintRender(d.exists?d.data():null),()=>{});
   db.collection('videos').orderBy('createdAt','desc').onSnapshot(q=>renderVideos(q.docs.map(d=>d.data())),()=>{});
