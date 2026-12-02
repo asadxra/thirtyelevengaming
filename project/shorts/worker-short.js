@@ -11,7 +11,7 @@ const proj=JSON.parse(fs.readFileSync(R+'/project/main.json'));
  const N=Math.round(dur*60);
  for(let f=0;f<N;f++){const T=f/60;
   const data=await p.evaluate(({T,tl,hook})=>{let acc=0,i=0;while(i<tl.length-1&&T>=acc+tl[i].dur){acc+=tl[i].dur;i++;}const r=tl[i],t=T-acc;
-   const c=__c.getContext('2d');drawShortFrame(c,T+3,hook,'');
+   const c=__c.getContext('2d');drawShortFrame(c,T+3,hook,'',{expl:r.expl,t,dur:r.dur});
    const k=__k.getContext('2d');k.setTransform(1,0,0,1,0,0);k.clearRect(0,0,1920,1080);P.dur=r.dur;window.CAP_NOSHADE=true;drawCaption(k,{id:r.id,text:r.text,words:r.words,dur:r.dur},t);
    drawShortCap(c,__k,shM());
    return __c.toDataURL('image/jpeg',0.9).split(',')[1];},{T,tl,hook:clip.hook});

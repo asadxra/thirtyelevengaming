@@ -272,7 +272,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
       <div class="mbar"><span class="micon" aria-hidden="true">♪</span><div class="mmeta"><span class="lbl" style="margin:0">Music</span><span id="snow" class="mnow">No songs yet</span></div>
         <label for="svol" class="vh">Music volume</label><input type="range" id="svol" min="0" max="100" step="1"><output id="svolo" for="svol" class="fixed" style="min-width:42px;text-align:right"></output>
         <button class="btn ghost small" id="son" aria-pressed="true">On</button></div></div>
-      <div class="row" style="margin-top:14px"><button class="btn" id="render">Request video render</button><button class="btn ghost" id="genAll">Generate all missing voices</button><button class="btn ghost" id="syncNow">Sync voices now</button><button class="btn" id="saveEp">Save episode</button></div>
+      <div class="row" style="margin-top:14px"><button class="btn" id="render">Request video render</button><button class="btn ghost" id="genAll">Generate all missing voices</button><button class="btn ghost" id="explainAll">Explain all scenes</button><button class="btn ghost" id="syncNow">Sync voices now</button><button class="btn" id="saveEp">Save episode</button></div>
       <p class="status" id="rstat" role="status"></p>
       <div class="rprog" hidden><div class="rph"><b class="rpt">Rendering</b><span class="rpp"></span></div><div class="prog"><i class="rpbar"></i></div><span class="note rpn" style="margin:0"></span></div>
       <p class="note">Voices are made automatically for every scene, the same way as in your Build Guide Generator: your voice is found by name, ElevenLabs reads the scene once, then times every word so the captions follow your voice exactly. Each scene uses your ElevenLabs credits. If a voice can't load into the player, use "Add voice file" on that scene or tell Claude "sync my voices". The final render (1080p or 4K, 60 FPS) is done by Claude in your session: click "Request video render", then tell Claude "render my video".</p>
@@ -377,7 +377,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
 </div>
 </div>
 
-<script src="neonroom.js"></script><script src="calmroom.js"></script><script src="calm5.js"></script><script src="waves.js"></script><script src="subscribe.js"></script>
+<script src="neonroom.js"></script><script src="calmroom.js"></script><script src="calm5.js"></script><script src="explain.js"></script><script src="waves.js"></script><script src="subscribe.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const el=(tag,props={},kids=[])=>{const e=document.createElement(tag);Object.assign(e,props);kids.forEach(k=>e.append(k));return e;};
@@ -510,8 +510,9 @@ function renderScenes(){const list=$('sceneList');list.replaceChildren();
     const fid='vf_'+s.id;const fin=el('input',{type:'file',id:fid,accept:'audio/*,.mp3,.m4a,.wav,.ogg,.aac',hidden:true});fin.onchange=()=>addVoiceFile(s,fin.files[0]);
     takes.append(el('label',{htmlFor:fid,className:'btn ghost small',textContent:'Add voice file',style:'cursor:pointer;display:inline-block'}),fin);
     if(s.voiceText&&s.voiceText.trim()!==(s.text||'').trim())takes.append(el('div',{className:'status err',textContent:'You changed the text after the voice was made. Make the voice again so it says the new words.'}));
+    const xbox=explainBox(s);
     const play=el('button',{className:'playbtn',ariaLabel:(P.id===s.id&&P.playing?'Pause':'Play')+' scene '+(i+1),textContent:P.id===s.id&&P.playing?'❚❚':'▶'});play.onclick=()=>toggleScene(s);
-    list.append(el('div',{className:'scene'+(P.id===s.id?' active':'')},[el('div',{className:'hd'},[play,el('span',{className:'n',textContent:'SCENE '+(i+1)}),ts,pill,el('span',{className:'spacer',style:'flex:1'}),del]),ta,el('div',{className:'row'},[gen]),takes]));});
+    list.append(el('div',{className:'scene'+(P.id===s.id?' active':'')},[el('div',{className:'hd'},[play,el('span',{className:'n',textContent:'SCENE '+(i+1)}),ts,pill,el('span',{className:'spacer',style:'flex:1'}),del]),ta,el('div',{className:'row'},[gen]),takes,xbox]));});
   document.querySelectorAll('#sceneList .scene').forEach((d,i)=>{if(scenes[i])d.dataset.id=scenes[i].id;sceneObs.observe(d);});
   fillPickers();}
 $('addScene').onclick=async()=>{if(!db){status('vstat','Saving scenes is not available in this view.',true);return;}
@@ -569,6 +570,46 @@ $('render').onclick=async()=>{if(!db)return;if(!scenes.length){status('rstat','A
   const missing=scenes.filter(s=>s.status!=='ready').length;
   await db.collection('renderRequests').add({quality:S.quality,fps:60,wallpaper:S.wallpaper,scenes:scenes.map(s=>({ts:s.ts,text:s.text,takes:s.takes||[]})),requestedAt:Date.now()});
   status('rstat',`Render requested (${S.quality}, 60 FPS).`+(missing?` ${missing} scene(s) have no voice yet; Claude will generate those.`:'')+' Now tell Claude in your session: "render my video".');planShorts(true);};
+
+
+/* explainer cards per scene */
+const XFIELDS={number:['label','value','from','sub'],mult:['label','a','x','b','sub'],split:['label','left','leftVal','right','rightVal','ratio'],chart:['label','label2','line'],warn:['title','sub'],text:['text','sub']};
+const XNAMES={number:'Number',mult:'Leverage ×',split:'Split bar',chart:'Price line',warn:'Warning',text:'Key line'};
+function explainBox(s){const ex=s.expl;const box=el('div',{className:'xbox',style:'margin-top:10px;border-top:1px dashed var(--line,#ddd);padding-top:10px'});
+  const head=el('div',{className:'row',style:'gap:8px;align-items:center;flex-wrap:wrap'},[el('b',{textContent:'Explainer',style:'font-size:13px'})]);
+  const mk=el('button',{className:'btn ghost small',textContent:ex&&ex.steps&&ex.steps.length?'Remake':'Explain this scene'});mk.onclick=()=>explainScene(s,mk);head.append(mk);
+  if(ex&&Array.isArray(ex.steps)&&ex.steps.length){const on=el('input',{type:'checkbox',checked:ex.on!==false,id:'xo_'+s.id});on.onchange=()=>db.collection('scenes').doc(s.id).update({expl:{...ex,on:on.checked}});
+    head.append(el('label',{htmlFor:'xo_'+s.id,textContent:'Show in video',style:'font-size:13px'}),on);
+    const rm=el('button',{className:'btn ghost small',textContent:'Remove'});rm.onclick=()=>db.collection('scenes').doc(s.id).update({expl:null});head.append(rm);box.append(head);
+    ex.steps.forEach((st,j)=>{const row=el('div',{className:'row',style:'gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px;font-size:13px'},[el('span',{className:'pill',textContent:(+st.at||0).toFixed(1)+' s · '+(XNAMES[st.type]||st.type)})]);
+      (XFIELDS[st.type]||[]).forEach(k=>{const inp=el('input',{type:'text',value:st[k]==null?'':String(st[k]),placeholder:k,ariaLabel:k,style:'width:'+(k==='sub'||k==='text'||k==='label'?'200px':'110px')});
+        inp.onchange=()=>{const steps=ex.steps.map((x,i)=>i===j?{...x,[k]:k==='ratio'?parseFloat(inp.value)||0.5:inp.value}:x);db.collection('scenes').doc(s.id).update({expl:{...ex,steps}});};row.append(inp);});
+      const d=el('button',{className:'btn ghost small',textContent:'✕',ariaLabel:'Remove this step'});d.onclick=()=>{const steps=ex.steps.filter((x,i)=>i!==j);db.collection('scenes').doc(s.id).update({expl:steps.length?{...ex,steps}:null});};row.append(d);box.append(row);});}
+  else{box.append(head);if(ex&&ex.none)box.append(el('span',{className:'note',style:'margin:0',textContent:'No card needed: this scene is story, not explanation.'}));}
+  return box;}
+async function explainScene(s,btn,quiet){if(!sample){status('vstat','Explainers need Claude in this view.',true);return false;}
+  const words=(s.words||[]).map((w,i)=>i+':'+w.text).join(' ');if(!words){if(!quiet)status('vstat','Make the voice for this scene first, so the cards can follow the words.',true);return false;}
+  if(btn){btn.disabled=true;btn.textContent='Thinking…';}
+  try{const r=await sample.json(`You design small explainer cards for a calm, faceless trading-story YouTube video narrated by a young woman. The cards appear in a small box over a blurred background while she speaks. They must explain, never overwhelm.
+Decide if this scene EXPLAINS something concrete (a number, an amount, a term like leverage/liquidation/stop loss/profit, a calculation, a cause and effect). Pure storytelling or feelings get NO card: return {"none":true}.
+Otherwise return 2 to 4 steps. Each step starts at the index of the word where she starts saying it (atWord). Step types and fields (short text only, max 5 words per field, numbers exactly as she says them, as digits with $):
+- number: label, value (e.g. "$1,000"), from (optional start value to count from), sub, tone (green|red|gold|white)
+- mult: label, a, x (e.g. "×30"), b (result), sub
+- split: label, left, leftVal, right, rightVal, ratio (0-1 share of the left part)
+- chart: label, label2 (shown when the price falls), line (name of the dashed line), dropAtWord (word index where the price hits the line)
+- warn: title, sub
+- text: text (max 6 words), sub
+Only use facts she says. WORDS (index:word): ${words}
+Return JSON only: {"steps":[{"type":"...","atWord":0,...}]} or {"none":true}`,{modelTier:'complex'});
+    const W=s.words||[];const at=i=>{const w=W[Math.max(0,Math.min(W.length-1,parseInt(i)||0))];return w?+(+w.start).toFixed(2):0;};
+    if(!r||r.none||!Array.isArray(r.steps)||!r.steps.length){await db.collection('scenes').doc(s.id).update({expl:{none:true,steps:[]}});return true;}
+    const steps=r.steps.filter(x=>XFIELDS[x.type]).slice(0,4).map(x=>{const o={type:x.type,at:at(x.atWord)};XFIELDS[x.type].forEach(k=>{if(x[k]!=null)o[k]=x[k];});if(x.tone)o.tone=x.tone;if(x.type==='chart')o.dropAt=at(x.dropAtWord!=null?x.dropAtWord:x.atWord+6);return o;}).sort((a,b)=>a.at-b.at);
+    await db.collection('scenes').doc(s.id).update({expl:{on:true,steps,madeAt:Date.now()}});return true;}
+  catch(e){status('vstat','Could not make the explainer: '+(e.message||e.code||e),true);return false;}
+  finally{if(btn){btn.disabled=false;}}}
+$('explainAll').onclick=async()=>{const todo=scenes.filter(x=>!x.expl&&(x.words||[]).length);if(!todo.length){status('vstat','Every voiced scene already has an explainer decision.');return;}
+  $('explainAll').disabled=true;let n=0;try{for(const x of todo){status('vstat','Explaining scene '+(scenes.indexOf(x)+1)+' ('+(++n)+' of '+todo.length+')…');if(!(await explainScene(x,null,true)))break;}
+  const withCards=scenes.filter(x=>x.expl&&x.expl.steps&&x.expl.steps.length).length;status('vstat','Done. '+withCards+' scenes have explainer cards; the rest are story and stay clean.');}finally{$('explainAll').disabled=false;}};
 
 let genRunning=false;
 async function genAllMissing(){if(genRunning)return;genRunning=true;try{
@@ -678,9 +719,10 @@ function frame(now){const dt=P.last?(now-P.last)/1000:0;P.last=now;
   const tt=now/1000;window.WAVEPOS={CX:728,CY:562,HALFW:158,HALFH:72};const a=level(tt);
   window.onScreens=(c)=>{drawWave(c,1,tt,a);drawTitle(c,tt);};
   window.SCREEN_BLACK=S.loop==='neon-desk-black';
-  try{drawLoop(sctx,tt);}catch(e){}
+  const endU=s?subscribeU(s,P.t):-1;const sd=s?(P.dur||sceneDur(s)):0;const xl=(s&&endU<0)?explainLevel(s.expl,P.t,sd):0;
+  try{blurredBg(sctx,c=>drawLoop(c,tt),xl);}catch(e){}
   drawHud(sctx,tt);
-  const endU=s?subscribeU(s,P.t):-1;
+  if(xl>0)drawExplain(sctx,s.expl,P.t,sd,false);
   if(endU>=0)drawEndCard(sctx,endU);else if(s)drawCaption(sctx,s,P.t);
   $('progbar').style.width=(P.dur?Math.min(100,P.t/P.dur*100):0)+'%';
   requestAnimationFrame(frame);}
@@ -836,13 +878,14 @@ renderWallpapers();
 
 /* shorts: auto plan 3-4 clips per episode, 9:16 */
 const SHORT_FOCUS={'calm-window':1370,'rainy-window':1340,'rooftop':700,'attic-window':960,'neon-desk':960,'neon-desk-black':960};
-function drawShortFrame(c,t,title,sc){const f=SHORT_FOCUS[S.loop]||960;const k=1920/1080;c.save();c.setTransform(1,0,0,1,0,0);c.fillStyle='#0b0624';c.fillRect(0,0,1080,1920);
-  c.translate(540-f*k,0);c.scale(k,k);try{drawLoop(c,t);}catch(e){}c.restore();
+function drawShortFrame(c,t,title,sc,ex){const f=SHORT_FOCUS[S.loop]||960;const k=1920/1080;const xl=ex?explainLevel(ex.expl,ex.t,ex.dur):0;c.save();c.setTransform(1,0,0,1,0,0);c.fillStyle='#0b0624';c.fillRect(0,0,1080,1920);
+  try{blurredBg(c,cc=>{cc.save();cc.setTransform(1,0,0,1,0,0);cc.fillStyle='#0b0624';cc.fillRect(0,0,1080,1920);cc.translate(540-f*k,0);cc.scale(k,k);drawLoop(cc,t);cc.restore();},xl,1080,1920);}catch(e){}c.restore();
   const g=c.createLinearGradient(0,0,0,520);g.addColorStop(0,'rgba(8,4,24,.85)');g.addColorStop(1,'rgba(8,4,24,0)');c.fillStyle=g;c.fillRect(0,0,1080,520);
   if(title){c.save();c.font='700 86px "Good Matcha", "Fredoka", sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
     const words=title.toUpperCase().split(' ');const lines=[];let cur='';words.forEach(w=>{const n=cur?cur+' '+w:w;if(c.measureText(n).width>1080-2*Math.max(shM(),40)&&cur){lines.push(cur);cur=w;}else cur=n;});if(cur)lines.push(cur);
     lines.slice(0,3).forEach((l,i)=>{const y=220+i*100;c.lineWidth=14;c.strokeStyle='#0a0520';c.strokeText(l,540,y);if(i===lines.length-1){const gc=(GRADS[capC().grad]||GRADS.sunset).c,w=c.measureText(l).width,g2=c.createLinearGradient(540-w/2,0,540+w/2,0);gc.forEach((k,j)=>g2.addColorStop(j/(gc.length-1),k));c.fillStyle=g2;}else c.fillStyle='#fff';c.fillText(l,540,y);});c.restore();}
-  if(sc){c.save();c.font='600 30px "Fredoka", sans-serif';c.fillStyle='rgba(255,255,255,.7)';c.textAlign='center';c.fillText(sc,540,1820);c.restore();}}
+  if(sc){c.save();c.font='600 30px "Fredoka", sans-serif';c.fillStyle='rgba(255,255,255,.7)';c.textAlign='center';c.fillText(sc,540,1820);c.restore();}
+  if(xl>0)drawExplain(c,ex.expl,ex.t,ex.dur,true);}
 let shorts=[];const shM=()=>{const m=+((S.short||{}).margin);return Number.isFinite(m)?m:60;};
 function drawShortCap(c,k,m){window.CAP_NOSHADE=false;const cy=Math.round(1080*((capC().y)||80)/100),y0=Math.max(0,cy-150),h=300;
   const d=k.getContext('2d').getImageData(0,y0,1920,h).data;let x0=1920,x1=-1;
