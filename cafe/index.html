@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Cozy cafe game</title>
-<meta name="claude:search" content="A cozy isometric 3D cafe game set in a green glasshouse on a cobbled city park square, with trees, brick shops and a walnut herringbone floor. You play the barista: tap a customer's order bubble, or their line in the cafe notebook, to make the order, tap again to serve it, and clear tables to earn coins and tips. Auto switches let the barista make, serve and clean by herself. Works on phone and iPad, upright or sideways. Spend coins on machine upgrades that change how each machine looks, pick specialties and raise the cafe level. Customers in sun hats and leaf sprouts wander in one by one each time it opens. Warm, sunny toy-like look; a relaxed cafe management and tycoon game with progress saved in the browser.">
+<meta name="claude:search" content="A cozy isometric 3D cafe game set in a green glasshouse on a cobbled city park square, with trees, brick shops and a walnut herringbone floor. You play the barista: tap a customer's order bubble, or their line in the cafe notebook, to make the order, tap again to serve it, and clear tables to earn coins and tips. Auto switches let the barista make, serve and clean alone, and the notebook then tucks away. Dress up your own character with hairstyles, tops, pants, shoes, hats and any color. Works on phone and iPad, upright or sideways. Spend coins on machine upgrades that change how each machine looks, pick specialties and raise the cafe level. Customers in sun hats and leaf sprouts wander in one by one each time it opens. Warm, sunny toy-like look; a relaxed cafe management and tycoon game with progress saved in the browser.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&display=swap">
 <style>
@@ -71,14 +71,38 @@ small{display:block;font-size:15px}
 @media(orientation:landscape){body{grid-template:minmax(0,1fr)/minmax(0,1fr) clamp(300px,36%,430px)}#book{padding-top:calc(8px + var(--st))}#book nav{padding-left:0}#auto{padding-left:calc(16px*var(--k))}.page{padding-left:calc(16px*var(--k))}#top{padding-right:14px}.sheet{margin:auto;border-radius:26px}.sheet{max-height:96%}}
 @media(orientation:landscape) and (max-height:500px){:root{--k:.9}nav button{min-height:44px;font-size:15.5px}.ring{width:48px;height:48px}.ln{padding:6px 0}.go,.row em{height:44px}.sheet:has(.pair){width:min(94%,620px);padding-top:8px}.pair img,.pair .q{aspect-ratio:auto;height:112px;object-fit:contain;background:var(--sky)}.five{display:none}.stat{height:25px}.sheet .big{position:sticky;bottom:4px;min-height:48px;margin-top:8px;box-shadow:0 0 0 14px var(--paper)}.opt{margin-top:6px;padding:6px 12px}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}.fly{animation:none}.conf{display:none}}
+/* my look */
+nav b{position:absolute;top:calc(-4px*var(--k));right:1px;min-width:calc(21px*var(--k));height:calc(21px*var(--k));line-height:calc(22px*var(--k));font-size:calc(13px*var(--k));padding:0 5px}nav{gap:5px}nav button{padding:4px 2px;white-space:nowrap}nav [hidden],#hide{display:none}#book{padding-top:calc(9px*var(--k))}
+#look,#spin,#lookbar,#dock{display:none}
+.dress #look{display:grid;grid-template-rows:auto minmax(0,1fr);background:var(--green);padding-top:7px;z-index:2}.dress #book,.dress #say,.dress #dock,.dress .coins,.dress .lvl,.dress #pause{display:none!important}
+.dress #spin{display:block;position:absolute;inset:0;touch-action:none;cursor:grab}.dress #lookbar{display:flex;position:absolute;z-index:2;inset:calc(10px + var(--st)) calc(12px + var(--sr)) auto calc(12px + var(--sl));gap:8px}#lookbar button{font-size:calc(16px*var(--k));padding:4px calc(15px*var(--k));border-radius:99px}#done{margin-left:auto}#undo:disabled{opacity:.55;cursor:default}
+#wnav button{font-size:calc(15.5px*var(--k))}
+#wear{background:var(--page);overflow-y:auto;overscroll-behavior:contain;padding:calc(6px*var(--k)) calc(12px*var(--k) + var(--sr)) calc(14px + var(--sb)) calc(12px*var(--k) + var(--sl))}
+.dyes{display:flex;align-items:center;gap:0;overflow-x:auto;scrollbar-width:none;margin:0 calc(-12px*var(--k));padding:2px calc(12px*var(--k))}.dyes::-webkit-scrollbar{display:none}.dyes>span{flex:none;font-weight:700;margin-right:8px}
+.dye{flex:none;width:46px;height:46px;min-height:0;padding:0;border-radius:50%;background:none;box-shadow:none;display:grid;place-items:center;position:relative;cursor:pointer}.dye:active{transform:none;box-shadow:none}.dye:before{content:'';width:34px;height:34px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1.5px #46382c40}.dye[aria-pressed=true]:before,.any.own:before{box-shadow:0 0 0 3px var(--page),0 0 0 6px var(--green)}
+.any{margin-right:12px}.any:not(.own):before{background:conic-gradient(#e46a5e,#f3c84f,#7fae7a,#6f98c9,#a58bd0,#e46a5e)}.any input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.any:focus-within{outline:3px solid var(--terra);outline-offset:-1px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(80px*var(--k)),1fr));gap:calc(9px*var(--k));padding-top:8px}.tile{padding:0;overflow:hidden;border:3px solid var(--sand);background:var(--paper);box-shadow:none;border-radius:16px;font-size:calc(13.5px*var(--k));line-height:1.15}.tile:active{box-shadow:none}.tile img{display:block;width:100%;aspect-ratio:1;background:#cfe0c6;pointer-events:none}.tile span{display:block;padding:4px 2px 5px}.tile[aria-pressed=true]{border-color:var(--green);background:#dcebd3}
+.hint{background:#fdf1dc;border-radius:12px;padding:6px 12px;margin:4px 0;font-size:15px}
+#apron,.switches #auto button{gap:8px}#apron{display:flex;align-items:center;border-radius:99px;box-shadow:none;background:#f3e8d2;padding:4px 16px 4px 10px;font-size:16px}#apron i{width:34px;height:20px;border-radius:99px;background:#a58d75;padding:3px}#apron i:before{content:'';display:block;height:100%;aspect-ratio:1;border-radius:50%;background:#fff}#apron[aria-checked=true]{background:#dcebd3}#apron[aria-checked=true] i{background:#45803f}#apron[aria-checked=true] i:before{translate:14px 0}
+/* everything automatic: only a small bar is left */
+.auto:not(.dress){grid-template:minmax(0,1fr)/minmax(0,1fr)}.auto #book,.auto #say{display:none}
+.auto #dock{display:flex;position:absolute;z-index:3;left:50%;bottom:calc(12px + var(--sb));transform:translateX(-50%);gap:calc(8px*var(--k))}#dock button{position:relative;border-radius:99px;font-weight:700;font-size:calc(16px*var(--k));min-height:calc(46px*var(--k));padding:4px calc(17px*var(--k));white-space:nowrap}#dock [aria-expanded=true]{background:var(--green);color:#fff}#dock b{position:absolute;top:-8px;right:-3px;min-width:23px;height:23px;line-height:24px;border-radius:99px;background:var(--terra);color:#fff;font-size:14px;padding:0 6px}#dock b:empty{display:none}
+.auto.peek:not(.dress){grid-template:minmax(0,1fr) 50%/minmax(0,1fr)}.auto.peek #book{display:grid;grid-template-rows:auto minmax(0,1fr)}.auto.peek #auto,.auto.peek #dock,.auto #t-look{display:none}.auto.peek #hide{display:flex;flex:0 1 auto;padding:4px 18px;margin-left:auto;background:none;color:#fff}.auto.peek #t-shop{flex:0 1 55%}
+.auto.switches #book{display:contents}.auto.switches #nav,.auto.switches #pages{display:none}.auto.switches #auto{position:fixed;z-index:4;left:50%;transform:translateX(-50%);bottom:calc(12px + var(--sb) + 58px*var(--k));width:min(94%,calc(400px*var(--k)));border-radius:24px;padding:calc(9px*var(--k)) calc(14px*var(--k));box-shadow:0 3px 0 #b7a98c}
+@media(orientation:landscape){.auto.peek:not(.dress){grid-template:minmax(0,1fr)/minmax(0,1fr) clamp(300px,36%,430px)}.dress #look{padding-top:calc(8px + var(--st))}#look nav{padding-left:0}}
+@media(orientation:landscape) and (max-height:500px){#wnav button{font-size:14px}}
+@media(orientation:portrait){.dress:not(.x){grid-template:minmax(0,1fr) 54%/minmax(0,1fr)}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head><body>
 <h1>Cozy cafe game</h1>
 <div id="stage"><main id="view"><p id="load">Setting the tables…</p></main>
 <header id="top"><span class="coins"><u></u><span id="cn">0</span></span><span class="lvl"><span id="lv">Level 1</span><i><i id="lb"></i></i></span><button id="pause">Pause</button></header>
-<p id="say" role="status">Opening up</p></div>
+<p id="say" role="status">Opening up</p>
+<div id="dock"><button id="d-shop">Upgrades<b></b></button><button id="d-look">My look</button><button id="d-auto">Auto</button></div>
+<div id="spin" aria-hidden="true"></div><div id="lookbar"><button id="undo">Undo</button><button id="mix">Surprise me</button><button id="done" class="on">Done</button></div></div>
 <section id="book" aria-label="Cafe notebook"><nav id="nav"></nav><div id="auto" role="group" aria-label="Do it for me"></div><div id="pages"><div class="page" id="p-orders"><div id="olist"></div><p class="none" id="onone">No orders yet. The next customer is on the way.</p><div id="next"></div></div><div class="page" id="p-shop" hidden></div><div class="page" id="p-clean" hidden></div></div></section>
+<section id="look" aria-label="My look"><nav id="wnav"></nav><div id="wear"></div></section>
 <dialog id="box" aria-label="Cafe upgrades"></dialog>
 <script type="module">
 let T, RB, merge;
@@ -111,7 +135,7 @@ try {
   const o = JSON.parse(localStorage.getItem(KEY) || '{}'), int = (v, lo, hi, d) => Number.isFinite(v) ? Math.max(lo, Math.min(hi, Math.floor(v))) : d;
   me$.coins = int(o.coins, 0, 1e7, 0); me$.lvl = int(o.lvl, 1, 6, 1); me$.fill = int(o.fill, 0, 9, 0); me$.served = int(o.served, 0, 1e7, 0); me$.shoes = int(o.shoes, 1, 5, 1); for (const k of ['table', 'lights', 'cat', 'am', 'as', 'ac']) me$[k] = o[k] ? 1 : 0;
   for (const k in NAMES) { const q = o.m?.[k] || {}, m = me$.m[k]; m.l = int(q.l, 1, 5, 1); m.n = int(q.n, 0, 1e7, 0); m.a = ['turbo', 'tips'].includes(q.a) ? q.a : ''; m.b = ['price', 'batch'].includes(q.b) ? q.b : ''; }
-  me$.gift = o.gift ? 1 : 0;
+  me$.gift = o.gift ? 1 : 0; me$.look = o.look;
 } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(me$)); } catch (e) {} };
 if (!me$.gift) { me$.gift = 1; me$.coins += 100000; save(); } // a one-time present
@@ -378,25 +402,37 @@ const pantry = {}; // each item is modelled once, then copied
 const ware = k => { if (!pantry[k]) { const g = new T.Group(), q = new T.Group(); g.add(q); within(q, wares[k]); q.scale.setScalar(.29); pantry[k] = bake(g); } return pantry[k].clone(); };
 
 /* order bubbles: a picture of the food, plus a progress ring or a check on top */
-const bubMat = {}, BW = 160, BH = 184, sprite = c => { const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return new T.SpriteMaterial({map: t, depthTest: false, toneMapped: false}); };
-function bubble(paint) { const [c, g] = cv(BW, BH); g.fillStyle = '#c98a54'; g.beginPath(); g.arc(80, 80, 74, 0, 7); g.fill(); g.beginPath(); g.moveTo(54, 142); g.lineTo(80, 183); g.lineTo(106, 142); g.fill(); g.fillStyle = cup; g.beginPath(); g.arc(80, 80, 69, 0, 7); g.fill(); g.beginPath(); g.moveTo(61, 140); g.lineTo(80, 173); g.lineTo(99, 140); g.fill(); g.save(); g.beginPath(); g.arc(80, 80, 66, 0, 7); g.clip(); paint(g); g.restore(); return sprite(c); }
+/* order balloons: each design paints a card for the food, its progress (0 to 1) and a ready mark */
+const bubMat = {}, BW = 160, BH = 184, foodCut = {}, sprite = c => { const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return new T.SpriteMaterial({map: t, depthTest: false, toneMapped: false}); };
+const doneGreen = '#5f9f5a', shadeOn = (g, f, y = 4, b = 9, a = .3) => { g.save(); g.shadowColor = `rgba(50,40,28,${a})`; g.shadowBlur = b; g.shadowOffsetY = y; f(); g.restore(); };
+const rrect = (g, x, y, w, h, q) => { g.beginPath(); g.roundRect(x, y, w, h, q); }, tickAt = (g, x, y, q) => { g.fillStyle = '#4f9350'; g.strokeStyle = '#fff'; g.lineWidth = q * .24; g.beginPath(); g.arc(x, y, q, 0, 7); g.fill(); g.stroke(); g.lineWidth = q * .3; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(x - q * .42, y + q * .04); g.lineTo(x - q * .1, y + q * .36); g.lineTo(x + q * .46, y - q * .32); g.stroke(); };
+const leafAt = (g, x, y, a, q, c) => { g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = c; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(q * .55, -q * .55, 0, -q * 1.25); g.quadraticCurveTo(-q * .55, -q * .55, 0, 0); g.fill(); g.restore(); };
+const DESIGN = { // a soft rounded note with a leaf sprout; a green line grows around it while the order is made
+  card(g, food) { g.fillStyle = '#fffaf0'; shadeOn(g, () => { g.beginPath(); g.roundRect(18, 28, 124, 124, 40); g.moveTo(98, 148); g.quadraticCurveTo(86, 156, 80, 176); g.quadraticCurveTo(74, 156, 62, 148); g.closePath(); g.fill(); }); food(g, 80, 91, 112); leafAt(g, 80, 34, -.75, 25, '#7fae7a'); leafAt(g, 80, 34, .75, 25, '#5f9f5a'); },
+  go(g, p) { g.lineWidth = 8; g.lineCap = 'round'; g.strokeStyle = '#e3dcc6'; rrect(g, 22, 32, 116, 116, 36); g.stroke(); if (p) { g.strokeStyle = doneGreen; g.setLineDash([402 * p, 999]); g.beginPath(); g.moveTo(80, 32); g.arcTo(138, 32, 138, 90, 36); g.arcTo(138, 148, 80, 148, 36); g.arcTo(22, 148, 22, 90, 36); g.arcTo(22, 32, 80, 32, 36); g.lineTo(80, 32); g.stroke(); } }, done(g) { g.lineWidth = 8; g.strokeStyle = doneGreen; rrect(g, 22, 32, 116, 116, 36); g.stroke(); tickAt(g, 132, 44, 23); }
+};
+const paper = f => { const [c, g] = cv(BW, BH); f(g); return sprite(c); };
 {
-  const s = new T.Scene(), c = new T.OrthographicCamera(-.98, .98, .98, -.98, .1, 60); s.background = new T.Color(cup); s.add(new T.HemisphereLight('#fffaf0', '#f3d9bf', 1.95)); const d = new T.DirectionalLight('#fff0d8', 2.1); d.position.set(2, 7, 5); s.add(d); c.position.set(5, 12, 20);
+  const s = new T.Scene(), c = new T.OrthographicCamera(-.98, .98, .98, -.98, .1, 60); s.add(new T.HemisphereLight('#fffaf0', '#f3d9bf', 1.95)); const d = new T.DirectionalLight('#fff0d8', 2.1); d.position.set(2, 7, 5); s.add(d);
   const pr = r.getPixelRatio(); r.setPixelRatio(1); r.setSize(320, 320, false);
-  for (const k in ITEM) { const w = ware(k), mid = {berry: .74, cake: .42, donut: .42, bun: .36}[k] ?? .3; w.scale.setScalar(1 / .29); s.add(w); c.position.set(5, 12 + mid, 20); c.lookAt(0, mid, 0); plainly(() => r.render(s, c)); bubMat[k] = bubble(g => g.drawImage(r.domElement, 14, 14, 132, 132)); s.remove(w); }
+  for (const k in ITEM) { // draw the food on black and on white; the difference tells what is see-through
+    const w = ware(k), mid = {berry: .74, cake: .42, donut: .42, bun: .36}[k] ?? .3; w.scale.setScalar(1 / .29); s.add(w); c.position.set(5, 12 + mid, 20); c.lookAt(0, mid, 0);
+    const [a, b] = ['#000000', '#ffffff'].map(q => { s.background = new T.Color(q); plainly(() => r.render(s, c)); const [, g] = cv(320, 320); g.drawImage(r.domElement, 0, 0); return g.getImageData(0, 0, 320, 320); });
+    for (let i = 0; i < a.data.length; i += 4) { const al = 255 - Math.min(255, Math.max(0, b.data[i + 1] - a.data[i + 1])); for (let j = 0; j < 3; j++) a.data[i + j] = al ? Math.min(255, a.data[i + j] * 255 / al) : 0; a.data[i + 3] = al; }
+    const [q, g] = cv(320, 320); g.putImageData(a, 0, 0); foodCut[k] = q; s.remove(w); bubMat[k] = paper(g => DESIGN.card(g, (g, x, y, z) => g.drawImage(q, x - z / 2, y - z / 2, z, z)));
+  }
   r.setPixelRatio(pr);
-  bubMat.heart = bubble(g => { g.fillStyle = '#e2596a'; drawHeart(g, 80, 84, 32); });
+  bubMat.heart = paper(g => DESIGN.card(g, (g, x, y, z) => { g.fillStyle = '#e2596a'; drawHeart(g, x, y + z * .03, z * .25); }));
 }
-const ringMat = Array.from({length: 25}, (_, i) => { const [c, g] = cv(BW, BH); g.lineWidth = 11; g.lineCap = 'round'; g.strokeStyle = '#ecd9bf'; g.beginPath(); g.arc(80, 80, 71, 0, 7); g.stroke(); if (i) { g.strokeStyle = '#5f9f5a'; g.beginPath(); g.arc(80, 80, 71, -PI / 2, -PI / 2 + i / 24 * 2 * PI); g.stroke(); } return sprite(c); });
-const checkMat = (() => { const [c, g] = cv(BW, BH); g.lineWidth = 9; g.strokeStyle = '#5f9f5a'; g.beginPath(); g.arc(80, 80, 71, 0, 7); g.stroke(); g.fillStyle = '#5f9f5a'; g.strokeStyle = cup; g.lineWidth = 6; g.beginPath(); g.arc(130, 30, 26, 0, 7); g.fill(); g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 8; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(119, 31); g.lineTo(127, 39); g.lineTo(142, 21); g.stroke(); return sprite(c); })();
+const ringMat = Array.from({length: 25}, (_, i) => paper(g => DESIGN.go(g, i / 24))), checkMat = paper(g => DESIGN.done(g));
 let bubW = 1.6;
 
 // faces are painted once and shared: eyes open, and eyes shut for blinking
-const [faceOpen, faceShut] = [0, 1].map(shut => {
-  const [c, g] = cv(768, 512), ink = '#4a3a34'; g.lineCap = 'round';
+const [faceOpen, faceShut, deepOpen, deepShut] = [0, 1, 2, 3].map(n => { // the last two are for deep skin tones, with a light rim around the eyes
+  const shut = n & 1, deep = n > 1, [c, g] = cv(768, 512), ink = deep ? '#1a100c' : '#4a3a34'; g.lineCap = 'round';
   for (const s of [-1, 1]) { const x = 384 + s * 150; g.fillStyle = g.strokeStyle = ink;
     if (shut) { g.lineWidth = 15; g.beginPath(); g.arc(x, 226, 32, PI * .15, PI * .85); g.stroke(); }
-    else { g.beginPath(); g.ellipse(x, 240, 27, 36, 0, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x + 9, 226, 10, 0, 7); g.fill(); }
+    else { if (deep) { g.fillStyle = '#fff3e4'; g.beginPath(); g.ellipse(x, 240, 35, 44, 0, 0, 7); g.fill(); g.fillStyle = ink; } g.beginPath(); g.ellipse(x, 240, 27, 36, 0, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x + 9, 226, 10, 0, 7); g.fill(); }
     g.fillStyle = 'rgba(255,120,120,.5)'; g.beginPath(); g.ellipse(384 + s * 236, 318, 46, 28, 0, 0, 7); g.fill(); }
   g.strokeStyle = ink; g.lineWidth = 11; g.beginPath(); g.arc(384, 292, 24, PI * .15, PI * .85); g.stroke();
   const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return new T.MeshBasicMaterial({map: t, transparent: true, polygonOffset: true, polygonOffsetFactor: -2, toneMapped: false});
@@ -407,15 +443,17 @@ function person(o) {
   const part = (x, y, z, f, p = c.b) => { const g = new T.Group(); g.position.set(x, y, z); within(g, f); bake(g); p.add(g); return g; };
   const lathe = (pts, m, y = 0, z = 0) => add(new T.LatheGeometry(pts.map(q => new T.Vector2(...q)), 26), m, 0, y, z);
   c.b = new T.Group(); c.g.add(c.b); blob(c.g, 0, 0, 1.3);
-  c.legs = [-1, 1].map(s => part(s * .17, .42, 0, () => { C(0, -.3, 0, .13, .13, .36, o.legs || o.skin); O(0, -.33, .05, .165, '#7a5a44', .68).scale.z = 1.3; }));
-  c.arms = [-1, 1].map(s => part(s * .34, .98, 0, () => { add(new T.CapsuleGeometry(.115, .24, 5, 10), o.top, 0, -.13, 0); O(0, -.36, 0, .112, o.skin); }));
+  c.legs = [-1, 1].map(s => part(s * .17, .42, 0, () => { if (o.look) return dressed.leg(o.look, s); C(0, -.3, 0, .13, .13, .36, o.legs || o.skin); O(0, -.33, .05, .165, '#7a5a44', .68).scale.z = 1.3; }));
+  c.arms = [-1, 1].map(s => part(s * .34, .98, 0, () => { if (o.look) return dressed.arm(o.look, s); add(new T.CapsuleGeometry(.115, .24, 5, 10), o.top, 0, -.13, 0); O(0, -.36, 0, .112, o.skin); }));
   part(0, 0, 0, () => {
+    if (o.look) return dressed.body(o.look, lathe);
     lathe([[0, .3], [.34, .3], [.44, .38], [.43, .62], [.33, .94], [.18, 1.1], [0, 1.12]], o.top);
     if (o.trim) lathe([[.445, .37], [.465, .41], [.445, .47]], o.trim);
     if (o.scarf) { add(new T.TorusGeometry(.24, .085, 8, 20), o.scarf, 0, 1.05, 0).rotation.x = PI / 2; B(.08, .68, .3, .14, .36, .07, o.scarf, .03); }
     if (o.apron) { add(new T.CylinderGeometry(.345, .45, .5, 20, 1, false, -.85, 1.7), o.apron, 0, .64, .02); B(-.13, .5, .42, .26, .16, .05, white, .03); }
   });
   c.head = part(0, 1.08, 0, () => {
+    if (o.look) return dressed.head(o.look, lathe);
     O(0, .5, 0, .6, o.skin, .92); O(0, .42, .585, .035, o.skin);
     add(new T.SphereGeometry(.655, 26, 16, 0, PI * 2, 0, 1.6), o.hair, 0, .55, -.05).rotation.x = -.5;
     for (const [x, q, z] of [[-.3, .2, .4], [0, .21, .48], [.3, .2, .4]]) O(x, .9, z, q, o.hair, .75).rotation.z = -x;
@@ -426,7 +464,7 @@ function person(o) {
     else { for (const a of [-.5, .5]) { const l = O(a * .36, 1.3, 0, .24, '#6fa86a', .4); l.scale.x = 1.5; l.rotation.z = a * 1.3; } C(0, 1.06, 0, .03, .04, .24, '#6fa86a'); }
     if (o.specs) for (const s of [-1, 1]) add(new T.TorusGeometry(.16, .017, 6, 20), '#3a3340', s * .24, .52, .6).rotation.y = s * .3;
   });
-  c.eyes = new T.Mesh(faceGeo, faceOpen); c.eyes.position.y = .5; c.eyes.scale.y = .92; c.head.add(c.eyes);
+  c.deep = o.look && new T.Color(o.look.skin).getHSL({}, T.SRGBColorSpace).l < .36; c.eyes = new T.Mesh(faceGeo, c.deep ? deepOpen : faceOpen); c.eyes.position.y = .5; c.eyes.scale.y = .92; c.head.add(c.eyes);
   c.hand = new T.Group(); c.hand.position.set(0, .72, .6); c.b.add(c.hand);
   c.bub = new T.Sprite(bubMat.heart); c.bub.scale.set(0, 0, 1); c.bub.position.y = 2.6; c.bub.center.set(.5, 0); c.bub.renderOrder = 9; c.over = new T.Sprite(checkMat); c.over.position.y = 2.6; c.over.center.set(.5, 0); c.over.renderOrder = 10; c.g.add(c.bub, c.over);
   c.g.scale.setScalar(o.s || 1); S.add(c.g); return c;
@@ -462,7 +500,7 @@ function pose(c) {
   c.b.position.y = br * .1; c.b.rotation.x = damp(c.b.rotation.x, lean + w * .06, 8); c.b.rotation.z = w * s * .05;
   c.b.scale.set(1 - s * (w ? 0 : .008), 1 + s * (w ? 0 : .015), 1 - s * (w ? 0 : .008));
   c.head.rotation.x = damp(c.head.rotation.x, nod, 8); c.head.rotation.y = damp(c.head.rotation.y, turn, 6); c.head.rotation.z = w * -s * .04;
-  c.blink -= dt; c.eyes.material = c.blink < .12 ? faceShut : faceOpen; if (c.blink < 0) c.blink = 1.5 + Math.random() * 3.5;
+  c.blink -= dt; c.eyes.material = c.blink < .12 ? c.deep ? deepShut : faceShut : c.deep ? deepOpen : faceOpen; if (c.blink < 0) c.blink = 1.5 + Math.random() * 3.5;
   let d = (c.ry - c.g.rotation.y) % (2 * PI); if (d > PI) d -= 2 * PI; if (d < -PI) d += 2 * PI; c.g.rotation.y += d * (1 - Math.exp(-11 * dt));
   c.g.position.y = c.sit * .43;
   c.bubT = (c.bubT || 0) - dt; const b = damp(c.bub.scale.x, c.bubT > 0 ? bubW : 0, 12); c.bub.scale.set(b, b * BH / BW, 1); c.bub.visible = b > .02;
@@ -506,7 +544,113 @@ const ST = { // station: name, where to stand, facing, animation, tap box
 const say = t => { if ($('say').textContent != t) $('say').textContent = t; };
 
 /* ---------- barista: your taps go into a short queue ---------- */
-const me = person({skin: '#f2c19b', hair: '#6a4632', top: '#fff6e6', apron: '#7fae7a', puffs: 1, s: 1.1});
+/* ---------- my look: everything the player can wear ---------- */
+const WEAR = { // part: [title, choices, colour]
+  hair: ['Hair', {puffs: 'Puffs', bob: 'Bob', long: 'Long', wavy: 'Wavy', pony: 'Ponytail', plaits: 'Plaits', buns: 'Two buns', bun: 'Top bun', curly: 'Curly', short: 'Short', spiky: 'Spiky', none: 'No hair'}, 'hairC'],
+  face: ['Face', {none: 'No glasses', round: 'Round', square: 'Square', shades: 'Sunglasses', freckles: 'Freckles', mustache: 'Mustache'}, 'skin'],
+  top: ['Top', {smock: 'Long smock', tee: 'T-shirt', stripes: 'Stripes', knit: 'Sweater', hoodie: 'Hoodie', shirt: 'Shirt', jacket: 'Jacket', dress: 'Dress', overalls: 'Overalls'}, 'topC'],
+  pants: ['Pants', {bare: 'Mini shorts', shorts: 'Shorts', long: 'Trousers', wide: 'Wide leg', cuffed: 'Rolled jeans', skirt: 'Skirt', leggings: 'Leggings'}, 'pantsC'],
+  shoes: ['Shoes', {round: 'Clogs', sneakers: 'Sneakers', boots: 'Boots', rain: 'Rain boots', sandals: 'Sandals', bow: 'Bow shoes', slippers: 'Slippers'}, 'shoesC'],
+  head: ['Head', {none: 'Nothing', leaf: 'Leaf sprout', sun: 'Sun hat', beret: 'Beret', cap: 'Cap', beanie: 'Beanie', chef: 'Chef hat', bow: 'Bow', band: 'Headband', flowers: 'Flowers', phones: 'Headphones', crown: 'Crown', party: 'Party hat'}, 'headC']
+};
+const DYE = {
+  skin: ['#ffe0c8', '#f6cfae', '#f2c19b', '#e0a57c', '#c98d63', '#a86f4c', '#7d4f36', '#5b3827'],
+  hairC: ['#2b2020', '#4a3026', '#6a4632', '#a0683c', '#d08a4a', '#e6bf6a', '#f1e3c4', '#b04a3a', '#e79bb0', '#a58bd0', '#6f98c9', '#7fae9a'],
+  cloth: ['#fff6e6', '#4a4f5c', '#e46a5e', '#f0a45c', '#f3c84f', '#7fae7a', '#33664f', '#6fb0b0', '#6f98c9', '#3f5a86', '#a58bd0', '#ec9fb0', '#b98a63', '#7a5a44']
+};
+const ME0 = {hair: 'puffs', hairC: '#6a4632', face: 'none', skin: '#f2c19b', top: 'smock', topC: '#fff6e6', pants: 'bare', pantsC: '#3f5a86', shoes: 'round', shoesC: '#7a5a44', head: 'leaf', headC: '#6fa86a', apron: 1, apronC: '#7fae7a'};
+const goodLook = q => { const o = {...ME0}; q = q && typeof q == 'object' ? q : {}; for (const k in WEAR) if (typeof q[k] == 'string' && Object.hasOwn(WEAR[k][1], q[k])) o[k] = q[k]; for (const k in o) if (/C$|^skin$/.test(k) && /^#[0-9a-f]{6}$/i.test(q[k])) o[k] = q[k]; if (q.apron === 0) o.apron = 0; return o; };
+const mix = (a, b, t) => '#' + new T.Color(a).lerp(new T.Color(b), t).getHexString();
+const HATS = ['sun', 'beret', 'cap', 'beanie', 'chef'];
+const dressed = { // o: the look, s: which side
+  leg(o, s) {
+    const c = o.pantsC, long = o.top == 'smock' || o.top == 'dress', k = o.top == 'overalls' && o.pants != 'wide' && o.pants != 'cuffed' ? 'long' : o.pants, q = o.top == 'overalls' ? o.topC : c;
+    C(0, -.3, 0, .13, .13, .36, k == 'leggings' ? c : o.skin);
+    if (k == 'long') C(0, -.24, 0, .185, .17, .34, q);
+    if (k == 'wide') C(0, -.28, 0, .18, .23, .38, q);
+    if (k == 'cuffed') { C(0, -.15, 0, .185, .175, .25, q); C(0, -.18, 0, .2, .2, .09, mix(q, '#ffffff', .5)); }
+    if (k == 'shorts') C(0, -.08, 0, .19, .2, .18, q);
+    const f = o.shoesC, dark = mix(f, '#2a1c14', .35), sole = (m, h = .07) => { const e = C(0, -.445, .05, .185, .185, h, m); e.scale.z = 1.32; };
+    const toe = (y = -.33, r = .165, m = f) => { O(0, y, .05, r, m, .68).scale.z = 1.3; };
+    if (o.shoes == 'round') toe();
+    if (o.shoes == 'sneakers') { toe(); sole('#ffffff', .085); O(0, -.35, .2, .09, '#ffffff', .7); for (const z of [.08, .15]) B(-.07, -.25 - (z - .08) * .5, z, .14, .025, .03, '#ffffff', .01); C(0, -.29, -.02, .15, .15, .08, mix(f, '#ffffff', .35)); }
+    if (o.shoes == 'boots') { toe(); sole(dark); C(0, -.32, -.01, .175, .16, .24, f); C(0, -.12, -.01, .185, .185, .06, mix(f, '#ffffff', .3)); }
+    if (o.shoes == 'rain') { toe(-.33, .18); sole(mix(f, '#ffffff', .55), .06); C(0, -.34, -.01, .195, .165, .31, f); C(0, -.07, -.01, .205, .205, .05, mix(f, '#ffffff', .55)); }
+    if (o.shoes == 'sandals') { O(0, -.36, .05, .14, o.skin, .62).scale.z = 1.3; sole(dark, .07); for (const z of [-.02, .13]) B(-.155, -.34, z, .31, .09, .07, f, .03); }
+    if (o.shoes == 'bow') { toe(); for (const a of [-1, 1]) O(a * .075, -.21, .17, .065, mix(f, '#ffffff', .55), .75); O(0, -.21, .19, .035, f); }
+    if (o.shoes == 'slippers') { toe(-.33, .19); O(0, -.25, .15, .1, mix(f, '#ffffff', .65)); sole(mix(f, '#ffffff', .65), .06); }
+  },
+  arm(o, s) {
+    const c = o.topC, bareArm = o.top == 'tee' || o.top == 'overalls' || o.top == 'dress', sleeve = o.top == 'overalls' ? '#fff6e6' : c;
+    add(new T.CapsuleGeometry(bareArm ? .1 : .115, .24, 5, 10), bareArm ? o.skin : sleeve, 0, -.13, 0); O(0, -.36, 0, .112, o.skin);
+    if (bareArm) { if (o.top == 'dress') O(0, 0, 0, .165, sleeve); else C(0, -.17, 0, .125, .15, .23, sleeve); }
+    if (o.top == 'stripes') for (const y of [-.24, -.1, .04]) C(0, y, 0, .122, .122, .055, '#fff6e6');
+    if (o.top == 'knit' || o.top == 'hoodie') C(0, -.31, 0, .135, .135, .08, mix(c, '#ffffff', .25));
+    if (o.top == 'shirt' || o.top == 'jacket') C(0, -.3, 0, .13, .13, .06, mix(c, '#ffffff', .55));
+  },
+  body(o, lathe) {
+    const c = o.topC, k = o.top, long = k == 'smock' || k == 'dress', lite = mix(c, '#ffffff', .45), dark = mix(c, '#2a1c14', .25), shell = '#fff6e6';
+    if (long) lathe(k == 'dress' ? [[0, .24], [.5, .22], [.56, .27], [.47, .5], [.35, .72], [.34, .94], [.18, 1.1], [0, 1.12]] : [[0, .3], [.34, .3], [.44, .38], [.43, .62], [.33, .94], [.18, 1.1], [0, 1.12]], c);
+    else {
+      const p = o.pants, q = k == 'overalls' ? c : o.pantsC, up = k == 'overalls' ? shell : c;
+      if (p == 'skirt' && k != 'overalls') { lathe([[0, .24], [.5, .22], [.55, .27], [.46, .46], [.4, .62], [0, .62]], q); lathe([[.555, .25], [.565, .29], [.54, .33]], mix(q, '#ffffff', .5)); } else lathe([[0, .24], [.27, .24], [.4, .33], [.425, .46], [.41, .6], [0, .6]], q);
+      lathe([[0, .5], [.41, .5], [.445, .54], [.435, .64], [.33, .94], [.18, 1.1], [0, 1.12]], up);
+      if (k == 'overalls') { lathe([[.45, .5], [.452, .66], [.42, .68]], c); B(-.2, .6, .3, .4, .32, .12, c, .05).rotation.x = -.2; for (const s of [-1, 1]) { const b = B(s * .19 - .035, .84, .16, .07, .26, .07, c, .03); b.rotation.x = -.55; O(s * .17, .87, .355, .035, '#f3c84f'); } B(-.1, .68, .415, .2, .13, .04, dark, .03).rotation.x = -.2; }
+    }
+    const ringAt = (y, R, m, w = .05) => lathe([[R, y], [R + .012, y + w / 2], [R - .008, y + w]], m);
+    if (k == 'stripes') for (const [y, R] of [[.6, .444], [.73, .408], [.86, .366]]) ringAt(y, R, shell, .06);
+    if (k == 'knit') { add(new T.TorusGeometry(.215, .085, 8, 20), lite, 0, 1.05, 0).rotation.x = PI / 2; ringAt(.5, .44, lite, .08); for (const x of [-.14, 0, .14]) O(x, .78, .37 - Math.abs(x) * .25, .04, lite); }
+    if (k == 'hoodie') { add(new T.TorusGeometry(.27, .11, 8, 20), c, 0, 1.03, -.04).rotation.x = PI / 2 - .25; O(0, .92, -.32, .2, dark, .9); B(-.17, .56, .34, .34, .2, .1, dark, .05); for (const s of [-1, 1]) { C(s * .09, .78, .39, .014, .014, .17, '#ffffff'); O(s * .09, .77, .39, .028, '#ffffff'); } ringAt(.5, .44, lite, .07); }
+    if (k == 'shirt') { for (const s of [-1, 1]) { const b = B(s * .11 - .1, .98, .15, .2, .07, .16, lite, .03); b.rotation.z = s * .4; } B(-.035, .54, .37, .07, .46, .05, lite, .02).rotation.x = -.22; for (let i = 0; i < 3; i++) O(0, .62 + i * .13, .445 - i * .037, .026, '#7a5a44'); }
+    if (k == 'jacket') { B(-.09, .53, .345, .18, .5, .08, shell, .03).rotation.x = -.24; for (const s of [-1, 1]) { const b = B(s * .13 - .06, .74, .27, .12, .3, .1, lite, .04); b.rotation.set(-.25, 0, s * .28); O(s * .24, .62, .37, .03, '#f3c84f'); } }
+    if (k == 'dress') { add(new T.TorusGeometry(.2, .06, 8, 20), shell, 0, 1.06, 0).rotation.x = PI / 2; lathe([[.352, .69], [.37, .73], [.352, .78]], shell); lathe([[.565, .25], [.575, .285], [.555, .32]], shell); }
+    if (o.apron) { const h = long ? .5 : .46, y = long ? .64 : .68; add(new T.CylinderGeometry(.35, long ? .47 : .465, h, 20, 1, false, -.85, 1.7), o.apronC, 0, y, k == 'dress' ? .06 : .03); B(-.13, y - .14, .44, .26, .16, .05, '#fff6e6', .03); }
+  },
+  head(o, lathe) {
+    const h = o.hairC, k = o.hair, hat = HATS.includes(o.head);
+    O(0, .5, 0, .6, o.skin, .92); O(0, .42, .585, .035, o.skin);
+    const cap = () => add(new T.SphereGeometry(.655, 26, 16, 0, PI * 2, 0, 1.6), h, 0, .55, -.05).rotation.x = -.5, back = (y = .36, q = .57) => O(0, y, -.2, q, h, .95), fringe = a => { if (o.head == 'cap') return; for (const [x, q, z] of a) O(x, .9, z, q, h, .75).rotation.z = -x; };
+    if (k == 'none') for (const s of [-1, 1]) O(s * .59, .45, 0, .09, o.skin);
+    else {
+      cap();
+      if (k == 'short') { back(.5, .5); fringe([[-.28, .16, .42], [.05, .2, .47], [.32, .15, .4]]); for (const s of [-1, 1]) O(s * .58, .45, .02, .09, o.skin); }
+      else if (k == 'spiky') { back(.46, .52); if (!hat) for (let i = 0; i < 11; i++) { const a = i * 2.4, d = i ? .16 + i * .034 : 0, e = add(new T.ConeGeometry(.17, .42, 9), h, Math.sin(a) * d, 1.2 - d * .42, Math.cos(a) * d - .05); e.rotation.set(Math.cos(a) * d * 1.7, 0, -Math.sin(a) * d * 1.7); } fringe([[-.34, .15, .38], [-.12, .16, .47], [.12, .16, .47], [.34, .15, .38]]); }
+      else if (k == 'curly') { back(.4, .55); for (let i = 0; i < 34; i++) { const t = 1 - i / 33 * 1.35, a = i * 2.4, w = Math.sqrt(1 - t * t), x = Math.cos(a) * w, z = Math.sin(a) * w; if ((z > .35 && t < .45) || (hat && t > .35)) continue; O(x * .64, .58 + t * .58, z * .62 - .07, .21, h); } fringe([[-.3, .18, .4], [0, .19, .48], [.3, .18, .4]]); }
+      else { back(); fringe(k == 'bob' || k == 'long' ? [[-.38, .17, .33], [-.2, .18, .45], [0, .18, .5], [.2, .18, .45], [.38, .17, .33]] : [[-.3, .2, .4], [0, .21, .48], [.3, .2, .4]]); }
+      if (k == 'puffs') for (const s of [-1, 1]) O(s * .62, hat ? .5 : .72, -.15, .25, h);
+      if (k == 'plaits') for (const s of [-1, 1]) for (let i = 0; i < 4; i++) O(s * (.58 + i * .03), .34 - i * .19, -.02, i == 3 ? .1 : .16 - i * .015, i == 3 ? o.topC : h);
+      if (k == 'bob') for (const s of [-1, 1]) { O(s * .52, .34, .02, .22, h, 1.5); O(s * .4, .2, -.22, .26, h); }
+      if (k == 'long' || k == 'wavy') { for (const s of [-1, 1]) { const w = k == 'wavy'; for (let i = 0; i < (w ? 5 : 4); i++) O(s * (.5 + (w ? (i % 2 ? .07 : -.02) : -i * .02)), .4 - i * .19, -.08 - i * .03, w ? .2 : .19 - i * .012, h, 1.15); } O(0, .05, -.38, .42, h, 1.25); O(0, -.25, -.4, .34, h, 1); }
+      if (k == 'pony') { const y = hat ? .5 : .86; O(0, y, -.64, .13, o.topC); O(0, y - .08, -.82, .22, h, 1.1); O(0, y - .34, -.9, .2, h, 1.35); O(0, y - .62, -.86, .13, h, 1.4); }
+      if (k == 'buns') for (const s of [-1, 1]) O(s * .43, hat ? .55 : 1.1, hat ? -.5 : -.1, .23, h);
+      if (k == 'bun') { if (hat) O(0, .45, -.7, .22, h); else { O(0, 1.3, -.12, .25, h, .9); add(new T.TorusGeometry(.15, .045, 8, 18), o.topC, 0, 1.15, -.1).rotation.x = PI / 2; } }
+    }
+    if (o.face == 'round' || o.face == 'square' || o.face == 'shades') { const d = '#3a3340'; for (const s of [-1, 1]) { const e = o.face == 'round' ? add(new T.TorusGeometry(.16, .02, 6, 22), d, s * .24, .52, .6) : o.face == 'square' ? add(new T.TorusGeometry(.19, .024, 6, 4), d, s * .24, .52, .6) : O(s * .24, .51, .56, .17, d, .85); if (o.face == 'square') e.geometry.rotateZ(PI / 4); e.rotation.y = s * .3; if (o.face == 'shades') e.scale.z = .35; } B(-.07, .52, .61, .14, .03, .03, d, .012); }
+    if (o.face == 'freckles') for (const s of [-1, 1]) for (const [x, y] of [[.27, .33], [.36, .36], [.33, .27]]) O(s * x, y + .02, Math.sqrt(.36 - x * x - (y - .48) ** 2 * 1.18) + .002, .017, mix(o.skin, '#7a3d20', .5));
+    if (o.face == 'mustache') for (const s of [-1, 1]) { const e = O(s * .1, .32, .585, .085, k == 'none' ? '#4a3026' : h, .5); e.scale.x = 1.35; e.rotation.z = s * -.3; }
+    const c = o.headC, lite = mix(c, '#ffffff', .5), at = (x, y, z) => G(x, y, z, () => { const l = O(-.17, 0, 0, .15, c, .85), m = O(.17, 0, 0, .15, c, .85); l.scale.z = m.scale.z = .6; l.rotation.z = -.35; m.rotation.z = .35; O(0, 0, .04, .075, lite); }, 1.25);
+    if (o.head == 'leaf') { for (const a of [-.5, .5]) { const l = O(a * .36, 1.3, 0, .24, c, .4); l.scale.x = 1.5; l.rotation.z = a * 1.3; } C(0, 1.06, 0, .03, .04, .24, c); }
+    if (o.head == 'sun') { lathe([[1, -.12], [1.03, -.08], [.6, .1], [.55, .42], [.4, .52], [0, .54]], '#efd49a', .88, -.08).rotation.x = -.13; lathe([[.66, .06], [.67, .18], [.6, .2]], c, .9, -.08).rotation.x = -.13; O(.42, 1.06, .42, .1, '#ffffff', .8); O(.45, 1.08, .5, .05, '#ffd34d'); }
+    if (o.head == 'beret') { const e = O(.06, 1.03, -.1, .74, c, .38); e.rotation.set(-.12, 0, -.2); lathe([[.66, 0], [.68, .05], [.64, .12]], mix(c, '#2a1c14', .25), .82, -.07).rotation.x = -.18; C(.13, 1.27, -.12, .03, .035, .12, c); }
+    if (o.head == 'cap') { add(new T.SphereGeometry(.71, 26, 14, 0, PI * 2, 0, 1.4), c, 0, .66, -.06).rotation.x = -.22; const e = add(new T.CylinderGeometry(.5, .5, .06, 26), mix(c, '#2a1c14', .2), 0, .94, .56); e.scale.set(1.05, 1, .85); e.rotation.x = .16; O(0, 1.36, -.2, .06, lite); O(0, 1.12, .53, .13, lite, .9).scale.z = .4; }
+    if (o.head == 'beanie') { add(new T.SphereGeometry(.71, 26, 14, 0, PI * 2, 0, 1.35), c, 0, .68, -.06).rotation.x = -.25; lathe([[.68, -.02], [.745, .03], [.745, .16], [.68, .21]], lite, .84, -.08).rotation.x = -.25; O(0, 1.47, -.24, .17, lite); }
+    if (o.head == 'chef') { lathe([[.6, 0], [.63, .02], [.62, .3], [.5, .32]], c, .96, -.08).rotation.x = -.12; for (let i = 0; i < 6; i++) O(Math.cos(i * 1.047) * .36, 1.42, Math.sin(i * 1.047) * .36 - .12, .33, '#ffffff'); O(0, 1.55, -.12, .4, '#ffffff'); }
+    if (o.head == 'bow') at(.34, 1.12, .2).rotation.set(-.2, .2, -.35);
+    if (o.head == 'band') { add(new T.TorusGeometry(.67, .065, 8, 30, PI), c, 0, .55, .02).rotation.x = -.12; at(0, 1.24, .02); }
+    if (o.head == 'flowers') { const f = [c, '#fff6e6', lite]; for (let i = 0; i < 11; i++) { const a = i / 11 * PI * 2, x = Math.sin(a) * .62, z = Math.cos(a) * .6 - .06, y = 1 + Math.cos(a) * .06 - .03; O(x, y, z, .115, f[i % 3], .8); O(x * 1.13, y + .05, (z + .06) * 1.13 - .06, .045, '#f3c84f'); O(x * .98 + .07, y - .06, z, .07, '#6fa86a', .6); } }
+    if (o.head == 'phones') { const w = k == 'curly' ? .16 : k == 'puffs' ? .1 : 0; add(new T.TorusGeometry(.7 + w, .05, 8, 30, PI), c, 0, .55, -.04); for (const s of [-1, 1]) { const e = add(new T.CylinderGeometry(.2, .2, .16, 20), c, s * (.68 + w), .5, -.04); e.rotation.z = PI / 2; const g = add(new T.CylinderGeometry(.13, .13, .05, 20), lite, s * (.77 + w), .5, -.04); g.rotation.z = PI / 2; } }
+    if (o.head == 'crown') { lathe([[.4, 0], [.42, .02], [.43, .16], [.39, .16]], c, 1.03, -.05); for (let i = 0; i < 7; i++) { const a = i / 7 * PI * 2; add(new T.ConeGeometry(.12, .26, 8), c, Math.sin(a) * .41, 1.3, Math.cos(a) * .41 - .05); O(Math.sin(a) * .41, 1.44, Math.cos(a) * .41 - .05, .05, i % 2 ? '#e46a5e' : '#fff6e6'); } }
+    if (o.head == 'party') { add(new T.ConeGeometry(.33, .75, 24), c, 0, 1.43, -.05); for (const [y, q] of [[1.2, .275], [1.42, .18]]) add(new T.TorusGeometry(q, .035, 8, 22), lite, 0, y, -.05).rotation.x = PI / 2; O(0, 1.84, -.05, .12, lite); }
+  }
+};
+function redress(c, look) { // swap the clothes, keep the person (and whatever they are carrying)
+  const n = person({look, s: c.o.s}); S.remove(n.g); n.hand.add(...c.hand.children.slice());
+  c.arms.forEach((m, i) => n.arms[i].rotation.copy(m.rotation)); c.legs.forEach((m, i) => n.legs[i].rotation.copy(m.rotation)); n.head.rotation.copy(c.head.rotation);
+  c.b.traverse(o => { if (o.isMesh && o.geometry != faceGeo && !n.hand.children.length) o.geometry.dispose(); });
+  c.g.remove(c.b); c.g.add(n.b); for (const k of ['b', 'legs', 'arms', 'head', 'eyes', 'hand']) c[k] = n[k]; c.o = n.o; c.deep = n.deep;
+}
+me$.look = goodLook(me$.look);
+const me = person({look: me$.look, s: 1.1});
 me.g.position.set(5.2, 0, 3.8); me.ry = .4;
 let busy = '', job = null, jobKey = ''; const todo = [], hands = [], line = [], orders = [];
 const seats = [];
@@ -681,19 +825,21 @@ function arrive(obj, focusOn, swap, done) {
 function spread(snap) { // lift bubbles that would hide behind each other
   const up = .843, at = c => c.g.position.y * up + 2.6 * up - (c.g.position.x + c.g.position.z) * .38, done = [];
   for (const c of folk.filter(c => c.run && c.bub.visible).sort((a, b) => at(a) - at(b))) {
-    const x = (c.g.position.x - c.g.position.z) * .7071, need = c.bub.scale.x * .72; let y = at(c);
+    const x = (c.g.position.x - c.g.position.z) * .7071, need = c.bub.scale.x * .93; let y = at(c);
     for (const [X, Yy] of done) { const dx = Math.abs(x - X); if (dx < need && y < Yy + Math.sqrt(need * need - dx * dx)) y = Yy + Math.sqrt(need * need - dx * dx); }
     done.push([x, y]); const to = 2.6 + (y - at(c)) / up, now = c.bub.position.y; c.bub.position.y = c.over.position.y = snap ? to : now + (to - now) * .15;
   }
 }
+let dressing = false;
 const focus = new T.Vector3(), fingers = new Map(), pan = {x: 0, y: 0}, RIGHT = new T.Vector3(1, 0, -1).normalize(), UP = eye.clone().normalize().cross(RIGHT).normalize(); let zv = 1;
 function frame(snap) {
+  if (dressing) return drawDoll();
   const w = view.clientWidth || 1, h = view.clientHeight || 1, z = show ? Math.max(2.4, zoom) : zoom;
   if (show) focus.copy(show.focus); else focus.set(8, 3.7, 8).addScaledVector(RIGHT, pan.x).addScaledVector(UP, pan.y);
   if (snap) { look.copy(focus); zv = z; } else { const q = fingers.size ? .5 : .12; look.lerp(focus, q); zv += (z - zv) * q; }
-  const a = $('top').offsetHeight, b = 34, room = Math.max(120, h - a * (w > h * 1.15 ? .15 : .8) - b * .6), top = h - room - b * .6; // keep the cafe clear of the coins and the note
+  const a = $('top').offsetHeight, b = document.body.classList.contains('auto') && !document.body.classList.contains('peek') ? 78 : 34, room = Math.max(120, h - a * (w > h * 1.15 ? .15 : .8) - b * .6), top = h - room - b * .6; // keep the cafe clear of the coins and the note
   const v = Math.max(10.7 * h / room, 12.3 * h / w) / zv, sh = show ? 0 : (top - b * .6) / h * v; cam.top = v + sh; cam.bottom = -v + sh; cam.left = -v * w / h; cam.right = v * w / h;
-  bubW = Math.min(2.5, Math.max(1.55, 54 * 2 * v / h));
+  bubW = Math.min(2.3, Math.max(1.4, 50 * 2 * v / h));
   spread(snap); cam.position.copy(look).add(eye); cam.lookAt(look); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); r.render(S, cam);
 }
 const size = () => { r.setSize(view.clientWidth || 1, view.clientHeight || 1, false); frame(); };
@@ -734,14 +880,14 @@ r.domElement.addEventListener('click', e => {
   if (who) return tapFolk(who);
   const h = ray.intersectObjects(hits.children)[0]; if (h) return tapStation(h.object.k);
   const p = ray.ray.intersectPlane(ground, new T.Vector3());
-  if (p && p.x > 0 && p.z > 0 && p.x < 12 && p.z < 12) { const i = cell(p.x, p.z), x = (i % N + .5) * U, z = ((i / N | 0) + .5) * U; if (!job || jobKey == 'stroll') { ring.position.set(x, .04, z); ring.t = 0; } ask('stroll', x, z); }
+  if (p && p.x > 0 && p.z > 0 && p.x < 16 && p.z < 16) { const i = cell(p.x, p.z), x = (i % N + .5) * U, z = ((i / N | 0) + .5) * U; if (!job || jobKey == 'stroll') { ring.position.set(x, .04, z); ring.t = 0; } ask('stroll', x, z); }
 });
 const bubbleAt = c => { const w = view.clientWidth, h = view.clientHeight, v = new T.Vector3(c.g.position.x, c.g.position.y + c.bub.position.y, c.g.position.z).project(cam), px = h / (cam.top - cam.bottom), R = c.bub.scale.x * px / 2; return [(v.x + 1) / 2 * w, (1 - v.y) / 2 * h - c.bub.scale.y * px + R, R]; };
 /* the notebook: orders, upgrades and cleaning */
-const foodPic = {}; for (const k in ITEM) { const [c, g] = cv(132, 132); g.drawImage(bubMat[k].map.image, -14, -14); foodPic[k] = c.toDataURL(); }
+const foodPic = {}; for (const k in ITEM) { const [c, g] = cv(132, 132); g.fillStyle = '#fff6e4'; g.fillRect(0, 0, 132, 132); g.drawImage(foodCut[k], 0, 0, 132, 132); foodPic[k] = c.toDataURL(); }
 const dirty = () => [...new Set(seats.filter(s => s.dirty).map(s => s.t))], TABS = {orders: ['Orders', () => tix.size], shop: ['Upgrades', () => deals()], clean: ['Clean', () => dirty().length]};
 let tab = 'orders'; const tix = new Map();
-$('nav').innerHTML = Object.keys(TABS).map(k => `<button id="t-${k}" aria-pressed="${k == tab}">${TABS[k][0]}<b></b></button>`).join('');
+$('nav').innerHTML = Object.keys(TABS).map(k => `<button id="t-${k}" aria-pressed="${k == tab}">${TABS[k][0]}<b></b></button>`).join('') + '<button id="t-look">My look</button><button id="hide">Close</button>';
 for (const k in TABS) $('t-' + k).onclick = () => turn(k);
 function turn(k) { tab = k; for (const q in TABS) { $('t-' + q).setAttribute('aria-pressed', q == k); $('p-' + q).hidden = q != k; } $('p-' + k).scrollTop = 0; badges(); }
 const put = (e, t) => { if (e.textContent != t) e.textContent = t; };
@@ -765,7 +911,7 @@ function cleanPage() {
 const AUTO = {am: 'Make', as: 'Serve', ac: 'Clean'}; // switches: the barista does these without being asked
 $('auto').innerHTML = '<strong>Auto</strong>' + Object.keys(AUTO).map(k => `<button id="${k}" role="switch" aria-label="Auto ${AUTO[k].toLowerCase()}"><i></i>${AUTO[k]}</button>`).join('');
 const autoLook = () => { for (const k in AUTO) $(k).setAttribute('aria-checked', !!me$[k]); }; autoLook();
-for (const k in AUTO) $(k).onclick = () => { me$[k] = me$[k] ? 0 : 1; save(); autoLook(); if (me$[k] && !on) toggle(); };
+for (const k in AUTO) $(k).onclick = () => { me$[k] = me$[k] ? 0 : 1; save(); autoLook(); tuck(); if (me$[k] && !on) toggle(); };
 function autopilot() { // your own taps always go first
   if (job || todo.length) return;
   const waiting = me$.am && hands.length < 6 ? [...orders, ...line].filter(c => !c.made && (c.taken || c.ready)) : [], messy = seats.filter(s => s.dirty).length;
@@ -773,7 +919,7 @@ function autopilot() { // your own taps always go first
   if (me$.ac && messy && !hands.length && (!waiting.length || messy > 2)) return ask('clean');
   if (waiting.length) { const c = waiting[0]; if (c.asked == 2) c.asked = 1; ask('order', c); }
 }
-function badges() { orderPage(); shopPage(); cleanPage(); for (const k in TABS) put($('t-' + k).lastChild, TABS[k][1]() || ''); }
+function badges() { orderPage(); shopPage(); cleanPage(); for (const k in TABS) put($('t-' + k).lastChild, TABS[k][1]() || ''); put($('d-shop').lastChild, deals() || ''); }
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches; let on = !calm;
 const label = () => { $('pause').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${on ? 'M5 3h5v18H5zM14 3h5v18h-5z' : 'M6 3l15 9-15 9z'}"/></svg>`; $('pause').setAttribute('aria-label', on ? 'Pause' : 'Play'); $('pause').classList.toggle('on', !on); };
 function toggle() { on = !on; label(); } $('pause').onclick = toggle; label();
@@ -791,7 +937,7 @@ const deals = () => K.filter(canMachine).length + (me$.shoes < 5 && me$.coins >=
 const pips = (n, m = 5) => `<span class="pips">${Array.from({length: m}, (_, i) => `<i class="${i < n ? 'y' : ''}"></i>`).join('')}</span>`;
 function openBox(html, name) { box.innerHTML = html; box.className = name; if (!box.open) box.showModal(); box.scrollTop = 0; frame(); }
 const purse = () => `<span class="purse">${coin}${me$.coins.toLocaleString('en')}</span>`;
-function shop() { if (show) return; if (owed()) return specialty(); turn('shop'); }
+function shop() { if (show) return; if (owed()) return specialty(); if (document.body.classList.contains('auto')) { peek = 'shop'; tuck(); } turn('shop'); }
 let shopSig = '';
 function shopPage() { // redrawn only when something on it changes
   const sig = JSON.stringify([me$.lvl, me$.fill, me$.m, me$.shoes, me$.table, me$.lights, me$.cat, K.map(canMachine), Object.keys(ONCE).map(canOnce), me$.coins >= SHOES[me$.shoes - 1]], (k, v) => k == 'n' ? undefined : v); if (sig == shopSig) return; shopSig = sig;
@@ -906,13 +1052,83 @@ const small = matchMedia('(pointer:coarse)').matches; // phones and tablets get 
 
 hud();
 step(1 / 30);
+/* ---------- the My look screen ---------- */
+const doll = person({look: me$.look, s: 1}), D = new T.Scene(), dcam = new T.OrthographicCamera(-1, 1, 1, -1, .1, 60); S.remove(doll.g); D.add(doll.g);
+let part = 'hair', spin = .35, was = [], tiles = [], tileJob = 0;
+{
+  D.background = new T.Color('#cfe0c6'); D.add(new T.HemisphereLight('#ffffff', '#cdbb9c', 1.7)); const d = new T.DirectionalLight('#ffe9c4', 2.6); d.position.set(-4, 7, 8); D.add(d);
+  const g = new T.Group(); within(g, () => { C(0, -.16, 0, 1.25, 1.3, .14, '#e8c79a'); C(0, -.03, 0, 1.05, 1.08, .035, '#fff6e6'); }); D.add(bake(g));
+}
+const shoot = (w, h, cx, cy, half) => { dcam.top = half; dcam.bottom = -half; dcam.left = -half * w / h; dcam.right = half * w / h; dcam.position.set(cx, cy + 2.6, 14); dcam.lookAt(cx, cy, 0); dcam.updateProjectionMatrix(); r.render(D, dcam); };
+function drawDoll() { const w = view.clientWidth || 1, h = view.clientHeight || 1, a = $('top').offsetHeight, half = Math.max(1.86 * h / Math.max(80, h - a * .7 - 10), 1.5 * h / w); shoot(w, h, 0, 1.48 + a * .3 / h * half, half); }
+const VIEWS = {hair: [0, 1.62, 1.12, -.5], face: [0, 1.56, .76, 0], top: [0, .84, .72, .3], pants: [0, .42, .6, .3], shoes: [0, .22, .42, .6], head: [0, 1.95, 1.3, .3]};
+const tileCache = new Map();
+function tilePic(k, v) { // a small picture of my character trying it on
+  const id = JSON.stringify([k, {...me$.look, [k]: v}]); if (tileCache.has(id)) return tileCache.get(id);
+  const look = {...me$.look, [k]: v}; if (k == 'top' || k == 'pants') look.apron = 0; if (k == 'pants' && ['smock', 'dress', 'overalls'].includes(look.top)) look.top = 'tee'; if (k == 'hair') look.head = 'none';
+  const c = person({look, s: 1}); c.bub.visible = c.over.visible = false; S.remove(c.g); D.add(c.g); doll.g.visible = false; const [x, y, half, ry] = VIEWS[k]; c.g.rotation.y = ry; c.arms.forEach((m, i) => m.rotation.z = i ? .28 : -.28);
+  const pr = r.getPixelRatio(); r.setPixelRatio(1); r.setSize(176, 176, false); shoot(176, 176, x, y, half); const u = r.domElement.toDataURL('image/jpeg', .9);
+  r.setPixelRatio(pr); r.setSize(view.clientWidth || 1, view.clientHeight || 1, false); D.remove(c.g); doll.g.visible = true; c.g.traverse(o => { if (o.isMesh && o.geometry != faceGeo && o.geometry != flat) o.geometry.dispose(); });
+  if (tileCache.size > 150) tileCache.clear(); tileCache.set(id, u); return u;
+}
+function fillTiles() { // two pictures at a time, so the screen never stutters
+  const end = performance.now() + 14; let did = false; while (tiles.length && performance.now() < end) { const [img, k, v] = tiles.shift(); if (img.isConnected) { img.src = tilePic(k, v); did = true; } } if (did) drawDoll();
+}
+const swatches = (key, list, name) => `<div class="dyes" role="group" aria-label="${name}"><span>${name}</span>${list.map(c => `<button class="dye" data-c="${key}" data-v="${c}" style="--c:${c}" aria-label="${name} ${c}" aria-pressed="${me$.look[key] == c}"></button>`).join('')}<label class="dye any${list.includes(me$.look[key]) ? '' : ' own'}" style="--c:${me$.look[key]}"><input type="color" data-c="${key}" value="${me$.look[key]}" aria-label="${name}, any color"></label></div>`;
+function lookPage(fresh) {
+  const [title, list, dye] = WEAR[part], L = me$.look, sc = $('wear').scrollTop, xs = [...document.querySelectorAll('.dyes')].map(e => e.scrollLeft), had = document.activeElement?.dataset, hid = part == 'pants' && ['smock', 'dress'].includes(L.top), over = part == 'pants' && L.top == 'overalls';
+  for (const k in WEAR) $('w-' + k).setAttribute('aria-pressed', k == part);
+  $('undo').disabled = !was.length;
+  const names = {hairC: 'Hair color', skin: 'Skin', topC: 'Color', pantsC: 'Color', shoesC: 'Color', headC: 'Color'};
+  $('wear').innerHTML = swatches(dye, dye == 'skin' || dye == 'hairC' ? DYE[dye] : DYE.cloth, names[dye])
+    + (part == 'top' ? `<div class="dyes"><button id="apron" role="switch" aria-checked="${!!L.apron}"><i></i>Apron</button></div>` + (L.apron ? swatches('apronC', DYE.cloth, 'Apron') : '') : '')
+    + (hid ? '<p class="hint">Your top is long, so picking pants also swaps it for a T-shirt.</p>' : over ? '<p class="hint">Overalls have their own legs, so picking pants also swaps them for a T-shirt.</p>' : '')
+    + `<div class="tiles">${Object.keys(list).map(v => `<button class="tile" data-k="${part}" data-v="${v}" aria-pressed="${L[part] == v}"><img alt="" src="${tileCache.get(JSON.stringify([part, {...L, [part]: v}])) || BLANK}"><span>${list[v]}</span></button>`).join('')}</div>`;
+  $('wear').scrollTop = fresh ? 0 : sc; if (!fresh) document.querySelectorAll('.dyes').forEach((e, i) => e.scrollLeft = xs[i] || 0);
+  tiles = [...document.querySelectorAll('.tile')].map(b => [b.firstChild, b.dataset.k, b.dataset.v]);
+  if (had?.v) document.querySelector(`#wear [data-v="${had.v}"]${had.c ? `[data-c="${had.c}"]` : ''}`)?.focus({preventScroll: true});
+}
+const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+function putOn(change, back) { // wear it straight away, and remember it
+  if (JSON.stringify(goodLook({...me$.look, ...change})) == JSON.stringify(me$.look)) return;
+  if (!back) { was.push(me$.look); if (was.length > 40) was.shift(); } me$.look = goodLook({...me$.look, ...change}); save(); redress(doll, me$.look); lookPage();
+  if (!calm && ('top' in change || 'shoes' in change || 'pants' in change)) spin = .35;
+}
+$('wnav').innerHTML = Object.keys(WEAR).map(k => `<button id="w-${k}">${WEAR[k][0]}</button>`).join('');
+for (const k in WEAR) $('w-' + k).onclick = () => { part = k; lookPage(1); };
+$('wear').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.id == 'apron') return putOn({apron: me$.look.apron ? 0 : 1}), $('apron').focus({preventScroll: true}); if (b.dataset.k == 'pants' && ['smock', 'dress', 'overalls'].includes(me$.look.top)) putOn({pants: b.dataset.v, top: 'tee'}); else if (b.dataset.k) putOn({[b.dataset.k]: b.dataset.v}); else if (b.dataset.c) putOn({[b.dataset.c]: b.dataset.v}); });
+$('wear').addEventListener('change', e => { if (e.target.type == 'color') putOn({[e.target.dataset.c]: e.target.value}); });
+$('undo').onclick = () => { if (was.length) putOn(was.pop(), 1); };
+$('mix').onclick = () => { const q = {}, cloth = () => rnd(DYE.cloth); for (const k in WEAR) q[k] = rnd(Object.keys(WEAR[k][1])); if (Math.random() < .6) q.face = 'none'; Object.assign(q, {hairC: rnd(DYE.hairC), topC: cloth(), pantsC: cloth(), shoesC: cloth(), headC: cloth(), apronC: cloth(), apron: Math.random() < .5 ? 1 : 0}); putOn(q); };
+function dressUp(open) {
+  dressing = open; document.body.classList.toggle('dress', open); $('book').inert = open;
+  if (open) { D.environment = S.environment; D.environmentIntensity = .5; was = []; part = 'hair'; spin = .35; doll.g.rotation.y = doll.ry = spin; redress(doll, me$.look); lookPage(1); $('done').focus({preventScroll: true}); }
+  else { tiles = []; redress(me, me$.look); badges(); $(document.body.classList.contains('auto') ? 'd-look' : 't-look').focus({preventScroll: true}); }
+  size();
+}
+$('done').onclick = () => dressUp(false); addEventListener('keydown', e => { if (e.key == 'Escape' && dressing) dressUp(false); });
+{ const el = $('spin'); let x = null; el.addEventListener('pointerdown', e => { x = e.clientX; el.setPointerCapture(e.pointerId); }); el.addEventListener('pointermove', e => { if (x == null) return; spin += (e.clientX - x) * .014; x = e.clientX; }); for (const k of ['pointerup', 'pointercancel']) el.addEventListener(k, () => x = null); }
+function dollStep(d) { const keep = dt; dt = d; doll.ry = spin; doll.g.rotation.y = spin; pose(doll); dt = keep; drawDoll(); fillTiles(); }
+
+/* ---------- when everything is automatic, the notebook tucks itself away ---------- */
+let peek = ''; // what is open in the automatic view: '', 'shop' or 'auto'
+function tuck() {
+  const all = !!(me$.am && me$.as && me$.ac), b = document.body.classList; if (!all) peek = '';
+  b.toggle('auto', all); b.toggle('peek', peek == 'shop'); b.toggle('switches', peek == 'auto'); $('d-auto').setAttribute('aria-expanded', peek == 'auto'); $('d-shop').setAttribute('aria-expanded', peek == 'shop');
+  $('t-orders').hidden = !!(me$.am && me$.as); $('t-clean').hidden = !!me$.ac; if (all ? tab != 'shop' : $('t-' + tab).hidden) turn(all || !me$.ac ? (all ? 'shop' : 'clean') : 'orders');
+  put($('d-shop').lastChild, deals() || '');
+}
+$('d-shop').onclick = () => { peek = peek == 'shop' ? '' : 'shop'; tuck(); }; $('d-auto').onclick = () => { peek = peek == 'auto' ? '' : 'auto'; tuck(); };
+$('d-look').onclick = $('t-look').onclick = () => { if (show) return; peek = ''; tuck(); dressUp(true); }; $('hide').onclick = () => { peek = ''; tuck(); $('d-shop').focus({preventScroll: true}); };
+tuck();
 $('load').remove(); size(); frame(1); badges(); $('cn').textContent = me$.coins.toLocaleString('en'); if (owed()) specialty();
 let last = performance.now();
 r.setAnimationLoop(t => {
   const d = Math.min(.05, (t - last) / 1000); last = t; if (d <= 0) return;
   if (shown != me$.coins) { shown += Math.sign(me$.coins - shown) * Math.max(1, Math.abs(me$.coins - shown) * .12); if (Math.abs(me$.coins - shown) < 1) shown = me$.coins; $('cn').textContent = Math.round(shown).toLocaleString('en'); }
+  if (dressing) return dollStep(calm ? .5 : d);
   if (show) { show.run(d); badges(); frame(); return; }
   if (!on || box.open) return; step(d); badges(); frame();
 });
-window.cafe = {deals, turn, pan, get zoom() { return zoom; }, tapFolk, bubbleAt, step, frame, me, folk, seats, line, orders, hands, todo, ask, state: me$, shop, detail, shut, box, get now() { return now; }, get free() { return grid.filter(c => !c).length * U * U; }, get cam() { return cam; }, get job() { return jobKey; }, get show() { return show; }, get info() { return r.info.render; }, badges, hud};
+window.cafe = {bubMat, ringMat, checkMat, dollYaw(a) { spin = a; }, dressUp, putOn, WEAR, lookPage, dollStep, tuck, get tiles() { return tiles.length; }, get tris() { return r.info.render.triangles; }, set part(k) { part = k; lookPage(1); }, deals, turn, pan, get zoom() { return zoom; }, tapFolk, bubbleAt, step, frame, me, folk, seats, line, orders, hands, todo, ask, state: me$, shop, detail, shut, box, get now() { return now; }, get free() { return grid.filter(c => !c).length * U * U; }, get cam() { return cam; }, get job() { return jobKey; }, get show() { return show; }, get info() { return r.info.render; }, badges, hud};
 </script></body></html>
