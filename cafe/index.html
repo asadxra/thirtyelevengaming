@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Cozy cafe game</title>
-<meta name="claude:search" content="A cozy isometric 3D cafe game set on a cobbled city park square, with cream walls, tall arched windows, a fluted oak and marble counter and a walnut herringbone floor. You play the barista: tap a customer's bubble to open their profile and current order, make and serve it, and clear tables to earn coins and tips. A game HUD shows the day, clock, weather, season, coins, diamonds, reputation and cafe status, with build mode, menu, recipes, inventory, staff, upgrades and daily goals. Duties let the barista make, serve and clean alone. Regular customers have names, favorites and moods: ordering, waiting, happy or impatient. Dress up your own character with hairstyles, tops, pants, shoes, hats and any color. Works on phone and iPad, upright or sideways. Spend coins on machine upgrades that change how each machine looks, pick specialties and raise the cafe level. Customers in sun hats and leaf sprouts wander in one by one each time it opens. Warm, sunny toy-like look; a relaxed cafe management and tycoon game with progress saved in the browser.">
+<meta name="claude:search" content="A cozy isometric 3D cafe game set on a cobbled city park square, with cream walls, tall arched windows, a fluted oak and marble counter and a walnut herringbone floor. You run the cafe and can hire a waiter or waitress, a barista, a cashier and a cleaner who each do their own job: tap a customer's bubble to open their profile and current order, make and serve it, and clear tables to earn coins and tips. A game HUD shows the day, clock, weather, season, coins, diamonds, reputation and cafe status, with build mode, menu, recipes, inventory, staff, upgrades and daily goals. Duties let the barista make, serve and clean alone. Regular customers have names, favorites and moods: ordering, waiting, happy or impatient. Dress up your own character with hairstyles, tops, pants, shoes, hats and any color. Works on phone and iPad, upright or sideways. Spend coins on machine upgrades that change how each machine looks, pick specialties and raise the cafe level. Customers in sun hats and leaf sprouts wander in one by one each time it opens. Warm, sunny toy-like look; a relaxed cafe management and tycoon game with progress saved in the browser.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&display=swap">
 <style>
@@ -141,6 +141,12 @@ body:not(.dress){grid-template:minmax(0,1fr)/minmax(0,1fr)}
 @media(max-width:560px){#h-wx,#w-st,#w-rep{font-size:14.5px;gap:4px;padding:0 7px}#h-wx svg+b+small+svg{margin-left:4px}#w-lvl{font-size:14px}#w-lvl>i{width:46px}#top #h-wx svg,#top #w-rep .one svg{width:18px;height:18px}#h-dot{width:10px;height:10px}}
 @media(max-width:560px){#top{gap:5px 4px}#w-time{padding:0 8px;gap:6px}#w-time b{font-size:17px}#w-time span{font-size:13.5px}#w-time #h-sun{width:28px;height:28px}#w-coin,#w-gem{padding:0 7px;gap:4px;font-size:15px}#w-coin svg,#w-gem svg{width:18px!important;height:18px!important}}
 @media(max-width:385px){#h-sun{display:none}#h-wx,#w-st,#w-rep{padding:0 5px;gap:3px}#w-lvl>i{width:40px}}
+.cw>img{width:76px!important;height:93px!important}.cw em{display:block;font-style:normal;font-weight:600;font-size:15px;color:#33664f}.cw small{display:block;line-height:1.3;margin-top:2px}.cw.off>img{opacity:.55}.cw{align-items:center}
+.ctl{display:grid;justify-items:center;gap:6px}.lk{min-height:44px;border:0;box-shadow:none;background:#f3e8d2;color:var(--ink);border-radius:12px;padding:0 14px;font-size:16px}#p-staff .go{min-width:86px;justify-content:center}#p-staff .go u,#buy u{background:#e2a02c;border-color:#fff3cf}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}.two.solo{grid-template-columns:minmax(0,220px);justify-content:center}.two button{display:grid;justify-items:center;background:#fffaf0;color:var(--ink);border:3px solid #e6dcc4;border-radius:18px;box-shadow:none;padding:8px;font-size:18px;line-height:1.2}.two button[aria-pressed=true]{border-color:#45803f;background:#e6f0dd}.two img{width:100%;height:190px;object-fit:contain;background:#cfe0c6;border-radius:12px}.two small{font-size:15px}.job{margin:0 0 14px}
+#nick{display:none}.dress.crewed #nick{display:block;position:absolute;z-index:2;left:50%;translate:-50%;bottom:12px;width:190px;height:44px;border:0;border-radius:99px;background:#fffaf0;color:var(--ink);text-align:center;font:600 18px 'Baloo 2',sans-serif;box-shadow:0 2px 0 #b7a98c}#nick:focus-visible{outline:3px solid #33664f;outline-offset:2px}
+@media(orientation:landscape) and (max-height:500px){.cw>img{width:56px!important;height:68px!important}.two img{height:52px}.two button{padding:5px}.two small{line-height:1}.job{display:none}.two{margin:6px 0}.sheet>p{margin-top:2px}}
+.dress #toast{display:none}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head><body>
@@ -148,8 +154,8 @@ body:not(.dress){grid-template:minmax(0,1fr)/minmax(0,1fr)}
 <div id="stage"><main id="view"><p id="load">Setting the tables…</p></main>
 <header id="top"><div class="w" id="w-time" data-tip="Day and time|The cafe is open from 8 in the morning to 8 in the evening"><span id="h-sun"><svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="#f0a733" stroke-width="4" stroke-linecap="round"><path d="M24 4v5M24 39v5M4 24h5M39 24h5M10 10l3.500 3.500M34.500 34.500L38 38M38 10l-3.500 3.500M10 38l3.500-3.500"/></g><circle cx="24" cy="24" r="10.500" fill="#ffd04f"/></svg></span><div><b><span id="h-time" style="display:inline;font:inherit"></span> <small id="h-ap"></small></b><span id="h-date"></span></div></div><div class="w" id="h-wx" data-tip="Weather and season|The weather changes every day and the season every 14 days"></div><div class="w" id="w-st" data-tip="Cafe status|New customers come in until half past 7"><i id="h-dot"></i><b id="h-st"></b><small id="h-n"></small></div><div class="w" id="w-rep" data-tip="Level and reputation|Buy upgrades to level up. Serve quickly for more stars and more customers"><span id="w-lvl"><span id="lv">Level 1</span><i><i id="lb"></i></i></span><span id="h-stars"><i><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l6 13 14 1.500-10.500 9.500 3 14L24 35l-12.500 7 3-14L4 18.500 18 17z" fill="#f3b93f"/></svg><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l6 13 14 1.500-10.500 9.500 3 14L24 35l-12.500 7 3-14L4 18.500 18 17z" fill="#f3b93f"/></svg><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l6 13 14 1.500-10.500 9.500 3 14L24 35l-12.500 7 3-14L4 18.500 18 17z" fill="#f3b93f"/></svg><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l6 13 14 1.500-10.500 9.500 3 14L24 35l-12.500 7 3-14L4 18.500 18 17z" fill="#f3b93f"/></svg><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l6 13 14 1.500-10.500 9.500 3 14L24 35l-12.500 7 3-14L4 18.500 18 17z" fill="#f3b93f"/></svg></i><i><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l6 13 14 1.500-10.500 9.500 3 14L24 35l-12.500 7 3-14L4 18.500 18 17z" fill="#f3b93f"/></svg><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l6 13 14 1.500-10.500 9.500 3 14L24 35l-12.500 7 3-14L4 18.500 18 17z" fill="#f3b93f"/></svg><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l6 13 14 1.500-10.500 9.500 3 14L24 35l-12.500 7 3-14L4 18.500 18 17z" fill="#f3b93f"/></svg><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l6 13 14 1.500-10.500 9.500 3 14L24 35l-12.500 7 3-14L4 18.500 18 17z" fill="#f3b93f"/></svg><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l6 13 14 1.500-10.500 9.500 3 14L24 35l-12.500 7 3-14L4 18.500 18 17z" fill="#f3b93f"/></svg></i></span><span class="one"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l6 13 14 1.500-10.500 9.500 3 14L24 35l-12.500 7 3-14L4 18.500 18 17z" fill="#f3b93f"/></svg></span><b id="h-rep"></b></div><div class="w" id="w-coin" data-tip="Coins|Earned from orders, tips and goals"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="#e0a02f"/><circle cx="24" cy="24" r="14.500" fill="#ffd97a"/><path d="M24 31s-8-4.500-8-9.500a4 4 0 0 1 8-1.500 4 4 0 0 1 8 1.500c0 5-8 9.500-8 9.500z" fill="#e0a02f"/></svg><b id="cn">0</b></div><div class="w" id="w-gem" data-tip="Diamonds|Saved for something special later"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 7h22l9 12-20 24L4 19z" fill="#58b7dd"/><path d="M13 7l5 12h12l5-12z" fill="#b9e8f7"/><path d="M4 19h14l6 24z" fill="#3f98c4"/><path d="M18 19h12l-6 24z" fill="#86d2ec"/></svg><b id="gm">500</b></div><button id="pause" data-tip="Pause or play|Take a break|P">Pause</button></header>
 <div id="hudfoot"><p id="say" role="status">Opening up</p><div id="quick"></div><button id="ready">Done building</button><div id="tray" role="group" aria-label="Decorations"></div><div id="bar" role="toolbar" aria-label="Cafe tools"></div></div><div id="toast" role="status"></div><div id="tip" role="tooltip" hidden></div>
-<div id="spin" aria-hidden="true"></div><div id="lookbar"><button id="undo">Undo</button><button id="mix">Surprise me</button><button id="done" class="on">Done</button></div></div>
-<section id="book" aria-labelledby="bt"><header id="bh"><h2 id="bt"></h2><button id="hide">Close</button></header><div id="pages"><div class="page" id="p-orders" hidden><div id="olist"></div><p class="none" id="onone">No orders yet. The next customer is on the way.</p><div id="next"></div></div><div class="page" id="p-shop" hidden></div><div class="page" id="p-clean" hidden></div><div class="page" id="p-menu" hidden></div><div class="page" id="p-recipes" hidden></div><div class="page" id="p-stock" hidden></div><div class="page" id="p-goals" hidden></div><div class="page" id="p-staff" hidden><div class="it"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="33" cy="17" r="6.500" fill="#e0a87e"/><path d="M22 42q0-15 11-15t11 15z" fill="#6f98c9"/><circle cx="18" cy="16" r="8.500" fill="#f2c19b"/><path d="M9 15q1-10 9-10t9 10q-9-5-18 0z" fill="#6a4632"/><path d="M4 43q0-17 14-17t14 17z" fill="#fff6e2"/><path d="M11 43V30h14v13z" fill="#5f9f5a"/></svg><span><strong>Your barista</strong><small id="st-sub"></small></span><button class="go" id="t-look">My look</button></div><h3>Duties</h3><p class="lead">Your barista does these without being asked.</p><div id="auto" role="group" aria-label="Duties"></div></div></div></section>
+<div id="spin" aria-hidden="true"></div><input id="nick" maxlength="12" autocomplete="off" aria-label="Name"><div id="lookbar"><button id="undo">Undo</button><button id="mix">Surprise me</button><button id="done" class="on">Done</button></div></div>
+<section id="book" aria-labelledby="bt"><header id="bh"><h2 id="bt"></h2><button id="hide">Close</button></header><div id="pages"><div class="page" id="p-orders" hidden><div id="olist"></div><p class="none" id="onone">No orders yet. The next customer is on the way.</p><div id="next"></div></div><div class="page" id="p-shop" hidden></div><div class="page" id="p-clean" hidden></div><div class="page" id="p-menu" hidden></div><div class="page" id="p-recipes" hidden></div><div class="page" id="p-stock" hidden></div><div class="page" id="p-goals" hidden></div><div class="page" id="p-staff" hidden><div class="it cw"><img alt="" id="me-pic" src="data:,"><span><strong>You</strong><em>Cafe owner</em><small id="st-sub"></small></span><button class="go" id="t-look">My look</button></div><div id="crew"></div><h3>Your duties</h3><p class="lead">You do these without being asked, unless someone on your team does them.</p><div id="auto" role="group" aria-label="Duties"></div></div></div></section>
 <section id="look" aria-label="My look"><nav id="wnav"></nav><div id="wear"></div></section>
 <dialog id="box" aria-label="Cafe upgrades"></dialog>
 <script type="module">
@@ -162,7 +168,7 @@ try {
 const $ = i => document.getElementById(i), view = $('view'), PI = Math.PI, rnd = a => a[Math.random() * a.length | 0];
 
 /* ---------- the rules: what things cost, earn and unlock ---------- */
-const ITEM = {latte: {n: 'Latte', st: 'espresso'}, berry: {n: 'Berry ice', st: 'blender'}, bun: {n: 'Hot bun', st: 'oven'}, donut: {n: 'Donut', st: 'pastry'}, cocoa: {n: 'Hot cocoa', st: 'espresso', lvl: 2, plus: 2}, cake: {n: 'Cake', st: 'pastry', lvl: 4, plus: 3}};
+const ITEM = {latte: {n: 'Latte', st: 'espresso'}, berry: {n: 'Berry ice', st: 'blender'}, bun: {n: 'Hot bun', st: 'oven'}, donut: {n: 'Donut', st: 'pastry'}, tea: {n: 'Mint tea', st: 'espresso'}, cocoa: {n: 'Hot cocoa', st: 'espresso', lvl: 2, plus: 2}, caramel: {n: 'Caramel latte', st: 'espresso', lvl: 3, plus: 4}, cake: {n: 'Cake', st: 'pastry', lvl: 4, plus: 3}};
 const NAMES = {espresso: 'Espresso machine', blender: 'Blender', oven: 'Oven', pastry: 'Pastry case'}, NOUN = {espresso: 'hot drinks', blender: 'berry ices', oven: 'buns', pastry: 'treats'};
 const LOOKS5 = {espresso: ['Little brewer', 'Pink compact', 'Double shot', 'Mint deluxe', 'Royal copper'], blender: ['Hand juicer', 'Mini blender', 'Berry blender', 'Twin mixer', 'Smoothie bar'], oven: ['Toaster', 'Toaster oven', 'Bun oven', 'Double decker', 'Brick oven'], pastry: ['Cake stand', 'Treat shelf', 'Wooden case', 'Glass case', 'Grand display']};
 const PRICE = {espresso: [3, 4, 5, 7, 10], blender: [4, 5, 7, 9, 13], oven: [3, 4, 6, 8, 11], pastry: [2, 3, 5, 7, 10]};
@@ -177,13 +183,13 @@ const SPEC = {
   oven: {turbo: ['Hot flame', 'Buns bake twice as fast. Adds pipes.'], tips: ['Butter glaze', 'Bun tips are doubled. Adds a heart sign.'], price: ['Family recipe', 'Buns sell for 3 more. Adds a crown.'], batch: ['Big trays', 'Make 2 more at once. Adds a side tray.']},
   pastry: {turbo: ['Quick tongs', 'Treats are ready twice as fast. Adds pipes.'], tips: ['Rainbow sprinkles', 'Treat tips are doubled. Adds a heart sign.'], price: ['Cream filling', 'Treats sell for 3 more. Adds a crown.'], batch: ['Party platter', 'Make 2 more at once. Adds a side tray.']}
 };
-const KEY = 'cozy-cafe-1', me$ = {coins: 0, lvl: 1, fill: 0, served: 0, shoes: 1, table: 0, lights: 0, cat: 0, am: 0, as: 0, ac: 0, gift: 0, v: Array(10).fill(0), day: 1, min: 480, rep: 4.2, gems: 500, s: {}, no: {}, sp: '', own: {}, dec: [], did: {}, got: [0, 0, 0], m: {}};   // everything that is saved
+const KEY = 'cozy-cafe-1', me$ = {coins: 0, lvl: 1, fill: 0, served: 0, shoes: 1, table: 0, lights: 0, cat: 0, am: 0, as: 0, ac: 0, gift: 0, v: Array(10).fill(0), day: 1, min: 480, rep: 4.2, gems: 500, s: {}, no: {}, sp: '', own: {}, dec: [], did: {}, got: [0, 0, 0], crew: {}, m: {}};   // everything that is saved
 for (const k in NAMES) me$.m[k] = {l: 1, n: 0, a: '', b: ''};
 try {
   const o = JSON.parse(localStorage.getItem(KEY) || '{}'), int = (v, lo, hi, d) => Number.isFinite(v) ? Math.max(lo, Math.min(hi, Math.floor(v))) : d;
   me$.coins = int(o.coins, 0, 1e7, 0); me$.lvl = int(o.lvl, 1, 6, 1); me$.fill = int(o.fill, 0, 9, 0); me$.served = int(o.served, 0, 1e7, 0); me$.shoes = int(o.shoes, 1, 5, 1); for (const k of ['table', 'lights', 'cat', 'am', 'as', 'ac']) me$[k] = o[k] ? 1 : 0;
   for (const k in NAMES) { const q = o.m?.[k] || {}, m = me$.m[k]; m.l = int(q.l, 1, 5, 1); m.n = int(q.n, 0, 1e7, 0); m.a = ['turbo', 'tips'].includes(q.a) ? q.a : ''; m.b = ['price', 'batch'].includes(q.b) ? q.b : ''; }
-  me$.gift = o.gift ? 1 : 0; me$.look = o.look; me$.v = Array.from({length: 10}, (_, i) => int(o.v?.[i], 0, 1e6, 0));
+  me$.gift = o.gift ? 1 : 0; me$.look = o.look; me$.crew = o.crew; me$.v = Array.from({length: 10}, (_, i) => int(o.v?.[i], 0, 1e6, 0));
   me$.day = int(o.day, 1, 1e6, 1); me$.min = int(o.min, 480, 1199, 480); me$.gems = int(o.gems, 0, 1e7, 500); if (Number.isFinite(o.rep)) me$.rep = Math.max(1, Math.min(5, o.rep));
   for (const k in ITEM) { me$.s[k] = int(o.s?.[k], 0, 1e7, 0); if (o.no?.[k]) me$.no[k] = 1; } if (Object.keys(ITEM).every(k => me$.no[k] || (ITEM[k].lvl || 1) > me$.lvl)) me$.no = {}; if (ITEM[o.sp] && !me$.no[o.sp]) me$.sp = o.sp;
   const DK = ['plant', 'palm', 'roses', 'lamp', 'books', 'rug']; for (const k of DK) me$.own[k] = int(o.own?.[k], 0, 99, 0); if (Array.isArray(o.dec)) me$.dec = o.dec.filter(d => Array.isArray(d) && DK.includes(d[0]) && [d[1], d[2]].every(v => Number.isFinite(v) && v > 0 && v < 16)).slice(0, 24);
@@ -207,7 +213,7 @@ r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = .92; r.shadowMap.e
 r.domElement.setAttribute('role', 'img'); r.domElement.setAttribute('aria-label', 'Isometric cafe with a barista and customers');
 view.append(r.domElement);
 const S = new T.Scene(); S.background = new T.Color('#a99f92');
-const cam = new T.OrthographicCamera(-1, 1, 1, -1, 1, 120), eye = new T.Vector3(30, 27, 30), look = new T.Vector3(8, 3.7, 8);
+const cam = new T.OrthographicCamera(-1, 1, 1, -1, 1, 240), eye = new T.Vector3(30, 27, 30), look = new T.Vector3(8, 3.7, 8);
 let zoom = 1;
 const hemi = new T.HemisphereLight('#e8f0ff', '#8a8a62', 1.15); S.add(hemi);
 const sun = new T.DirectionalLight('#ffe9c4', 3.7); // low afternoon sun from the left
@@ -396,8 +402,8 @@ const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; 
   const F = "'Baloo 2','Trebuchet MS',sans-serif";
   const draw = () => {
     g.fillStyle = '#4d6152'; g.fillRect(0, 0, 1024, 760); g.fillStyle = '#fff6e2'; g.textAlign = 'center'; g.font = '700 110px ' + F; g.fillText('Today’s menu', 512, 135); g.fillRect(180, 165, 664, 6);
-    g.font = '600 62px ' + F; Object.keys(ITEM).filter(onMenu).map(k => [ITEM[k].n, price(k), me$.sp == k]).forEach((a, i) => { const x = i % 2 * 500 + 70, y = 285 + (i >> 1) * 130; g.textAlign = 'left'; g.fillStyle = a[2] ? '#ffb4a8' : '#fff6e2'; g.fillText(a[0], x, y); g.textAlign = 'right'; g.fillStyle = '#ffd98a'; g.fillText(a[1], x + 360, y); });
-    g.fillStyle = '#f7b1b1'; for (const x of [412, 512, 612]) heart(g, x, 670, 26);
+    g.font = '600 62px ' + F; Object.keys(ITEM).filter(onMenu).map(k => [ITEM[k].n, price(k), me$.sp == k]).forEach((a, i) => { const x = i % 2 * 500 + 70, y = 285 + (i >> 1) * 130; g.textAlign = 'left'; g.fillStyle = a[2] ? '#ffb4a8' : '#fff6e2'; g.fillText(a[0], x, y, 300); g.textAlign = 'right'; g.fillStyle = '#ffd98a'; g.fillText(a[1], x + 360, y); });
+    if (Object.keys(ITEM).filter(onMenu).length < 7) { g.fillStyle = '#f7b1b1'; for (const x of [412, 512, 612]) heart(g, x, 670, 26); }
     t.needsUpdate = true;
   };
   function heart(g, x, y, s) { g.beginPath(); g.moveTo(x, y + s); g.bezierCurveTo(x - s * 2, y - s * .4, x - s * .8, y - s * 1.5, x, y - s * .5); g.bezierCurveTo(x + s * .8, y - s * 1.5, x + s * 2, y - s * .4, x, y + s); g.fill(); }
@@ -462,6 +468,8 @@ const strawberry = (x, y, z, s) => { O(x, y, z, s, straw, 1.1); for (let i = 0; 
 const mint2 = (x, y, z, s, r) => { const l = O(x, y, z, s, leaf, .35); l.scale.z = .55; l.rotation.y = r; };
 const wares = { // the food, modelled large and shrunk when it is served
   latte() { saucer(caramel); mugB(caramel, '#a86a44', creme); const h = new T.Shape(); h.moveTo(0, -1); h.bezierCurveTo(-2, .4, -.8, 1.5, 0, .5); h.bezierCurveTo(.8, 1.5, 2, .4, 0, -1); const o = add(new T.ExtrudeGeometry(h, {depth: .1, bevelEnabled: false}), creme, 0, .638, .02); o.scale.setScalar(.17); o.rotation.x = -PI / 2; },
+  tea() { saucer(white); mugB('#dfeed8', '#c9c263', '#7fae7a'); mint2(.08, .67, .05, .16, .5); mint2(-.1, .67, -.04, .14, -.7); B(.3, .28, .33, .17, .2, .03, '#7fae7a', .02).rotation.y = .5; B(.36, .46, .3, .025, .2, .025, white, .01); },
+  caramel() { C(0, 0, 0, .34, .26, .34, '#8a5638'); C(0, .3, 0, .37, .335, .3, '#c98a54'); C(0, .58, 0, .4, .37, .3, '#f0d3a6'); C(0, .86, 0, .43, .42, .07, white); whip(.95, .27, white, 2); for (let i = 0; i < 9; i++) O(Math.cos(i * 2.4) * (.1 + i * .02), 1.13 - i * .018, Math.sin(i * 2.4) * (.1 + i * .02), .055, '#b8672c', .7); const s = add(new T.CylinderGeometry(.04, .04, 1.7, 10), '#33664f', .24, .95, 0); s.rotation.z = -.13; },
   togo() { C(0, 0, 0, .36, .27, .85, caramel); C(0, .28, 0, .335, .305, .26, creme); C(0, .8, 0, .4, .4, .12, choc); C(0, .9, 0, .3, .33, .07, choc); },
   cocoa() { saucer(white); mugB(white, '#7a4a35', pink); for (const [x, z, r, m] of [[-.15, .06, .2, white], [.13, .13, .6, '#f9c3c9'], [.03, -.15, 1, white]]) B(x - .1, .6, z - .1, .2, .17, .2, m, .05).rotation.y = r; },
   berry() { C(0, 0, 0, .36, .25, .95, '#f28fa0'); C(0, .42, 0, .325, .295, .2, white); C(0, .88, 0, .4, .38, .1, white); whip(.97, .24, white, 2); strawberry(-.02, 1.27, .06, .11); const s = add(new T.CylinderGeometry(.04, .04, 1.6, 10), white, .24, .9, 0); s.rotation.z = -.13; },
@@ -494,7 +502,7 @@ const paper = f => { const [c, g] = cv(BW, BH); f(g); return sprite(c); };
   const s = new T.Scene(), c = new T.OrthographicCamera(-.98, .98, .98, -.98, .1, 60); s.add(new T.HemisphereLight('#fffaf0', '#f3d9bf', 1.95)); const d = new T.DirectionalLight('#fff0d8', 2.1); d.position.set(2, 7, 5); s.add(d);
   const pr = r.getPixelRatio(); r.setPixelRatio(1); r.setSize(320, 320, false);
   for (const k in ITEM) { // draw the food on black and on white; the difference tells what is see-through
-    const w = ware(k), mid = {berry: .74, cake: .42, donut: .42, bun: .36}[k] ?? .3; w.scale.setScalar(1 / .29); s.add(w); c.position.set(5, 12 + mid, 20); c.lookAt(0, mid, 0);
+    const w = ware(k), mid = {berry: .74, caramel: .74, cake: .42, donut: .42, bun: .36}[k] ?? .3; w.scale.setScalar(1 / .29); s.add(w); c.position.set(5, 12 + mid, 20); c.lookAt(0, mid, 0);
     const [a, b] = ['#000000', '#ffffff'].map(q => { s.background = new T.Color(q); plainly(() => r.render(s, c)); const [, g] = cv(320, 320); g.drawImage(r.domElement, 0, 0); return g.getImageData(0, 0, 320, 320); });
     for (let i = 0; i < a.data.length; i += 4) { const al = 255 - Math.min(255, Math.max(0, b.data[i + 1] - a.data[i + 1])); for (let j = 0; j < 3; j++) a.data[i + j] = al ? Math.min(255, a.data[i + j] * 255 / al) : 0; a.data[i + 3] = al; }
     const [q, g] = cv(320, 320); g.putImageData(a, 0, 0); foodCut[k] = q; s.remove(w); bubMat[k] = paper(g => DESIGN.card(g, (g, x, y, z) => g.drawImage(q, x - z / 2, y - z / 2, z, z)));
@@ -567,6 +575,7 @@ function pose(c) {
     if (a == 'make') { L[0] = -1.3 + Math.sin(T1 * 5) * .25; R[0] = -1.3 + Math.cos(T1 * 5) * .35; lean = .08; nod = .12; turn = Math.sin(T1 * 2.5) * .12; }
     if (a == 'wash') { L[0] = -1.05; R[0] = -1.05; L[1] = Math.sin(T1 * 11) * .25; R[1] = Math.sin(T1 * 11 + 1) * .25; lean = .12; nod = .25; }
     if (a == 'wipe') { R[0] = -1.1 + Math.sin(T1 * 6) * .25; R[1] = Math.cos(T1 * 6) * .45; lean = .1; nod = .2; }
+    if (a == 'note') { L[0] = -1.25; R[0] = -1.3 + Math.sin(T1 * 13) * .12; R[1] = -.25 + Math.cos(T1 * 9) * .12; nod = .2; }
     if (a == 'give') { L[0] = R[0] = -1.5; lean = .12; }
     if (a == 'wave') { R[0] = 0; R[1] = 2.6 + Math.sin(T1 * 13) * .3; turn = .1; }
     if (a == 'sip') { const u = Math.max(0, Math.sin(T1 * 1.1)) ** 3; R[0] = -.8 - u * 1.2; L[0] = -.8; R[1] = .28 - u * .5; nod = -u * .22; }
@@ -606,7 +615,7 @@ function route(x, z, X, Z) {
 /* ---------- behaviours: generators that run one frame per yield ---------- */
 function* wait(t) { while (t > 0) { t -= dt; yield; } }
 function* go(c, pts, sp = 2.3) { for (const [x, z] of pts) for (;;) { const p = c.g.position, a = x - p.x, b = z - p.z, d = Math.hypot(a, b), m = sp * dt; if (d <= m || d < .01) { p.x = x; p.z = z; break; } c.ry = Math.atan2(a, b); c.speed = sp; p.x += a / d * m; p.z += b / d * m; yield; } }
-function* walk(c, x, z, ry) { yield* go(c, route(c.g.position.x, c.g.position.z, x, z), c == me ? pace() : 2.8); if (ry != null) c.ry = ry; }
+function* walk(c, x, z, ry) { yield* go(c, route(c.g.position.x, c.g.position.z, x, z), c == me ? pace() : c.k ? 3 + me$.shoes * .3 : 2.8); if (ry != null) c.ry = ry; }
 const act = (c, a) => { if (c.anim != a) { c.anim = a; c.t = 0; } };
 
 const ST = { // station: name, where to stand, facing, animation, tap box
@@ -621,6 +630,7 @@ const ST = { // station: name, where to stand, facing, animation, tap box
   t1: ['Table', 12.2, 10.75, 0, 'give', [12.2, 1, 12.4, 2.2, 1.2, 2.2]],
   t2: ['Table', 6.2, 12.45, 0, 'give', [6.2, 1, 13.8, 1.7, 1.2, 1.7]]
 };
+for (const [k, v] of [['pass', ['Counter', 3.95, 5.35, 0, 'give']], ['passOut', ['Counter', 3.95, 8, PI, 'give']]]) Object.defineProperty(ST, k, {value: v}); // finished orders wait here
 const say = t => { if ($('say').textContent != t) $('say').textContent = t; };
 
 /* ---------- barista: your taps go into a short queue ---------- */
@@ -739,36 +749,40 @@ addSeats(0); addSeats(1);
 const PICK = [[6, 8.3], [7.5, 8.4], [6.6, 9.9], [8.7, 9.7]], picks = [];
 const Q = [[2.75, 8.3], [4.9, 8.9], [3.4, 10.5]];
 const showHands = () => hold(me, ...hands.map(c => c.kind));
-const unmade = k => orders.filter(c => !c.made && ITEM[c.want].st == k);
-function* at(k, t, words, anim, tick) { const s = ST[k]; say(words); act(me, 'idle'); yield* walk(me, s[1], s[2], s[3]); act(me, anim || s[4]); busy = k; for (let u = 0; u < t; u += dt) { tick?.(u / t); yield; } busy = ''; act(me, 'idle'); }
+const unmade = k => orders.filter(c => !c.made && (!c.by || c.by == me) && ITEM[c.want].st == k);
+function* at(k, t, words, anim, tick) { const s = ST[k]; say(words); act(me, 'idle'); yield* grab(k, me); yield* walk(me, s[1], s[2], s[3]); act(me, anim || s[4]); busy = k; for (let u = 0; u < t; u += dt) { tick?.(u / t); yield; } busy = ''; act(me, 'idle'); drop(k, me); }
 
 const JOBS = {
   *till(who) { // take one order: the customer you tapped, or the first in line
-    if (!line.length) return;
-    yield* at('till', .1, 'Going to the till', 'idle'); const first = () => who || line[0]; while (first() && !first().ready) yield;
-    const c = first(); if (!c || c.taken) return; yield* at('till', .9, 'Ringing up a ' + ITEM[c.want].n.toLowerCase(), 'type', u => c.prog = .1 + u * .25);
-    c.seat = c.wantSeat && seats.find(s => !s.who && !s.dirty) || null; if (c.seat) c.seat.who = c;
-    c.kind = c.want == 'latte' && !c.seat ? 'togo' : c.want; c.t0 = now; c.taken = true; c.asked = 1; line.splice(line.indexOf(c), 1); orders.push(c);
+    if (who?.table) { while (who.by && who.by != me) yield; if (who.taken || !who.run) return; who.by = me; yield* at('t' + who.seat.t, 1, 'Taking an order', 'note', u => who.prog = .1 + u * .25); return ringUp(who); }
+    if (!line.length) return; const mine = () => who || line[0];
+    while (helps('cashier') && mine() && !mine().taken) { say(me$.crew.cashier.name + ' is at the till'); if (!who) return; yield; } if (who?.taken) return;
+    yield* at('till', .1, 'Going to the till', 'idle'); while (mine() && !mine().taken && (!mine().ready || mine().by)) yield;
+    const c = mine(); if (!c || c.taken) return; c.by = me; yield* at('till', .9, 'Ringing up a ' + ITEM[c.want].n.toLowerCase(), 'type', u => c.prog = .1 + u * .25); ringUp(c);
   },
   *make(k, who) {
     if (who?.made || !unmade(k).length) return; if (hands.length > 5) yield* JOBS.serve();
     yield* at(k, .05, 'Heading to the ' + LOOKS5[k][me$.m[k].l - 1].toLowerCase(), 'idle');
-    const all = unmade(k), list = (who ? [who, ...all.filter(c => c != who)] : all).slice(0, Math.min(batch(k), 6 - hands.length)); if (!list.length) return;
+    const all = unmade(k), list = (all.includes(who) ? [who, ...all.filter(c => c != who)] : all).slice(0, Math.min(batch(k), 6 - hands.length)); if (!list.length) return; list.forEach(c => c.by = me);
     yield* at(k, speed(k), 'Making ' + (list.length > 1 ? list.length + ' orders' : 'a ' + ITEM[list[0].want].n.toLowerCase()), 'make', u => list.forEach(c => c.prog = Math.max(c.prog, .35 + u * .65)));
     for (const c of list) { c.made = true; hands.push(c); } showHands(); yield* wait(.15);
   },
-  *order(c) { if (!c.taken) yield* JOBS.till(c); if (c.taken && !c.made) yield* JOBS.make(ITEM[c.want].st, c); },
+  *order(c) { if (!c.taken) yield* JOBS.till(c); if (!c.tap && helps('barista') && DRINKS(c)) return; while (c.by && c.by != me && !c.made) { say('Someone is already on it'); yield; } if (c.taken && !c.made) yield* JOBS.make(ITEM[c.want].st, c); },
   *serve(only) {
+    { const f = c => only ? (c.seat ? 't' + c.seat.t : 'pickup') == only : !helps(c.seat ? 'waiter' : 'cashier'), got = onPass(f).slice(0, 6 - hands.length); // pick up what is ready on the counter
+      if (got.length) { got.forEach(c => c.by = me); yield* at('pass', .2, 'Picking up an order', 'give'); got.forEach(takePass); hands.push(...got); showHands(); } }
     while (hands.length) {
       const to = c => c.seat ? 't' + c.seat.t : 'pickup', k = only || to(hands[0]), list = hands.filter(c => to(c) == k); if (!list.length) return;
       yield* at(k, .35, k == 'pickup' ? 'Order up' : 'Serving a table');
-      for (const c of list) { while (!c.seated && !c.atPick) yield; hands.splice(hands.indexOf(c), 1); const w = ware(c.kind); if (c.seat) c.seat.dish.add(w); else { w.position.set(-.45 + picks.indexOf(c) * .3, 0, 0); tray.add(c.pack = w); } c.served = true; orders.splice(orders.indexOf(c), 1); showHands(); pay(c); yield* wait(.25); }
+      for (const c of list) { while (!c.seated && !c.atPick) yield; hands.splice(hands.indexOf(c), 1); showHands(); handOver(c); yield* wait(.25); }
       if (only) return;
     }
   },
+  *drop() { yield* at('pass', .25, 'Leaving it for the team', 'give'); for (const c of hands.filter(c => helps(c.seat ? 'waiter' : 'cashier'))) { hands.splice(hands.indexOf(c), 1); putPass(c); } showHands(); },
+  *litter(l) { if (l.by || !litter.includes(l)) return; l.by = me; say('Picking up litter'); yield* walk(me, l.x + .35, l.z - .45); me.ry = Math.atan2(l.x - me.g.position.x, l.z - me.g.position.z); act(me, 'wipe'); yield* wait(.7); act(me, 'idle'); binIt(l); },
   *clean(t) {
-    if (hands.length) return; const d = seats.filter(s => s.dirty && (t == null || s.t == t)); if (!d.length) return;
-    const table = d[0].t; yield* at('t' + table, .4, 'Clearing a table', 'wipe'); const got = seats.filter(s => s.dirty && s.t == table).map(s => { const k = s.dirty; count('clean'); s.dish.clear(); s.dirty = null; return k; });
+    if (hands.length) return; const d = seats.filter(s => s.dirty && !s.by && (t == null || s.t == t)); if (!d.length) return;
+    const table = d[0].t, mine = d.filter(s => s.t == table); mine.forEach(s => s.by = me); yield* at('t' + table, .4, 'Clearing a table', 'wipe'); const got = mine.filter(s => s.dirty).map(s => { crumbs(s); const k = s.dirty; count('clean'); s.dish.clear(); s.dirty = null; return k; }); mine.forEach(s => s.by = null);
     hold(me, ...got); yield* at('sink', .15, 'Off to the sink'); hold(me); yield* at('sink', 1.3, 'Washing up');
   },
   *stroll(x, z) { say('Taking a stroll'); yield* walk(me, x, z, PI / 4); yield* wait(.6); },
@@ -776,8 +790,9 @@ const JOBS = {
 };
 const why = { // a gentle note when a tap has nothing to do yet
   till: () => line.length ? '' : 'Nobody is waiting to order yet',
-  serve: () => hands.length || todo.some(q => q[0] == 'make') || jobKey.startsWith('make') ? '' : 'Make an order first, then serve it',
-  clean: () => hands.length ? 'Serve what you are carrying first' : seats.some(s => s.dirty) ? '' : 'Every table is clean',
+  serve: () => hands.length || onPass(() => 1).length || todo.some(q => q[0] == 'make') || jobKey.startsWith('make') ? '' : 'Make an order first, then serve it',
+  clean: () => hands.length ? 'Serve what you are carrying first' : seats.some(s => s.dirty && !s.by) ? '' : seats.some(s => s.dirty) ? 'The team is on it' : 'Every table is clean',
+  drop: () => '', litter: () => '',
   make: k => unmade(k).length ? '' : line.length ? 'Take the next order at the till first' : 'Nobody has ordered from here yet'
 };
 let note = '', noteT = 0;
@@ -786,19 +801,21 @@ function ask(kind, ...a) { // queue something for the barista
   const no = why[kind]?.(...a); if (no) { note = no; noteT = 2.5; return; }
   if (kind == 'stroll' || kind == 'wave') { if ((job && jobKey != 'stroll') || todo.length) return; job = JOBS[kind](...a); jobKey = kind; return; }
   if (kind == 'order') { if (a[0].asked == 2 || todo.length > 9) return; a[0].asked = 2; todo.push([kind, ...a]); if (jobKey == 'stroll') { job = null; act(me, 'idle'); } return; }
+  if (kind == 'litter') { if (todo.some(q => q[1] == a[0])) return; if (todo.length < 10) todo.push([kind, ...a]); if (jobKey == 'stroll') { job = null; act(me, 'idle'); } return; }
   const key = kind + (a[0] ?? ''), same = todo.filter(q => q[0] + (q[1] ?? '') == key).length;
   if (todo.length > 9 || same >= (kind == 'till' ? line.length - (jobKey == 'till' ? 1 : 0) : 1)) return;
   todo.push([kind, ...a]);
   if (jobKey == 'stroll') { job = null; act(me, 'idle'); }
 }
 function hint() {
+  if (Object.keys(CREW).some(helps) && !hands.length && !needsMe()) return 'Your team has it covered';
   if (hands.length && !orders.some(c => !c.made)) return 'Tap a ready order to serve it';
-  if (line.some(c => c.ready) || orders.some(c => !c.made)) return 'Tap a bubble to see the order';
+  if (folk.some(c => wantsToOrder(c) && c.ready) || orders.some(c => !c.made)) return 'Tap a bubble to see the order';
   if (hands.length) return 'Tap a ready order to serve it'; if (seats.some(s => s.dirty)) return 'Tap Clean to clear a table'; return 'Waiting for the next customer';
 }
 function tapFolk(c) { // bubble or customer: first tap makes the order, second tap serves it
   if (c.made && !c.served) return ask('serve', c.seat ? 't' + c.seat.t : 'pickup');
-  if (line.includes(c) || (c.taken && !c.served)) return ask('order', c);
+  if (wantsToOrder(c) || (c.taken && !c.served)) { c.tap = 1; return ask('order', c); }
   c.heartT = now + 1.6; if (c.anim == 'wait') act(c, 'wave'); ask('wave', c);
 }
 function pay(c) {
@@ -809,6 +826,106 @@ function pay(c) {
   const at3 = c.seat ? c.seat.dish.position : tray.position; float(at3, '+' + p, 1); if (tip) setTimeout(() => float(at3, '+' + tip + ' tip'), 260);
 }
 function float(p, text, coin) { const v = new T.Vector3(p.x, p.y + 1.3, p.z).project(cam), e = document.createElement('div'); e.className = coin ? 'fly' : 'fly tip'; e.innerHTML = (coin ? '<u></u>' : '') + text; e.style.left = Math.min(86, Math.max(10, (v.x + 1) * 50)) + '%'; e.style.top = Math.max(6, (1 - v.y) * 50) + '%'; view.append(e); setTimeout(() => e.remove(), 1500); }
+
+
+/* ---------- the team: everyone does their own job at the same time ---------- */
+const CREW = {
+  waiter: {role: 'Waiter or waitress', cost: 400, does: ['Takes orders at the tables', 'Serves the food', 'Collects empty plates'], pick: [
+    {role: 'Waitress', name: 'Lily', look: {hair: 'pony', hairC: '#b04a3a', skin: '#f6cfae', top: 'shirt', topC: '#fff6e6', pants: 'skirt', pantsC: '#33664f', shoes: 'bow', shoesC: '#7a5a44', head: 'bow', headC: '#33664f', apronC: '#33664f'}},
+    {role: 'Waiter', name: 'Finn', look: {hair: 'short', hairC: '#4a3026', skin: '#c98d63', top: 'shirt', topC: '#fff6e6', pants: 'long', pantsC: '#33664f', shoes: 'round', shoesC: '#4a3026', head: 'none', apronC: '#33664f'}}]},
+  barista: {role: 'Barista', cost: 600, does: ['Makes coffee and tea', 'Prepares special drinks', 'Runs the drink machines'], pick: [{role: 'Barista', name: 'Noor', look: {hair: 'bob', hairC: '#2b2020', skin: '#e0a57c', top: 'stripes', topC: '#b98a63', pants: 'long', pantsC: '#4a4f5c', shoes: 'sneakers', shoesC: '#7a5a44', head: 'beret', headC: '#7a5a44', apronC: '#7a5a44'}}]},
+  cashier: {role: 'Cashier', cost: 500, does: ['Takes payments at the till', 'Keeps track of the line', 'Hands over orders to go'], pick: [{role: 'Cashier', name: 'Sam', look: {hair: 'curly', hairC: '#4a3026', skin: '#a86f4c', face: 'round', top: 'knit', topC: '#f3c84f', pants: 'cuffed', pantsC: '#3f5a86', shoes: 'sneakers', shoesC: '#e46a5e', head: 'none', apron: 0}}]},
+  cleaner: {role: 'Cleaner', cost: 300, does: ['Wipes the tables', 'Picks up litter', 'Mops the floor'], pick: [{role: 'Cleaner', name: 'Bo', look: {hair: 'short', hairC: '#e6bf6a', skin: '#ffe0c8', top: 'overalls', topC: '#6f98c9', pants: 'long', pantsC: '#6f98c9', shoes: 'rain', shoesC: '#f3c84f', head: 'cap', headC: '#6f98c9', apron: 0}}]}
+};
+const goodName = (v, d) => (typeof v == 'string' ? v.replace(/[<>&"'`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 12) : '') || d;
+{ const o = me$.crew && typeof me$.crew == 'object' ? me$.crew : {}; me$.crew = {}; for (const k in CREW) if (Object.hasOwn(o, k) && o[k] && typeof o[k] == 'object') { const v = o[k].v == 1 && CREW[k].pick[1] ? 1 : 0, p = CREW[k].pick[v]; me$.crew[k] = {v, name: goodName(o[k].name, p.name), on: o[k].on ? 1 : 0, look: goodLook(o[k].look && typeof o[k].look == 'object' ? o[k].look : p.look)}; } }
+const staff = {}, helps = k => !!me$.crew[k]?.on, team = () => Object.values(staff);
+const held = {}; // one person at a station at a time
+function* grab(k, w) { while (held[k] && held[k] != w) yield; held[k] = w; }
+const drop = (k, w) => { if (held[k] == w) delete held[k]; };
+
+/* finished orders wait on the counter until someone brings them round */
+const pass = Array(8).fill(null), passG = new T.Group(); passG.position.set(3.62, Y + .02, 6.42); S.add(passG);
+const onPass = f => pass.filter(c => c && !c.by && f(c));
+function putPass(c) { const i = Math.max(0, pass.indexOf(null)), w = ware(c.kind); w.position.set(i % 4 * .3, 0, (i / 4 | 0) * .46); pass[i] = c; c.by = null; c.plate = w; passG.add(w); }
+function takePass(c) { const i = pass.indexOf(c); if (i >= 0) pass[i] = null; if (c.plate) passG.remove(c.plate); c.plate = null; }
+const wantsToOrder = c => c.run && !c.taken && !c.leaving && (line.includes(c) || !!c.table);
+function ringUp(c) { // the order is in, from the till or from a table
+  if (!c.table) { c.seat = c.wantSeat && seats.find(s => !s.who && !s.dirty) || null; if (c.seat) c.seat.who = c; line.splice(line.indexOf(c), 1); }
+  c.kind = c.want == 'latte' && !c.seat ? 'togo' : c.want; c.t0 = now; c.taken = true; c.by = null; if (!c.asked) c.asked = 1; orders.push(c);
+}
+function handOver(c) { const w = ware(c.kind); if (c.seat) c.seat.dish.add(w); else { w.position.set(-.45 + picks.indexOf(c) * .3, 0, 0); tray.add(c.pack = w); } c.served = true; c.by = null; orders.splice(orders.indexOf(c), 1); pay(c); }
+const crumbM = ['#e9c28a', '#d9a368'];
+function crumbs(s, y) { if (s.crumb) { S.remove(s.crumb); s.crumb.traverse(o => o.geometry?.dispose()); s.crumb = null; } if (!y) return; const g = new T.Group(); g.position.copy(s.dish.position); within(g, () => { for (let i = 0; i < 7; i++) O(Math.cos(i * 2.4) * (.08 + i * .03), .02, Math.sin(i * 2.4) * (.08 + i * .03), .035, crumbM[i % 2], .6); }); bake(g); S.add(g); s.crumb = g; }
+
+/* litter: a napkin or a few crumbs now and then */
+const litter = [];
+function litterAt(x, z) {
+  if (litter.length > 4 || !walkOK(x, z)) return; const g = new T.Group(), n = litter.length + (now | 0); g.position.set(x, 0, z); g.rotation.y = now;
+  within(g, () => { if (n % 2) { O(0, .08, 0, .15, '#fffaf0', .6); O(.09, .1, .05, .1, '#f3ead6', .7); O(-.08, .07, -.06, .09, '#ec9fb0', .6); } else for (let i = 0; i < 9; i++) O(Math.cos(i * 2.4) * (.07 + i * .025), .03, Math.sin(i * 2.4) * (.07 + i * .025), .055, crumbM[i % 2], .6); }); bake(g); S.add(g); litter.push({x, z, g, by: null});
+}
+function binIt(l) { const i = litter.indexOf(l); if (i < 0) return; litter.splice(i, 1); S.remove(l.g); l.g.traverse(o => o.geometry?.dispose()); }
+
+/* what each person does; every loop looks for the next job, claims it and finishes it */
+function* there(w, k, t, anim, tick) { const s = ST[k]; act(w, 'idle'); yield* grab(k, w); yield* walk(w, s[1], s[2], s[3]); act(w, anim || s[4]); w.busy = k; for (let u = 0; u < t; u += dt) { tick?.(u / t); yield; } w.busy = ''; act(w, 'idle'); drop(k, w); }
+function* plates(w, list) { // clear one table and wash up
+  const t = list[0].t; for (const s of list) s.by = w; yield* there(w, 't' + t, .5, 'wipe');
+  const got = list.filter(s => s.dirty).map(s => { const k = s.dirty; count('clean'); s.dish.clear(); s.dirty = null; crumbs(s, w.k == 'waiter' && helps('cleaner')); return k; }); for (const s of list) s.by = null; if (!got.length) return;
+  hold(w, ...got); yield* there(w, 'sink', .1, 'idle'); hold(w); yield* there(w, 'sink', 1.1, 'wash');
+}
+const messyTable = () => { const s = seats.find(s => s.dirty && !s.by); return s && seats.filter(q => q.dirty && !q.by && q.t == s.t); };
+const DRINKS = c => ['espresso', 'blender'].includes(ITEM[c.want].st);
+const WORK = {
+  waiter(w) {
+    const food = onPass(c => c.seat).slice(0, 4); if (food.length) return (function* () {
+      food.forEach(c => c.by = w); yield* there(w, 'passOut', .3, 'give'); food.forEach(takePass); let left = food; hold(w, ...left.map(c => c.kind));
+      while (left.length) { const t = left[0].seat.t; yield* there(w, 't' + t, .35, 'give'); for (const c of left.filter(c => c.seat.t == t)) { while (!c.seated) yield; left = left.filter(q => q != c); hold(w, ...left.map(q => q.kind)); handOver(c); yield* wait(.25); } }
+    })();
+    const c = folk.filter(c => c.run && c.table && c.ready && !c.taken && !c.by).sort((a, b) => a.since - b.since)[0]; if (c) return (function* () { c.by = w; yield* there(w, 't' + c.seat.t, 1, 'note', u => c.prog = .1 + u * .25); ringUp(c); })();
+    const m = messyTable(); if (m) return plates(w, m);
+    return rest(w, 9.5, 7.7, PI / 4);
+  },
+  barista(w) {
+    const c = orders.find(c => !c.made && !c.by && DRINKS(c)); if (!c) return rest(w, 4.9, 2.5, PI / 5); const k = ITEM[c.want].st;
+    return (function* () {
+      const list = unmade(k).slice(0, Math.min(batch(k), 4)); list.forEach(c => c.by = w); yield* there(w, k, speed(k), 'make', u => list.forEach(c => c.prog = Math.max(c.prog, .35 + u * .65)));
+      hold(w, ...list.map(c => c.kind)); yield* there(w, 'pass', .25, 'give'); hold(w); for (const c of list) { c.made = true; putPass(c); }
+    })();
+  },
+  cashier(w) {
+    const go = onPass(c => !c.seat); if (go.length && (!line[0]?.ready || go.length > 1)) return (function* () {
+      go.forEach(c => c.by = w); yield* there(w, 'pass', .2, 'give'); go.forEach(takePass); hold(w, ...go.map(c => c.kind)); yield* there(w, 'pickup', .25);
+      for (const [i, c] of go.entries()) { while (!c.atPick) yield; hold(w, ...go.slice(i + 1).map(q => q.kind)); handOver(c); yield* wait(.25); }
+    })();
+    const c = line.find(c => !c.by); if (c?.ready && c == line[0]) return (function* () { c.by = w; yield* there(w, 'till', .9, 'type', u => c.prog = .1 + u * .25); ringUp(c); })();
+    return rest(w, ST.till[1], ST.till[2], 0);
+  },
+  cleaner(w) {
+    const l = litter.find(l => !l.by); if (l) return (function* () { l.by = w; yield* walk(w, l.x + .35, l.z - .45, 0); w.ry = Math.atan2(l.x - w.g.position.x, l.z - w.g.position.z); act(w, 'wipe'); yield* wait(.9); act(w, 'idle'); binIt(l); })();
+    const s = seats.find(s => s.crumb && !s.by); if (s) return (function* () { s.by = w; yield* there(w, 't' + s.t, .9, 'wipe'); for (const q of seats) if (q.t == s.t) crumbs(q); s.by = null; })();
+    const m = messyTable(); if (m && (!helps('waiter') || seats.filter(s => s.dirty && !s.by).length > 1)) return plates(w, m);
+    return (function* () { // nothing to pick up, so a stretch of floor gets mopped
+      const free = []; for (let i = 0; i < 30 && free.length < 1; i++) { const x = 3 + Math.random() * 11.5, z = 8.8 + Math.random() * 6; if (walkOK(x, z)) free.push([x, z]); } if (!free[0]) return yield* wait(1);
+      yield* walk(w, ...free[0], Math.random() * 6); act(w, 'wipe'); for (let u = 0; u < 3 && !litter.some(l => !l.by) && helps('cleaner'); u += dt) yield; act(w, 'idle'); yield* wait(.4);
+    })();
+  }
+};
+function* rest(w, x, z, ry) { const p = w.g.position; if (Math.hypot(p.x - x, p.z - z) > .4 && !w.home) yield* walk(w, x, z); w.home = 1; w.ry = ry; act(w, 'idle'); yield; }
+function* shift(w) { // come in, work, and leave when the switch goes off
+  if (!w.g.visible) { w.g.visible = true; w.g.position.set(-.85, 0, 11.7); w.ry = w.g.rotation.y = PI / 2; w.door = 1; while (doorA < .75) yield; yield* go(w, [[1.2, 11.7]], 2.6); w.door = 0; act(w, 'wave'); w.ry = PI / 3; yield* wait(.8); act(w, 'idle'); }
+  while (helps(w.k)) { const j = WORK[w.k](w); w.resting = j.next(); if (!w.resting.done) { yield; yield* j; } else yield; if (Math.hypot(w.g.position.x - w.lx, w.g.position.z - w.lz) > .3) w.home = 0; w.lx = w.g.position.x; w.lz = w.g.position.z; }
+  hold(w); yield* walk(w, 2.6, 12); act(w, 'wave'); w.ry = PI / 3; w.door = 1; yield* wait(.8); act(w, 'idle'); while (doorA < .75) yield; yield* go(w, [[1, 11.8], [-.95, 11.7]], 2.6); w.door = 0; w.g.visible = false; w.run = null;
+}
+function mopFor(w) { const g = new T.Group(); within(g, () => { C(0, .75, 0, .03, .03, 1.5, '#b98a63'); C(0, .06, 0, .17, .2, .12, '#fff6e6'); for (let i = 0; i < 9; i++) O(Math.cos(i * .7) * .19, .05, Math.sin(i * .7) * .19, .075, '#fff6e6', .7); C(0, .15, 0, .1, .12, .09, '#6f98c9'); }); bake(g); w.mop = g; w.g.add(g); }
+const HOME = {waiter: [9.5, 7.7], barista: [4.9, 2.5], cashier: [2.75, 5.35], cleaner: [8.4, 13.6]};
+function join(k, walkIn) { // make the person and start their day
+  const w = staff[k] = person({look: me$.crew[k].look, s: 1.05}); Object.assign(w, {k, busy: '', lx: 0, lz: 0}); if (k == 'cleaner') mopFor(w); w.g.visible = !walkIn && helps(k); if (w.g.visible) { w.g.position.set(HOME[k][0], 0, HOME[k][1]); } if (helps(k)) w.run = shift(w);
+}
+function teamStep() {
+  for (const w of team()) { if (!w.run && helps(w.k)) w.run = shift(w); if (!w.run) continue; w.run.next(); pose(w);
+    if (w.mop) { const y = !w.item && w.anim != 'wash'; w.mop.visible = y; const m = w.anim == 'wipe' ? Math.sin(w.t * 6) * .22 : 0; w.mop.position.set(.36 + m * .5, w.speed ? .1 : 0, .55 + Math.abs(m) * .3); w.mop.rotation.set(-.2, 0, .1 + m * .5); } }
+}
+const using = k => (busy == k && me.anim == 'make') || team().some(w => w.busy == k && w.anim == 'make'), inUse = k => busy == k || team().some(w => w.busy == k);
 
 /* ---------- customers ---------- */
 const tray = new T.Group(); tray.position.set(5.1, Y + .07, 6.8); S.add(tray);
@@ -829,19 +946,24 @@ function feel(c) { // which bubble someone shows: order, waiting, happy or impat
   c.mood = !c.run || c.leaving || !(c.ready || c.taken) ? '' : c.served ? 'happy' : !c.made && c.patience < .3 && now - c.workT > .6 ? 'angry' : c.taken || c.asked ? 'waiting' : 'order';
   if (c.mood) pop(c, c.heartT > now ? 'heart' : c.mood == 'waiting' ? c.want : c.mood, .3);
 }
+function* sitDown(c) {
+  const s = c.seat, [tx, tz] = TABLES[s.t], d = Math.hypot(s.x - tx, s.z - tz), nx = (s.x - tx) / d, nz = (s.z - tz) / d;
+      const side = [[s.x + nz * .9, s.z + nx * .9], [s.x - nz * .9, s.z - nx * .9]].filter(p => !wall(...p))[0] || [s.x + nx * .9, s.z + nz * .9];
+      c.side = side; yield* walk(c, ...side); yield* hop(c, s.x, s.z, 1, s.ry); c.seated = 1; act(c, 'wait');
+}
 function* life(c, seat) {
   { const i = folk.indexOf(c); me$.v[i]++; Object.assign(c, {since: now, took: 0, workT: -9, p0: 0, mood: '', heartT: 0}); }
-  c.g.visible = true; Object.assign(c, {taken: 0, served: 0, ready: 0, seated: 0, made: 0, asked: 0, prog: 0, atPick: 0, seat: null, sit: 0, pack: null}); hold(c);
+  c.g.visible = true; Object.assign(c, {taken: 0, served: 0, ready: 0, seated: 0, made: 0, asked: 0, prog: 0, atPick: 0, table: 0, tap: 0, by: null, plate: null, seat: null, sit: 0, pack: null}); hold(c);
   if (seat) { c.seat = seat; seat.who = c; c.want = c.kind = 'latte'; c.g.position.set(seat.x, 0, seat.z); c.ry = c.g.rotation.y = seat.ry; c.sit = c.seated = 1; seat.dish.add(ware('latte')); }
   else {
-    { const f = WHO[folk.indexOf(c)][1]; c.want = me$.sp && onMenu(me$.sp) && Math.random() < .35 ? me$.sp : onMenu(f) && Math.random() < .4 ? f : rnd(Object.keys(ITEM).filter(onMenu)); } c.wantSeat = Math.random() < .7; line.push(c);
+    { const f = WHO[folk.indexOf(c)][1]; c.want = me$.sp && onMenu(me$.sp) && Math.random() < .35 ? me$.sp : onMenu(f) && Math.random() < .4 ? f : rnd(Object.keys(ITEM).filter(onMenu)); } c.wantSeat = Math.random() < .7;
+    { const s = helps('waiter') && Math.random() < .75 && seats.find(s => !s.who && !s.dirty); if (s) { c.table = 1; c.seat = s; s.who = c; } else line.push(c); } // with a waiter around, some guests sit down first
     c.g.position.set(-.85, 0, 11.7); c.ry = c.g.rotation.y = PI / 2; act(c, 'idle'); while (doorA < .75) yield; yield* go(c, [[1, 11.7]], 2.4);
-    while (!c.taken) { const i = line.indexOf(c); yield* walk(c, ...Q[i], PI); if (c.taken) break; act(c, 'wait'); c.ready = 1; yield; }
+    if (c.table) { yield* sitDown(c); c.ready = 1; }
+    while (!c.taken) { if (c.table) { yield; continue; } const i = line.indexOf(c); yield* walk(c, ...Q[i], PI); if (c.taken) break; act(c, 'wait'); c.ready = 1; yield; }
     pop(c, c.want, 2.5); act(c, 'idle');
     if (c.seat) {
-      const s = c.seat, [tx, tz] = TABLES[s.t], d = Math.hypot(s.x - tx, s.z - tz), nx = (s.x - tx) / d, nz = (s.z - tz) / d;
-      const side = [[s.x + nz * .9, s.z + nx * .9], [s.x - nz * .9, s.z - nx * .9]].filter(p => !wall(...p))[0] || [s.x + nx * .9, s.z + nz * .9];
-      c.side = side; yield* walk(c, ...side); yield* hop(c, s.x, s.z, 1, s.ry); c.seated = 1; act(c, 'wait'); while (!c.served) { pop(c, c.want, .5); yield; } pop(c, 'heart', 2);
+      if (!c.table) yield* sitDown(c); while (!c.served) { pop(c, c.want, .5); yield; } pop(c, 'heart', 2);
     } else {
       let i = [0, 1, 2, 3].find(i => !picks[i]) ?? 3; picks[i] = c; yield* walk(c, ...PICK[i], PI); c.atPick = 1; act(c, 'wait'); while (!c.served) { pop(c, c.want, .5); yield; }
       act(c, 'give'); yield* wait(.6); if (c.pack) tray.remove(c.pack); if (picks[i] == c) picks[i] = null; hold(c, c.kind); pop(c, 'heart', 2.4); act(c, 'idle'); yield* wait(.4);
@@ -852,6 +974,7 @@ function* life(c, seat) {
     for (let n = 0; n < 3; n++) { s.dish.clear(); hold(c, k); c.carry = 0; act(c, 'sip'); yield* wait(2.86); hold(c); s.dish.add(ware(k)); act(c, 'wait'); yield* wait(1 + Math.random() * 1.5); }
     s.dirty = k; act(c, 'idle'); const i = cell(s.x, s.z), q = c.side || [(i % N + .5) * U, ((i / N | 0) + .5) * U]; yield* hop(c, ...q, 0); s.who = null; c.side = null; c.seated = 0;
   }
+  if (Math.random() < .28) litterAt(c.g.position.x + Math.random() * .8 - .4, c.g.position.z + Math.random() * .8 - .4);
   yield* walk(c, 2.6, 12); c.leaving = 1; act(c, 'wave'); c.ry = PI / 3; yield* wait(1); act(c, 'idle'); while (doorA < .75) yield; yield* go(c, [[1, 11.8], [-.95, 11.7]], 2.4); c.leaving = 0; c.g.visible = false; c.run = null; hold(c);
 }
 function* hop(c, x, z, sit, ry) { const a = c.g.position.x, b = c.g.position.z, s0 = c.sit; for (let u = 0; u < 1;) { u = Math.min(1, u + dt * 2.6); c.g.position.x = a + (x - a) * u; c.g.position.z = b + (z - b) * u; c.sit = s0 + (sit - s0) * u + Math.sin(u * PI) * .35; if (ry != null) c.ry = ry; yield; } c.sit = sit; }
@@ -879,18 +1002,18 @@ function step(d) {
   if (job) { if (job.next().done) { job = null; jobKey = ''; } } else say((noteT -= dt) > 0 ? note : hint());
   autopilot();
   if (job && noteT > 0) { noteT -= dt; say(note); }
-  next -= dt; if (next < 0) { if (line.length < 3 && me$.min < LAST) { const c = rnd(folk.filter(c => !c.run)); if (c) c.run = life(c); } next = (8.5 - me$.lvl * .55) * (me$.lights ? .8 : 1) * (1.4 - me$.rep * .1) * (.7 + Math.random() * .6) * (1 + Math.max(0, 1 - now / 60)); }
+  next -= dt; if (next < 0) { if (line.length < 3 && folk.filter(c => wantsToOrder(c)).length < 5 && me$.min < LAST) { const c = rnd(folk.filter(c => !c.run)); if (c) c.run = life(c); } next = (8.5 - me$.lvl * .55) * (me$.lights ? .8 : 1) * (1.4 - me$.rep * .1) * (.7 + Math.random() * .6) * (1 + Math.max(0, 1 - now / 60)); }
   for (const c of folk) if (c.run) { c.run.next(); feel(c); pose(c); }
   bubMat.angry.rotation = calm ? 0 : Math.sin(now * 9) * .07 * Math.max(0, Math.sin(now * 2.2)); // a small huff now and then
-  pose(me);
+  pose(me); teamStep();
   if (cat) { catRun.next(); const w = cat.speed > 0; cat.ph += dt * (w ? 13 : 2); const s = Math.sin(cat.ph); cat.legs.forEach((l, i) => { l.rotation.x = w ? (i % 3 ? s : -s) * .6 : 0; l.visible = !cat.nap; }); cat.b.position.y = damp(cat.b.position.y, cat.nap ? -.13 : w ? Math.abs(s) * .04 : 0, 8); cat.b.scale.set(cat.nap ? 1.2 : 1, 1 + (cat.nap ? s * .03 : 0), cat.nap ? .82 : 1); cat.head.position.y = damp(cat.head.position.y, cat.nap ? .4 : .56, 6); cat.head.rotation.x = damp(cat.head.rotation.x, cat.nap ? .35 : 0, 6); cat.tail.rotation.z = s * .3; cat.tail.rotation.x = damp(cat.tail.rotation.x, cat.nap ? -1.2 : 0, 5); let d = (cat.ry - cat.g.rotation.y) % (2 * PI); if (d > PI) d -= 2 * PI; if (d < -PI) d += 2 * PI; cat.g.rotation.y += d * (1 - Math.exp(-9 * dt)); cat.speed = 0; }
-  const near = folk.some(c => c.run && c.g.visible && (c.leaving || (c.g.position.x < 2.6 && !c.taken && c.g.position.z > 11)));
+  const near = folk.some(c => c.run && c.g.visible && (c.leaving || (c.g.position.x < 2.6 && !c.taken && c.g.position.z > 11))) || team().some(w => w.door);
   doorHold = near ? .5 : doorHold - dt; // stays open a moment, then swings shut
   { const open = doorHold > 0 ? 1 : 0, k = open ? 4.6 : 2.8, n = Math.ceil(dt * 60), h = dt / n; for (let i = 0; i < n; i++) { doorV += (k * k * (open - doorA) - 2 * k * doorV) * h; doorA += doorV * h; } } // speeds up and slows down gently
   door.rotation.y = doorA * 1.45; sign.rotation.x = Math.sin(now * 2.2) * .05 + Math.sin(now * 5) * .05 * Math.min(1, Math.abs(doorV));
   sway.forEach((l, i) => { l.rotation.z = Math.sin(now * 1.3 + i) * .06; l.rotation.x = Math.cos(now * 1.1 + i * 2) * .05; });
-  for (const k in rig) { const b = busy == k && me.anim == 'make'; rig[k].rotation.z = b ? Math.sin(now * 50) * (k == 'blender' ? .03 : k == 'pastry' ? 0 : .008) : 0; }
-  if ((sT -= dt) < 0) { const hot = busy == 'espresso' || busy == 'oven' || busy == 'sink'; sT = hot ? .1 : .5; if (busy == 'oven') puff(1.2, 2.9, 2.3); else if (busy == 'sink') puff(.75, 1.85, 3.9, .7); else puff(3.9 + (Math.random() > .5 ? .7 : 0), 2.15, 1, busy == 'espresso' ? 1.3 : .7); for (const s of seats) if (s.who?.served && s.dish.children.length && (s.who.want == 'latte' || s.who.want == 'cocoa')) puff(s.dish.position.x, 1.75, s.dish.position.z, .45); }
+  for (const k in rig) { const b = using(k); rig[k].rotation.z = b ? Math.sin(now * 50) * (k == 'blender' ? .03 : k == 'pastry' ? 0 : .008) : 0; }
+  if ((sT -= dt) < 0) { const hot = inUse('espresso') || inUse('oven') || inUse('sink'); sT = hot ? .1 : .5; if (inUse('oven')) puff(1.2, 2.9, 2.3); else if (inUse('sink')) puff(.75, 1.85, 3.9, .7); else puff(3.9 + (Math.random() > .5 ? .7 : 0), 2.15, 1, inUse('espresso') ? 1.3 : .7); for (const s of seats) if (s.who?.served && s.dish.children.length && (['latte', 'cocoa', 'tea'].includes(s.who.want))) puff(s.dish.position.x, 1.75, s.dish.position.z, .45); }
   drift();
   if (ring.t < 1) { ring.t += dt * 1.8; ring.scale.setScalar(.5 + ring.t * .6); ring.material.opacity = 1 - ring.t; ring.visible = ring.t < 1; }
 }
@@ -935,7 +1058,7 @@ function frame(snap) {
   const side = w > h * 1.15, a = $('top').offsetHeight * (side ? .6 : .95), pw = side && panel ? $('book').offsetWidth + 14 : 0, b = side ? h * .13 : panel ? $('book').offsetHeight + 100 : 110, room = Math.max(120, h - a - b); // keep the cafe clear of the readouts and the tools
   const v = Math.max(10.7 * h / room, 12.3 * h / (w - pw)) / zv, sh = show ? 0 : (a - b) / h * v; cam.top = v + sh; cam.bottom = -v + sh; { const q = v * w / h, sx = pw / h * v; cam.left = sx - q; cam.right = sx + q; }
   bubW = Math.min(2.3, Math.max(1.4, 50 * 2 * v / h));
-  spread(snap); cam.position.copy(look).add(eye); cam.lookAt(look); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); r.render(S, cam);
+  spread(snap); cam.position.copy(look).addScaledVector(eye, 2.6); cam.lookAt(look); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); r.render(S, cam);
 }
 const size = () => { r.setSize(view.clientWidth || 1, view.clientHeight || 1, false); frame(); };
 const ro = new ResizeObserver(size); ro.observe(view);
@@ -944,7 +1067,7 @@ const ro = new ResizeObserver(size); ro.observe(view);
 const ray = new T.Raycaster(), ground = new T.Plane(new T.Vector3(0, 1, 0), 0);
 function tapStation(k) {
   if (k == 'till') return ask('till'); if (k == 'sink') return ask('clean'); if (rig[k]) return ask('make', k); if (k == 'pickup') return ask('serve');
-  const t = +k[1]; if (hands.some(c => c.seat?.t == t)) return ask('serve', k); if (seats.some(s => s.t == t && s.dirty)) return ask('clean', t); ask('serve');
+  const t = +k[1]; if (hands.some(c => c.seat?.t == t)) return ask('serve', k); if (seats.some(s => s.t == t && s.dirty)) return ask('clean', t); if (onPass(c => c.seat?.t == t).length) return ask('serve', k); ask('serve');
 }
 /* drag to look around, pinch or scroll to zoom; pinch all the way out to see everything */
 let dragged = false;
@@ -974,6 +1097,7 @@ r.domElement.addEventListener('click', e => {
   if (bub) return profile(bub);
   const who = folk.filter(c => c.run && ray.ray.distanceToPoint(new T.Vector3(c.g.position.x, 1.4 + c.sit * .4, c.g.position.z)) < .65)[0];
   if (who) return who.mood ? profile(who) : tapFolk(who);
+  { const l = litter.find(l => ray.ray.distanceToPoint(new T.Vector3(l.x, .1, l.z)) < .55); if (l) return ask('litter', l); }
   const h = ray.intersectObjects(hits.children)[0]; if (h) return tapStation(h.object.k);
   const p = ray.ray.intersectPlane(ground, new T.Vector3());
   if (p && p.x > 0 && p.z > 0 && p.x < 16 && p.z < 16) { const i = cell(p.x, p.z), x = (i % N + .5) * U, z = ((i / N | 0) + .5) * U; if (!job || jobKey == 'stroll') { ring.position.set(x, .04, z); ring.t = 0; } ask('stroll', x, z); }
@@ -991,11 +1115,11 @@ pick: v('<path d="M6 24h36l-3 18H9z" fill="#c98a54"/><path d="M4 20h40v7H4z" fil
 let tab = 'orders'; const tix = new Map();
 const put = (e, t) => { if (e.textContent != t) e.textContent = t; };
 function orderPage() { // one line per customer; tapping it is the same as tapping their bubble
-  const now = folk.filter(c => c.run && !c.served && !c.leaving && (c.taken || line.includes(c)));
+  const now = folk.filter(c => c.run && !c.served && !c.leaving && (c.taken || wantsToOrder(c)));
   for (const [c, b] of tix) if (!now.includes(c)) { b.remove(); tix.delete(c); }
   for (const c of now) {
     let b = tix.get(c); if (!b) { b = document.createElement('button'); b.className = 'ln'; b.innerHTML = `<span class="ring"><img alt="" src="${foodPic[c.want]}"></span><span><strong>${ITEM[c.want].n}</strong><small></small></span><span class="go"></span>`; b.onclick = () => { tapFolk(c); badges(); }; tix.set(c, b); $('olist').append(b); }
-    const place = c.seat ? 'table ' + (c.seat.t + 1) : 'the counter', busyNow = c.prog > 0 && !c.made; let [act, text] = c.made ? ['Serve', 'Ready for ' + place] : busyNow ? ['Making', c.prog > .75 ? 'Nearly done' : c.taken ? 'For ' + place : 'Taking the order'] : c.asked ? ['Next', 'Coming up soon'] : ['Make', c.ready ? 'Waiting at the till' : 'Just came in']; const go = b.lastChild;
+    const place = c.seat ? 'table ' + (c.seat.t + 1) : 'the counter', busyNow = c.prog > 0 && !c.made; let [act, text] = c.made ? ['Serve', 'Ready for ' + place] : busyNow ? ['Making', c.prog > .75 ? 'Nearly done' : c.taken ? 'For ' + place : 'Taking the order'] : c.asked ? ['Next', 'Coming up soon'] : ['Make', c.table ? 'Sitting at ' + place : c.ready ? 'Waiting at the till' : 'Just came in']; const go = b.lastChild;
     if (c.mood == 'angry') text = 'Getting impatient'; put(go, act); go.className = 'go' + (c.made ? ' g' : c.asked || c.prog ? ' w' : ''); put(b.children[1].lastChild, text); b.firstChild.style.setProperty('--p', c.made ? 100 : Math.round((c.prog || 0) * 100));
   }
   $('onone').hidden = tix.size > 0;
@@ -1014,11 +1138,15 @@ const autoLook = () => { for (const k in AUTO) $(k).setAttribute('aria-checked',
 for (const k in AUTO) $(k).onclick = () => { me$[k] = me$[k] ? 0 : 1; save(); autoLook(); tuck(); if (me$[k] && !on) toggle(); };
 function autopilot() { // your own taps always go first
   if (job || todo.length) return;
-  const waiting = me$.am && hands.length < 6 ? [...orders, ...line].filter(c => !c.made && (c.taken || c.ready)) : [], messy = seats.filter(s => s.dirty).length;
-  if (me$.as && hands.length && (!waiting.length || hands.length > 1)) return ask('serve');
+  const waiting = me$.am && hands.length < 6 ? myOrders() : [], messy = helps('waiter') || helps('cleaner') ? 0 : seats.filter(s => s.dirty && !s.by).length, mine = c => !helps(c.seat ? 'waiter' : 'cashier');
+  if (hands.length && (!waiting.length || hands.length > 1)) { if (hands.some(c => !mine(c))) return ask('drop'); if (me$.as) return ask('serve'); }
+  if (me$.as && !hands.length && onPass(mine).length && (!waiting.length || onPass(mine).length > 1)) return ask('serve');
   if (me$.ac && messy && !hands.length && (!waiting.length || messy > 2)) return ask('clean');
-  if (waiting.length) { const c = waiting[0]; if (c.asked == 2) c.asked = 1; ask('order', c); }
+  const l = me$.ac && !helps('cleaner') && !hands.length && litter.find(l => !l.by); if (l && (!waiting.length || (litter.length > 2 && waiting.length < 3))) return ask('litter', l);
+  if (waiting.length) { const c = waiting[0]; if (c.asked == 2) c.asked = 1; return ask('order', c); }
 }
+const myOrders = () => [...orders, ...[...line, ...folk.filter(c => c.table && wantsToOrder(c))].filter(c => c.ready && !helps(c.table ? 'waiter' : 'cashier')).sort((a, b) => a.since - b.since)].filter(c => !c.made && !c.by && (!c.taken || !(helps('barista') && DRINKS(c))));
+const needsMe = () => myOrders().length || onPass(c => !helps(c.seat ? 'waiter' : 'cashier')).length || (!helps('waiter') && !helps('cleaner') && seats.some(s => s.dirty)) || (!helps('cleaner') && litter.length);
 function badges() { orderPage(); shopPage(); cleanPage(); DRAW[panel]?.(); put($('t-orders').lastChild, tix.size || ''); put($('t-clean').lastChild, dirty().length || ''); put($('k-shop').lastChild, deals() || ''); put($('k-goals').lastChild, claimable() || ''); document.body.classList.toggle('showing', !!show); vitals(); }
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches; let on = !calm;
 const label = () => { $('pause').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${on ? 'M5 3h5v18H5zM14 3h5v18h-5z' : 'M6 3l15 9-15 9z'}"/></svg>`; $('pause').setAttribute('aria-label', on ? 'Pause' : 'Play'); $('pause').classList.toggle('on', !on); };
@@ -1081,7 +1209,7 @@ function specialty() {
   draw();
 }
 function bump() { me$.fill++; let up = false; if (STEPS[me$.lvl - 1] && me$.fill >= STEPS[me$.lvl - 1]) { me$.fill = 0; me$.lvl++; up = true; } save(); hud(); return up; }
-const NEWS = {2: ['New on the menu: Hot cocoa', 'Level 3 machines are open'], 3: ['New to buy: Third table', 'Level 4 machines are open'], 4: ['New on the menu: Cake', 'More customers come by'], 5: ['New to buy: Fairy lights', 'The secret final looks are open'], 6: ['New to buy: Cafe cat', 'Your cafe is the talk of the town']};
+const NEWS = {2: ['New on the menu: Hot cocoa', 'Level 3 machines are open'], 3: ['New on the menu: Caramel latte', 'New to buy: Third table', 'Level 4 machines are open'], 4: ['New on the menu: Cake', 'More customers come by'], 5: ['New to buy: Fairy lights', 'The secret final looks are open'], 6: ['New to buy: Cafe cat', 'Your cafe is the talk of the town']};
 function levelUp() { pendingUp = false; drawMenu(); openBox(`<div class="conf" aria-hidden="true">${Array.from({length: 26}, (_, i) => `<i style="left:${i * 37 % 100}%;animation-delay:${i % 9 * .12}s;background:${['#ec8f98', '#f3b93f', '#6fae6a', '#6f98c9'][i % 4]}"></i>`).join('')}</div><b class="num">${me$.lvl}</b><h2>Cafe level ${me$.lvl}</h2><p>Your cafe is getting popular.</p><div class="news">${NEWS[me$.lvl].join('<br>')}</div><button id="ok" class="big">Keep serving</button>`, 'card'); $('ok').onclick = shut; }
 function shut() { seen = null; if (box.open) box.close(); badges(); if (!on) frame(1); }
 box.addEventListener('cancel', e => { if (box.classList.contains('must')) e.preventDefault(); });
@@ -1193,14 +1321,14 @@ const placed = [], walkOK = (x, z) => x > 0 && z > 0 && x < 16 && z < 16 && !gri
 function reach() { // everywhere the barista and the customers can still walk to from the door
   const seen = new Uint8Array(N * N), q = [cell(1, 11.7)]; seen[q[0]] = 1; while (q.length) { const i = q.pop(), x = i % N; for (const [j, k] of [[i - 1, x > 0], [i + 1, x < N - 1], [i - N, i >= N], [i + N, i < N * (N - 1)]]) if (k && !grid[j] && !seen[j]) { seen[j] = 1; q.push(j); } } return (x, z) => walkOK(x, z) && seen[(z / U | 0) * N + (x / U | 0)];
 }
-const spots = () => [[[1, 11.7]], [[2.6, 12]], ...Object.keys(ST).filter(k => k != 't2' || me$.table).map(k => [[ST[k][1], ST[k][2]]]), ...PICK.map(p => [p]), ...Q.map(p => [p]), ...seats.map(s => { const [a, b] = TABLES[s.t], d = Math.hypot(s.x - a, s.z - b), x = (s.x - a) / d, z = (s.z - b) / d; return [[s.x + z * .9, s.z + x * .9], [s.x - z * .9, s.z - x * .9]]; })];
+const spots = () => [[[1, 11.7]], [[2.6, 12]], [[3.95, 8]], [[3.95, 5.35]], ...Object.keys(ST).filter(k => k != 't2' || me$.table).map(k => [[ST[k][1], ST[k][2]]]), ...PICK.map(p => [p]), ...Q.map(p => [p]), ...seats.map(s => { const [a, b] = TABLES[s.t], d = Math.hypot(s.x - a, s.z - b), x = (s.x - a) / d, z = (s.z - b) / d; return [[s.x + z * .9, s.z + x * .9], [s.x - z * .9, s.z - x * .9]]; })];
 function setDown(k, x, z) { const g = new T.Group(); g.position.set(x, 0, z); within(g, DECOR[k][3]); bake(g); S.add(g); const p = {k, x, z, g, r: DECOR[k][2] ? [x, z, DECOR[k][2]] : null}; if (p.r) { rounds.push(p.r); survey(); } placed.push(p); return p; }
 function pickUp(p) { S.remove(p.g); p.g.traverse(o => o.geometry?.dispose()); placed.splice(placed.indexOf(p), 1); if (p.r) { rounds.splice(rounds.indexOf(p.r), 1); survey(); } }
 function putDecor(k, x, z, people = 1) { // returns why not, or nothing when it worked
   const solid = DECOR[k][2]; if (placed.length > 23) return 'Your cafe is full. Pick something up first';
   if (solid ? !walkOK(x, z) : x < 1.3 || z < 1.3 || x > 14.7 || z > 14.7) return 'There is no room there';
   if (placed.some(p => !!p.r == !!solid && Math.hypot(p.x - x, p.z - z) < (solid ? .9 : 1.6))) return 'Something is already there';
-  if (solid && people && [me, ...folk.filter(c => c.run)].some(c => Math.hypot(c.g.position.x - x, c.g.position.z - z) < 1)) return 'Someone is standing there';
+  if (solid && people && [me, ...team().filter(w => w.g.visible), ...folk.filter(c => c.run)].some(c => Math.hypot(c.g.position.x - x, c.g.position.z - z) < 1)) return 'Someone is standing there';
   const had = spots().map(l => l.filter(p => walkOK(...p))), p = setDown(k, x, z); if (!solid) return; const can = reach();
   if (had.some(l => l.length && !l.some(q => can(...q)))) { pickUp(p); return 'That would block the way'; }
 }
@@ -1208,6 +1336,7 @@ for (const [k, x, z] of me$.dec) if (putDecor(k, x, z, 0)) me$.own[k] = (me$.own
 const keep = () => { me$.dec = placed.map(p => [p.k, p.x, p.z]); save(); };
 
 me$.dec = placed.map(p => [p.k, p.x, p.z]);
+for (const k in me$.crew) join(k);
 hud();
 step(1 / 30);
 /* ---------- the My look screen ---------- */
@@ -1222,8 +1351,8 @@ function drawDoll() { const w = view.clientWidth || 1, h = view.clientHeight || 
 const VIEWS = {hair: [0, 1.62, 1.12, -.5], face: [0, 1.56, .76, 0], top: [0, .84, .72, .3], pants: [0, .42, .6, .3], shoes: [0, .22, .42, .6], head: [0, 1.95, 1.3, .3]};
 const tileCache = new Map();
 function tilePic(k, v) { // a small picture of my character trying it on
-  const id = JSON.stringify([k, {...me$.look, [k]: v}]); if (tileCache.has(id)) return tileCache.get(id);
-  const look = {...me$.look, [k]: v}; if (k == 'top' || k == 'pants') look.apron = 0; if (k == 'pants' && ['smock', 'dress', 'overalls'].includes(look.top)) look.top = 'tee'; if (k == 'hair') look.head = 'none';
+  const id = JSON.stringify([k, {...W.look, [k]: v}]); if (tileCache.has(id)) return tileCache.get(id);
+  const look = {...W.look, [k]: v}; if (k == 'top' || k == 'pants') look.apron = 0; if (k == 'pants' && ['smock', 'dress', 'overalls'].includes(look.top)) look.top = 'tee'; if (k == 'hair') look.head = 'none';
   const c = person({look, s: 1}); c.bub.visible = c.over.visible = false; S.remove(c.g); D.add(c.g); doll.g.visible = false; const [x, y, half, ry] = VIEWS[k]; c.g.rotation.y = ry; c.arms.forEach((m, i) => m.rotation.z = i ? .28 : -.28);
   const pr = r.getPixelRatio(); r.setPixelRatio(1); r.setSize(176, 176, false); shoot(176, 176, x, y, half); const u = r.domElement.toDataURL('image/jpeg', .9);
   r.setPixelRatio(pr); r.setSize(view.clientWidth || 1, view.clientHeight || 1, false); D.remove(c.g); doll.g.visible = true; c.g.traverse(o => { if (o.isMesh && o.geometry != faceGeo && o.geometry != flat) o.geometry.dispose(); });
@@ -1232,9 +1361,9 @@ function tilePic(k, v) { // a small picture of my character trying it on
 function fillTiles() { // two pictures at a time, so the screen never stutters
   const end = performance.now() + 14; let did = false; while (tiles.length && performance.now() < end) { const [img, k, v] = tiles.shift(); if (img.isConnected) { img.src = tilePic(k, v); did = true; } } if (did) drawDoll();
 }
-const swatches = (key, list, name) => `<div class="dyes" role="group" aria-label="${name}"><span>${name}</span>${list.map(c => `<button class="dye" data-c="${key}" data-v="${c}" style="--c:${c}" aria-label="${name} ${c}" aria-pressed="${me$.look[key] == c}"></button>`).join('')}<label class="dye any${list.includes(me$.look[key]) ? '' : ' own'}" style="--c:${me$.look[key]}"><input type="color" data-c="${key}" value="${me$.look[key]}" aria-label="${name}, any color"></label></div>`;
+const swatches = (key, list, name) => `<div class="dyes" role="group" aria-label="${name}"><span>${name}</span>${list.map(c => `<button class="dye" data-c="${key}" data-v="${c}" style="--c:${c}" aria-label="${name} ${c}" aria-pressed="${W.look[key] == c}"></button>`).join('')}<label class="dye any${list.includes(W.look[key]) ? '' : ' own'}" style="--c:${W.look[key]}"><input type="color" data-c="${key}" value="${W.look[key]}" aria-label="${name}, any color"></label></div>`;
 function lookPage(fresh) {
-  const [title, list, dye] = WEAR[part], L = me$.look, sc = $('wear').scrollTop, xs = [...document.querySelectorAll('.dyes')].map(e => e.scrollLeft), had = document.activeElement?.dataset, hid = part == 'pants' && ['smock', 'dress'].includes(L.top), over = part == 'pants' && L.top == 'overalls';
+  const [title, list, dye] = WEAR[part], L = W.look, sc = $('wear').scrollTop, xs = [...document.querySelectorAll('.dyes')].map(e => e.scrollLeft), had = document.activeElement?.dataset, hid = part == 'pants' && ['smock', 'dress'].includes(L.top), over = part == 'pants' && L.top == 'overalls';
   for (const k in WEAR) $('w-' + k).setAttribute('aria-pressed', k == part);
   $('undo').disabled = !was.length;
   const names = {hairC: 'Hair color', skin: 'Skin', topC: 'Color', pantsC: 'Color', shoesC: 'Color', headC: 'Color'};
@@ -1247,21 +1376,22 @@ function lookPage(fresh) {
   if (had?.v) document.querySelector(`#wear [data-v="${had.v}"]${had.c ? `[data-c="${had.c}"]` : ''}`)?.focus({preventScroll: true});
 }
 const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+let W = me$; // whose clothes: you or someone on the team
 function putOn(change, back) { // wear it straight away, and remember it
-  if (JSON.stringify(goodLook({...me$.look, ...change})) == JSON.stringify(me$.look)) return;
-  if (!back) { was.push(me$.look); if (was.length > 40) was.shift(); } me$.look = goodLook({...me$.look, ...change}); save(); redress(doll, me$.look); lookPage();
+  if (JSON.stringify(goodLook({...W.look, ...change})) == JSON.stringify(W.look)) return;
+  if (!back) { was.push(W.look); if (was.length > 40) was.shift(); } W.look = goodLook({...W.look, ...change}); save(); redress(doll, W.look); lookPage();
   if (!calm && ('top' in change || 'shoes' in change || 'pants' in change)) spin = .35;
 }
 $('wnav').innerHTML = Object.keys(WEAR).map(k => `<button id="w-${k}">${WEAR[k][0]}</button>`).join('');
 for (const k in WEAR) $('w-' + k).onclick = () => { part = k; lookPage(1); };
-$('wear').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.id == 'apron') return putOn({apron: me$.look.apron ? 0 : 1}), $('apron').focus({preventScroll: true}); if (b.dataset.k == 'pants' && ['smock', 'dress', 'overalls'].includes(me$.look.top)) putOn({pants: b.dataset.v, top: 'tee'}); else if (b.dataset.k) putOn({[b.dataset.k]: b.dataset.v}); else if (b.dataset.c) putOn({[b.dataset.c]: b.dataset.v}); });
+$('wear').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.id == 'apron') return putOn({apron: W.look.apron ? 0 : 1}), $('apron').focus({preventScroll: true}); if (b.dataset.k == 'pants' && ['smock', 'dress', 'overalls'].includes(W.look.top)) putOn({pants: b.dataset.v, top: 'tee'}); else if (b.dataset.k) putOn({[b.dataset.k]: b.dataset.v}); else if (b.dataset.c) putOn({[b.dataset.c]: b.dataset.v}); });
 $('wear').addEventListener('change', e => { if (e.target.type == 'color') putOn({[e.target.dataset.c]: e.target.value}); });
 $('undo').onclick = () => { if (was.length) putOn(was.pop(), 1); };
 $('mix').onclick = () => { const q = {}, cloth = () => rnd(DYE.cloth); for (const k in WEAR) q[k] = rnd(Object.keys(WEAR[k][1])); if (Math.random() < .6) q.face = 'none'; Object.assign(q, {hairC: rnd(DYE.hairC), topC: cloth(), pantsC: cloth(), shoesC: cloth(), headC: cloth(), apronC: cloth(), apron: Math.random() < .5 ? 1 : 0}); putOn(q); };
 function dressUp(open) {
-  dressing = open; document.body.classList.toggle('dress', open); $('book').inert = open;
-  if (open) { D.environment = S.environment; D.environmentIntensity = .5; was = []; part = 'hair'; spin = .35; doll.g.rotation.y = doll.ry = spin; redress(doll, me$.look); lookPage(1); $('done').focus({preventScroll: true}); }
-  else { tiles = []; redress(me, me$.look); badges(); $('k-staff').focus({preventScroll: true}); }
+  dressing = open; document.body.classList.toggle('dress', open); document.body.classList.toggle('crewed', open && W != me$); $('look').setAttribute('aria-label', W == me$ ? 'My look' : 'The look of ' + W.name); if (open && W != me$) $('nick').value = W.name; $('book').inert = open;
+  if (open) { D.environment = S.environment; D.environmentIntensity = .5; was = []; part = 'hair'; spin = .35; doll.g.rotation.y = doll.ry = spin; redress(doll, W.look); lookPage(1); $('done').focus({preventScroll: true}); }
+  else { tiles = []; const k = Object.keys(CREW).find(k => me$.crew[k] == W), f = k ? staff[k] : me; if (f.mop) f.mop.removeFromParent(); redress(f, W.look); if (f.mop) f.g.add(f.mop); W = me$; badges(); $('k-staff').focus({preventScroll: true}); }
   size();
 }
 $('done').onclick = () => dressUp(false); addEventListener('keydown', e => { if (e.key == 'Escape' && dressing) dressUp(false); });
@@ -1285,7 +1415,7 @@ function drawProfile() {
   if (sig != seenSig) { const first = !seenSig; seenSig = sig;
     const html = `<header><img class="face" alt="" src="${portrait(c)}"><div><h2>${w[0]}</h2><p>${w[2]}</p></div><button id="back" aria-label="Close">Close</button></header>
     <p class="mood ${m}"><img alt="" src="${moodPic[m]}"><span><strong>${MOOD[m][0]}</strong>${c.made && !c.served ? 'The order is ready to serve' : MOOD[m][1]}</span></p>
-    <h3>Current order</h3><div class="ord"><img alt="" src="${foodPic[c.want]}"><span><strong>${it.n}</strong><small>${c.taken ? c.seat ? 'For table ' + (c.seat.t + 1) : 'To go' : 'Standing at the till'}</small></span><b class="purse">${coin}${price(c.want)}</b></div>
+    <h3>Current order</h3><div class="ord"><img alt="" src="${foodPic[c.want]}"><span><strong>${it.n}</strong><small>${c.taken ? c.seat ? 'For table ' + (c.seat.t + 1) : 'To go' : c.table ? 'At table ' + (c.seat.t + 1) : 'Standing at the till'}</small></span><b class="purse">${coin}${price(c.want)}</b></div>
     <ol class="steps">${['Ordering', 'Making', 'Ready', 'Eating'].map((t, i) => `<li class="${i + 1 < stage ? 'ok' : i + 1 == stage ? 'now' : ''}">${t}</li>`).join('')}</ol>
     ${c.served ? '' : '<div class="stat"><span>Patience</span><i><b class="o" id="pat"></b></i><strong id="ptip"></strong></div>'}
     <dl><div><dt>Favorite</dt><dd><img alt="" src="${foodPic[w[1]]}">${ITEM[w[1]].n}</dd></div><div><dt>Visits</dt><dd>${visits}</dd></div></dl>
@@ -1297,7 +1427,7 @@ function drawProfile() {
 }
 
 /* ---------- the Midnight glass HUD: tools, panels, shortcuts and tooltips ---------- */
-const TOOLS = {build: ['Build', 'Build mode', 'Decorate your cafe with plants, lamps and rugs'], menu: ['Menu', 'Menu management', 'Choose what you sell and pick a special'], recipes: ['Recipes', 'Recipe book', 'What goes into everything you make'], stock: ['Inventory', 'Inventory', 'Everything you own, ready to place'], staff: ['Staff', 'Staff management', 'Your barista, their look and their duties'], shop: ['Upgrades', 'Cafe upgrades', 'Better machines and extras'], goals: ['Goals', 'Daily objectives', 'Three goals a day, with a reward']};
+const TOOLS = {build: ['Build', 'Build mode', 'Decorate your cafe with plants, lamps and rugs'], menu: ['Menu', 'Menu management', 'Choose what you sell and pick a special'], recipes: ['Recipes', 'Recipe book', 'What goes into everything you make'], stock: ['Inventory', 'Inventory', 'Everything you own, ready to place'], staff: ['Staff', 'Staff management', 'Hire your team and choose who is working'], shop: ['Upgrades', 'Cafe upgrades', 'Better machines and extras'], goals: ['Goals', 'Daily objectives', 'Three goals a day, with a reward']};
 const PANELS = {...Object.fromEntries(Object.entries(TOOLS).filter(([k]) => k != 'build').map(([k, v]) => [k, v[1]])), orders: 'Orders', clean: 'Clean up'}, KEYS = Object.keys(TOOLS), touchy = matchMedia('(hover:none)').matches;
 let brush = 'plant', from = null;
 $('bar').innerHTML = KEYS.map((k, i) => `<button class="slot" id="k-${k}" aria-label="${TOOLS[k][1]}" aria-keyshortcuts="${i + 1}" data-tip="${TOOLS[k][1]}|${TOOLS[k][2]}|${i + 1}">${HI[k]}<span>${TOOLS[k][0]}</span><kbd>${i + 1}</kbd><b></b></button>`).join('');
@@ -1315,7 +1445,7 @@ function tuck() { const all = !!(me$.am && me$.as && me$.ac); document.body.clas
 
 /* panels: each is redrawn only when something on it changes */
 const sigs = {}; function fill(k, html) { if (sigs[k] == html) return; sigs[k] = html; const had = document.activeElement?.id; $('p-' + k).innerHTML = html; if (had && $('p-' + k).querySelector('#' + CSS.escape(had))) $(had).focus({preventScroll: true}); if (!on) frame(1); }
-const FROM = {latte: ['Espresso', 'Warm milk', 'Milk foam'], berry: ['Strawberries', 'Milk', 'Crushed ice'], bun: ['Flour', 'Butter', 'Honey'], donut: ['Sweet dough', 'Chocolate', 'Sprinkles'], cocoa: ['Dark chocolate', 'Warm milk', 'Marshmallows'], cake: ['Sponge cake', 'Fresh cream', 'Strawberries']};
+const FROM = {latte: ['Espresso', 'Warm milk', 'Milk foam'], berry: ['Strawberries', 'Milk', 'Crushed ice'], bun: ['Flour', 'Butter', 'Honey'], donut: ['Sweet dough', 'Chocolate', 'Sprinkles'], cocoa: ['Dark chocolate', 'Warm milk', 'Marshmallows'], tea: ['Green tea', 'Fresh mint', 'Honey'], caramel: ['Espresso', 'Warm milk', 'Caramel sauce', 'Whipped cream'], cake: ['Sponge cake', 'Fresh cream', 'Strawberries']};
 const decoPics = {}; function decoPic(k) { // a small picture of a decoration
   if (decoPics[k]) return decoPics[k]; const g = new T.Group(); within(g, DECOR[k][3]); D.add(g); doll.g.visible = false; D.environment = S.environment; D.environmentIntensity = .5; g.rotation.y = .5;
   const pr = r.getPixelRatio(), H = {plant: [.62, .85], palm: [1.3, 1.45], roses: [.5, .75], lamp: [1.35, 1.5], books: [.75, 1.05], rug: [0, 1.35]}[k]; r.setPixelRatio(1); r.setSize(180, 180, false); shoot(180, 180, 0, ...H); decoPics[k] = r.domElement.toDataURL('image/jpeg', .9);
@@ -1334,7 +1464,7 @@ const DRAW = {
       + '<h3>Machines</h3>' + K.map(k => { const m = me$.m[k]; return `<div class="it"><img alt="" src="${pic(k, m.l, m.l >= 3 && m.a, m.l >= 5 && m.b)}"><span><strong>${LOOKS5[k][m.l - 1]}</strong><small>${m.n.toLocaleString('en')} ${NOUN[k]} served</small>${pips(m.l)}</span></div>`; }).join('')
       + (Object.keys(ONCE).some(k => me$[k]) ? '<h3>Extras</h3>' + Object.keys(ONCE).filter(k => me$[k]).map(k => `<div class="it"><svg viewBox="0 0 54 54" aria-hidden="true">${ART[k]}</svg><span><strong>${ONCE[k][0]}</strong><small>${ONCE[k][1]}</small></span></div>`).join('') : ''));
   },
-  staff() { const h = `${me$.served.toLocaleString('en')} customers served, walking speed ${me$.shoes} of 5`; put($('st-sub'), h); },
+  staff() { crewPage(); },
   goals() {
     fill('goals', '<p class="lead">Three new goals every morning when the cafe opens.</p>' + goals().map((g, i) => { const n = Math.min(g.n, me$.did[g.k] || 0), ok = n >= g.n, got = me$.got[i]; return `<div class="it goalrow"><span><strong>${GOALS[g.k](g.n)}</strong><i class="track"><i style="width:${n / g.n * 100}%"></i></i><small>${n} of ${g.n}</small></span><button class="go ${got ? 'w' : ok ? 'g' : 'w'}" id="gl-${i}" data-gl="${i}" ${ok && !got ? '' : 'disabled'}>${got ? 'Done' : ok ? 'Collect ' + g.gift : coin + g.gift}</button></div>`; }).join(''));
   }
@@ -1347,8 +1477,39 @@ $('pages').addEventListener('click', e => {
   if (gl) { const g = goals()[gl]; if (me$.got[gl] || (me$.did[g.k] || 0) < g.n) return; me$.got[gl] = 1; me$.coins += g.gift; save(); toast(`${g.gift} coins collected`); }
   badges();
 });
-$('t-look').onclick = () => { if (show) return; closePanel(); dressUp(true); };
+$('t-look').onclick = () => { if (show) return; W = me$; closePanel(); dressUp(true); };
 let toastT; function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('in'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('in'), 2600); }
+
+/* the team page: hire, give a break, change a name or a look */
+const facePics = {}; function facePic(look) {
+  const id = JSON.stringify(goodLook(look)); if (facePics[id]) return facePics[id];
+  const c = person({look: goodLook(look), s: 1}); c.bub.visible = c.over.visible = false; S.remove(c.g); D.add(c.g); doll.g.visible = false; c.g.rotation.y = .3; D.environment = S.environment; D.environmentIntensity = .5; c.arms.forEach((m, i) => m.rotation.z = i ? .28 : -.28);
+  const pr = r.getPixelRatio(); r.setPixelRatio(1); r.setSize(300, 366, false); shoot(300, 366, 0, 1.02, 1.36); facePics[id] = r.domElement.toDataURL('image/jpeg', .9);
+  r.setPixelRatio(pr); r.setSize(view.clientWidth || 1, view.clientHeight || 1, false); D.remove(c.g); doll.g.visible = true; c.g.traverse(o => { if (o.isMesh && o.geometry != faceGeo && o.geometry != flat) o.geometry.dispose(); }); return facePics[id];
+}
+let crewSig = '';
+function crewPage() {
+  put($('st-sub'), `${me$.served.toLocaleString('en')} customers served. You fill in wherever nobody is working`); const src = facePic(me$.look); if ($('me-pic').src != src) $('me-pic').src = src;
+  const sig = JSON.stringify([me$.crew, Object.keys(CREW).map(k => me$.coins >= CREW[k].cost)]); if (sig == crewSig) return; crewSig = sig; const had = document.activeElement?.id;
+  const mine = Object.keys(CREW).filter(k => me$.crew[k]), rest = Object.keys(CREW).filter(k => !me$.crew[k]);
+  $('crew').innerHTML = (mine.length ? '<h3>Your team</h3>' + mine.map(k => { const m = me$.crew[k]; return `<div class="it cw ${m.on ? '' : 'off'}"><img alt="" src="${facePic(m.look)}"><span><strong>${m.name}</strong><em>${CREW[k].pick[m.v].role}${m.on ? '' : ', on a break'}</em><small>${CREW[k].does.join('<br>')}</small></span><div class="ctl"><button class="sw" id="on-${k}" data-on="${k}" role="switch" aria-checked="${!!m.on}" aria-label="${m.name} is working"><i></i></button><button class="lk" id="lk-${k}" data-lk="${k}" aria-label="Change the name and look of ${m.name}">Look</button></div></div>`; }).join('') : '')
+    + (rest.length ? '<h3>Looking for work</h3>' + rest.map(k => `<div class="it cw"><img alt="" src="${facePic(CREW[k].pick[0].look)}"><span><strong>${CREW[k].role}</strong><small>${CREW[k].does.join('<br>')}</small></span><button class="go" id="hr-${k}" data-hr="${k}" aria-label="Hire a ${CREW[k].role.toLowerCase()} for ${CREW[k].cost} coins">${coin}${CREW[k].cost}</button></div>`).join('') : '');
+  if (had && $('crew').querySelector('#' + CSS.escape(had))) $(had).focus({preventScroll: true}); if (!on) frame(1);
+}
+$('crew').onclick = e => {
+  const b = e.target.closest('button'); if (!b || show) return; const {on: o, lk, hr} = b.dataset;
+  if (o) { const m = me$.crew[o]; m.on = m.on ? 0 : 1; save(); toast(m.on ? `${m.name} is coming back to work` : `${m.name} finishes up and takes a break`); badges(); }
+  if (lk) { W = me$.crew[lk]; closePanel(); dressUp(true); } if (hr) hireCard(hr, 0);
+};
+function hireCard(k, v) {
+  const q = CREW[k], p = q.pick[v], miss = q.cost - me$.coins;
+  openBox(`<header><button id="back">Close</button><h2>${q.pick[1] ? 'Pick your waiter' : 'Hire a ' + q.role.toLowerCase()}</h2></header><p>You pay once. You can change their name and look later.</p>
+  <div class="two ${q.pick[1] ? '' : 'solo'}">${q.pick.map((c, i) => `<button id="who-${i}" aria-pressed="${i == v}"><img alt="" src="${facePic(c.look)}"><b>${c.name}</b><small>${c.role}</small></button>`).join('')}</div>
+  <p class="job">${q.does.join('. ')}.</p><button id="buy" class="big" ${miss > 0 ? 'disabled' : ''}>${miss > 0 ? `Earn ${miss} more coins` : `Hire ${p.name} ${coin}${q.cost}`}</button>`, 'sheet');
+  $('back').onclick = shut; q.pick.forEach((c, i) => $('who-' + i).onclick = () => { hireCard(k, i); $('who-' + i).focus({preventScroll: true}); });
+  $('buy').onclick = () => { if (me$.crew[k] || me$.coins < q.cost) return; me$.coins -= q.cost; me$.crew[k] = {v, name: p.name, on: 1, look: goodLook(p.look)}; save(); hud(); join(k, 1); shut(); toast(`${p.name} joins your team`); if (!on && !calm) toggle(); };
+}
+$('nick').oninput = () => { if (W != me$) { W.name = goodName($('nick').value, CREW[Object.keys(CREW).find(k => me$.crew[k] == W)].pick[W.v].name); save(); } };
 
 /* build mode: the cafe waits while you decorate */
 const gridM = new T.GridHelper(14, 14, '#ffffff', '#ffffff'); gridM.position.set(8, .035, 8); gridM.material.transparent = true; gridM.material.opacity = .5; gridM.material.depthWrite = false; gridM.visible = false; S.add(gridM);
@@ -1406,5 +1567,5 @@ r.setAnimationLoop(t => {
   if (show) { show.run(d); badges(); frame(); return; }
   if (!on || building || (box.open && !seen)) return; step(d); badges(); drawProfile(); frame();
 });
-window.cafe = {tool, buildMode, buildTap, putDecor, placed, goals, weather, season, heavens, vitals, reach, spots, set brush(k) { brush = k; }, get panel() { return panel; }, get building() { return building; }, get tris() { return r.info.render.triangles; }, cam, profile, drawProfile, WHO, bubMat, ringMat, checkMat, dollYaw(a) { spin = a; }, dressUp, putOn, WEAR, lookPage, dollStep, tuck, get tiles() { return tiles.length; }, get tris() { return r.info.render.triangles; }, set part(k) { part = k; lookPage(1); }, deals, turn, pan, get zoom() { return zoom; }, tapFolk, bubbleAt, step, frame, me, folk, seats, line, orders, hands, todo, ask, state: me$, shop, detail, shut, box, get now() { return now; }, get free() { return grid.filter(c => !c).length * U * U; }, get cam() { return cam; }, get job() { return jobKey; }, get show() { return show; }, get info() { return r.info.render; }, badges, hud};
+window.cafe = {hireNow(k) { if (!me$.crew[k]) { me$.crew[k] = {v: 0, name: CREW[k].pick[0].name, on: 1, look: goodLook(CREW[k].pick[0].look)}; join(k, 1); } }, staff, helps, pass, litter, litterAt, held, needsMe, crewPage, hireCard, facePic, tool, buildMode, buildTap, putDecor, placed, goals, weather, season, heavens, vitals, reach, spots, set brush(k) { brush = k; }, get panel() { return panel; }, get building() { return building; }, get tris() { return r.info.render.triangles; }, cam, profile, drawProfile, WHO, bubMat, ringMat, checkMat, dollYaw(a) { spin = a; }, dressUp, putOn, WEAR, lookPage, dollStep, tuck, get tiles() { return tiles.length; }, get tris() { return r.info.render.triangles; }, set part(k) { part = k; lookPage(1); }, deals, turn, pan, get zoom() { return zoom; }, tapFolk, bubbleAt, step, frame, me, folk, seats, line, orders, hands, todo, ask, state: me$, shop, detail, shut, box, get now() { return now; }, get free() { return grid.filter(c => !c).length * U * U; }, get cam() { return cam; }, get job() { return jobKey; }, get show() { return show; }, get info() { return r.info.render; }, badges, hud};
 </script></body></html>
