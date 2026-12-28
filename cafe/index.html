@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Cozy cafe game</title>
-<meta name="claude:search" content="A cozy isometric 3D cafe game set in a green glasshouse on a cobbled city park square, with trees, brick shops and a walnut herringbone floor. You play the barista: tap a customer's bubble to open their profile and current order, or their line in the cafe notebook, to make and serve it, and clear tables to earn coins and tips. Auto switches let the barista make, serve and clean alone, and the notebook then tucks away. Regular customers have names, favorites and moods: ordering, waiting, happy or impatient. Dress up your own character with hairstyles, tops, pants, shoes, hats and any color. Works on phone and iPad, upright or sideways. Spend coins on machine upgrades that change how each machine looks, pick specialties and raise the cafe level. Customers in sun hats and leaf sprouts wander in one by one each time it opens. Warm, sunny toy-like look; a relaxed cafe management and tycoon game with progress saved in the browser.">
+<meta name="claude:search" content="A cozy isometric 3D cafe game set on a cobbled city park square, with cream walls, tall arched windows, a fluted oak and marble counter and a walnut herringbone floor. You play the barista: tap a customer's bubble to open their profile and current order, make and serve it, and clear tables to earn coins and tips. A game HUD shows the day, clock, weather, season, coins, diamonds, reputation and cafe status, with build mode, menu, recipes, inventory, staff, upgrades and daily goals. Duties let the barista make, serve and clean alone. Regular customers have names, favorites and moods: ordering, waiting, happy or impatient. Dress up your own character with hairstyles, tops, pants, shoes, hats and any color. Works on phone and iPad, upright or sideways. Spend coins on machine upgrades that change how each machine looks, pick specialties and raise the cafe level. Customers in sun hats and leaf sprouts wander in one by one each time it opens. Warm, sunny toy-like look; a relaxed cafe management and tycoon game with progress saved in the browser.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&display=swap">
 <style>
@@ -99,16 +99,57 @@ nav b{position:absolute;top:calc(-4px*var(--k));right:1px;min-width:calc(21px*va
 .who .stat span{width:auto}.who .stat strong{width:76px}.who dl{display:flex;gap:10px;margin:8px 0 0}.who dl div{flex:1;background:#f3ecdc;border-radius:14px;padding:6px 12px}.who dt{font-size:14px}.who dd{margin:0;font-weight:700;font-size:17px;display:flex;align-items:center;gap:6px;min-height:30px}.who dd img{width:30px;height:30px;border-radius:50%}
 @media(orientation:landscape) and (max-height:500px){.who{width:min(94%,560px)}.who .face{width:54px;height:54px}.who h3{margin:4px 0 2px}.who dl{display:none}.sheet.who .big{position:static;box-shadow:none;min-height:46px;margin-top:4px}.ord img{width:46px;height:46px}.mood{padding:2px 10px}.mood img{width:36px;height:36px}}
 @media(min-width:700px) and (min-height:600px){.who{zoom:1.22}}
+/* Midnight glass HUD */
+:root{--night:#1d352be6;--bar:calc(92px*var(--k))}
+body:not(.dress){grid-template:minmax(0,1fr)/minmax(0,1fr)}
+#top{align-items:flex-start;gap:8px;color:#fff;padding:calc(10px + var(--st)) calc(12px + var(--sr)) 0 calc(12px + var(--sl))}#top svg{display:block;flex:none;width:24px;height:24px}
+.w{pointer-events:auto;background:var(--night);border-radius:14px;height:50px;padding:0 14px;display:flex;align-items:center;gap:8px;border-bottom:3px solid #8fc98a;white-space:nowrap;font-size:18px;line-height:1}.w b{font-weight:700}.w small{font-size:14.5px}
+#w-time{height:70px;gap:12px}#w-time b{display:block;font-size:28px}#w-time b small{font-size:16px}#w-time span{display:block;font-size:16px;font-weight:600;margin-top:2px}#h-sun{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(#1d352b 60%,#0000 62%),conic-gradient(#ffd97a calc(var(--p)*1%),#ffffff2e 0)}
+#h-wx{border-color:#f3a5b5}#h-wx svg+b+small{margin-right:8px}#h-dot{width:12px;height:12px;border-radius:50%;background:#7fd67c}#h-dot.Bu{background:#ffc85a}#h-dot.Pa,#h-dot.Cl{background:#f08d6c}
+#w-rep{border-color:#f3b93f;margin-left:auto}#h-stars{position:relative;display:block;width:90px;height:18px;overflow:hidden}#h-stars i{position:absolute;inset:0 auto 0 0;width:100%;overflow:hidden;display:flex;opacity:.28}#h-stars i+i{width:var(--p);opacity:1}#h-stars svg{width:18px;height:18px}.one{display:none}
+#w-lvl{gap:0;display:block;margin-right:6px;font-size:16px}#w-lvl>i{display:block;width:66px;height:6px;margin-top:4px;border-radius:9px;background:#ffffff36;overflow:hidden}#w-lvl i i{display:block;height:100%;background:#8fc98a;transition:width .5s}
+#w-coin{border-color:#e0a02f}#w-gem{border-color:#58b7dd}#pause{width:50px;height:50px;border-radius:14px;background:var(--night);color:#fff;box-shadow:none}#pause.on{background:#ffd97a;color:#1d352b}#top #pause svg{width:20px;height:20px;margin:auto}
+#hudfoot{position:absolute;z-index:3;left:0;right:0;bottom:calc(12px + var(--sb));display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}#hudfoot>*{pointer-events:auto}
+#bar{display:flex;gap:7px;background:var(--night);padding:8px;border-radius:22px}.slot{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:92px;height:84px;padding:0;border-radius:16px;color:#fff;background:#ffffff17;box-shadow:none;font-size:16px;line-height:1.1;transition:translate .16s,background .16s}.slot svg{width:44px;height:44px;transition:scale .16s}.slot:active{transform:none;box-shadow:none}
+.slot kbd,#tip kbd{position:absolute;left:6px;top:6px;font:700 13px/20px 'Baloo 2',sans-serif;min-width:20px;text-align:center;border-radius:6px;background:#ffffff2e}.slot>b,#quick b{position:absolute;right:-3px;top:-5px;min-width:23px;height:23px;border-radius:99px;background:#c4573a;color:#fff;font-size:14px;line-height:24px;text-align:center;padding:0 5px}.slot>b:empty,#quick b:empty{display:none}
+.slot.hot{background:#fff3d6;color:#1d352b;translate:0 -8px;box-shadow:0 0 0 3px #ffd97a}.slot.hot:active{box-shadow:0 0 0 3px #ffd97a}.slot.hot kbd{background:#1d352b;color:#fff}#top :focus-visible,#hudfoot :focus-visible{outline:3px solid #ffd97a}
+@media(hover:hover){.slot:not(.hot):hover{background:#ffffff33;translate:0 -4px}.slot:hover svg{scale:1.1}}@media(hover:none){.slot kbd{display:none}}
+#quick{display:flex;gap:8px}#quick button{position:relative;border-radius:99px;background:var(--night);color:#fff;box-shadow:none;padding:4px 18px;font-size:16px}#quick [hidden]{display:none}
+#say{position:static;transform:none;background:#fffaf1f2;color:var(--ink);font-size:15.5px;pointer-events:none!important}.auto:not(.build) #say{display:none}
+#tip{position:fixed;z-index:20;max-width:270px;background:#fffaf1;border-radius:12px;padding:8px 13px 9px;font-size:15px;line-height:1.25;pointer-events:none;box-shadow:0 6px 18px #0004}#tip[hidden]{display:none}#tip b{display:flex;justify-content:space-between;gap:14px;font-size:17px}#tip kbd{position:static;background:#1d352b;color:#fff}#tip:after{content:'';position:absolute;left:var(--x);top:-6px;width:13px;height:13px;margin-left:-6px;background:inherit;transform:rotate(45deg)}#tip.up:after{top:auto;bottom:-6px}
+#toast{position:fixed;z-index:21;left:50%;top:calc(130px + var(--st));translate:-50% -14px;opacity:0;background:#fffaf1;border-radius:99px;padding:8px 20px;font-weight:700;pointer-events:none;transition:.25s;box-shadow:0 5px 16px #0003;width:max-content;max-width:92%}#toast.in{opacity:1;translate:-50% 0}
+/* panels */
+#book{position:fixed;z-index:4;display:none;padding:0;background:var(--page);border-radius:22px;overflow:hidden;box-shadow:0 0 0 4px #1d352bcc,0 12px 34px #0005;grid-template-rows:auto minmax(0,1fr);left:50%;translate:-50%;width:min(100% - 24px,640px);height:46%;bottom:calc(136px + var(--sb))}.open #book{display:grid}#bh{display:flex;align-items:center;background:#1d352b;color:#fff;padding:6px 8px 6px 18px}#bh h2{flex:1;font-size:21px}#bh #hide{display:block;background:#ffffff24;color:#fff;box-shadow:none;border-radius:12px;padding:4px 16px}
+.page{padding:10px 16px 18px}.page h3{margin:14px 0 2px;font-size:19px}.lead{font-size:16px;line-height:1.3;margin-bottom:4px}.it{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:2px dashed var(--sand)}.it>img,.it>svg{flex:none;width:60px;height:60px;border-radius:14px;object-fit:cover;background:#cfe0c6}.it>span{flex:1;line-height:1.2}.dim>img,.dim>span{opacity:.6}
+.page .go{border:0;min-height:44px;font-family:inherit;padding:0 14px;color:var(--ink)}.page .go.g{color:#fff}.go:disabled{cursor:default}.go u{width:18px;height:18px;border-width:3px}
+.sw{flex:none;width:56px;padding:0;background:none;box-shadow:none;display:grid;place-items:center}.sw i,.duty i{width:50px;height:29px;border-radius:99px;background:#a58d75;padding:4px;transition:.2s}.sw i:before,.duty i:before{content:'';display:block;height:100%;aspect-ratio:1;border-radius:50%;background:#fff;transition:.2s}[aria-checked=true] i{background:#45803f!important}[aria-checked=true] i:before{translate:21px 0!important}.sw:active,.star:active{box-shadow:none}
+.star{flex:none;width:46px;padding:0;background:none;box-shadow:none;display:grid;place-items:center}.star svg{width:30px;height:30px;filter:grayscale(1);opacity:.35}.star[aria-pressed=true] svg{filter:none;opacity:1}
+.rec{display:flex;gap:14px;padding:12px 0;border-bottom:2px dashed var(--sand)}.rec img{flex:none;width:84px;height:84px;border-radius:18px}.rec h3{margin:0;font-size:20px}.rec ol{list-style:none;margin:5px 0 6px;padding:0;display:flex;flex-wrap:wrap;gap:5px}.rec li{padding:3px 11px;border-radius:99px;background:#e3efdc;font-size:15px}.rec li:before{display:none}.rec small{font-size:15px;line-height:1.3}
+.track{display:block;height:12px;border-radius:9px;background:var(--sand);margin:6px 0 4px;overflow:hidden}.track i{display:block;height:100%;border-radius:9px;background:var(--leaf)}.goalrow .go{min-width:104px}
+#p-staff>.it svg{background:none}#auto{display:block;padding:0;background:none}#auto .duty{display:flex;justify-content:flex-start;text-align:left;width:100%;border-radius:0;background:none;border-bottom:2px dashed var(--sand);padding:9px 0;min-height:58px;font-size:16px;line-height:1.2;gap:12px}#auto .duty span{flex:1}#auto .duty i{width:50px;height:29px;padding:4px}#auto .duty i:before{translate:0 0}
+/* build mode */
+#tray,#ready{display:none}.build #tray{display:flex}.build #ready{display:block}.build #bar,.build #quick{display:none}#tray{gap:7px;background:var(--night);padding:8px;border-radius:22px;max-width:calc(100% - 16px);overflow-x:auto;scrollbar-width:none}#tray::-webkit-scrollbar{display:none}#tray button{flex:none;width:98px;padding:5px 4px 7px;border-radius:15px;color:#fff;background:#ffffff17;box-shadow:none;font-size:14.5px;line-height:1.15}#tray img,#tray svg{display:block;width:56px;height:56px;border-radius:12px;margin:0 auto 3px}#tray svg{padding:7px}#tray span{display:block;white-space:nowrap}#tray small{display:flex;gap:4px;justify-content:center;align-items:center;font-size:14.5px;font-weight:700}#tray u{width:15px;height:15px;border-width:3px}#tray [aria-pressed=true]{background:#fff3d6;color:#1d352b}#ready{background:#ffd97a;box-shadow:0 3px 0 #b98a35;border-radius:99px;padding:6px 30px;font-size:18px;font-weight:700}
+.dress #top>*,.dress #hudfoot,.dress #book{display:none!important}.dress #top{height:56px}.showing #book,.showing #hudfoot{visibility:hidden}
+@media(orientation:landscape){#book{left:auto;translate:none;right:calc(14px + var(--sr));top:calc(96px + var(--st));bottom:calc(22px + var(--sb));height:auto;width:clamp(320px,34%,430px)}.open #hudfoot{right:calc(min(max(320px,34%),430px) + 20px)}.open #bar{max-width:calc(100% - 12px)}.open .slot{flex:1 1 92px}}
+@media(max-width:1190px) and (min-height:501px){#top{flex-wrap:wrap}#w-coin{margin-left:auto;order:1}#w-gem{order:1}#pause{order:1}#h-wx,#w-st,#w-rep{order:2;margin:0}#top:before{content:'';order:1;flex:0 0 100%;height:0;margin-top:-8px;order:1}#w-coin,#w-gem,#pause{order:0}}
+@media(max-width:560px),(max-height:500px){#top{gap:5px;padding:calc(7px + var(--st)) calc(7px + var(--sr)) 0 calc(7px + var(--sl))}#top svg{width:20px;height:20px}.w{height:44px;border-radius:12px;padding:0 9px;gap:5px;font-size:16px;border-bottom-width:2px}.w small{font-size:14px}#w-time{height:44px;gap:7px}#w-time b{font-size:18px}#w-time b small{font-size:14px}#w-time span{font-size:14px;margin:0}#h-sun{width:32px;height:32px}#h-sun svg{width:17px;height:17px}#pause{width:44px;height:44px;min-width:44px;border-radius:12px}#h-wx small,#h-stars,#h-n{display:none}.one{display:block}#w-lvl{font-size:15px;margin-right:2px}#w-lvl>i{width:52px;height:5px;margin-top:3px}
+#hudfoot{bottom:calc(7px + var(--sb));gap:7px}#bar{width:calc(100% - 12px);max-width:560px;padding:5px;gap:3px;border-radius:17px}.slot{flex:1;width:auto;min-width:0;height:60px;border-radius:12px;font-size:12px;gap:1px}.slot svg{width:32px;height:32px}.slot.hot{translate:0 -4px;box-shadow:0 0 0 2px #ffd97a}.slot>b{min-width:19px;height:19px;font-size:12.5px;line-height:20px;top:-4px;right:-1px}#say{font-size:15px}#toast{top:calc(108px + var(--st))}}
+@media(max-width:560px){#h-wx,#w-st,#w-rep{height:38px;flex:auto;justify-content:center}#book{width:calc(100% - 16px);height:54%;bottom:calc(88px + var(--sb))}.page{padding:8px 13px 16px}.it{gap:9px}.it>img,.it>svg{width:54px;height:54px}.star{width:44px}}
+@media(orientation:landscape) and (max-height:500px){#book{top:calc(58px + var(--st));bottom:calc(8px + var(--sb));right:calc(8px + var(--sr))}.slot{height:50px}.slot svg{width:25px;height:25px}#quick button{min-height:44px;padding:2px 14px}#hudfoot{gap:5px}#bar{max-width:460px}#tray img,#tray svg{width:36px;height:36px}#tray button{padding:3px 4px;font-size:13.5px}.build #say{display:block}#ready{min-height:44px;padding:2px 26px}#hudfoot{flex-flow:row wrap;justify-content:center}#say,#tray,#bar{order:3}#say{order:0}}
+#w-time small{display:inline}#w-time #h-date{white-space:nowrap}.auto #t-look{display:flex}.auto.build #say{display:block}
+@media(orientation:landscape) and (max-height:500px){.it>.purse{font-size:16px;gap:3px}.it>.purse u{width:16px;height:16px;border-width:3px}.it{gap:6px}.it>img,.it>svg{width:44px;height:44px}.star{width:44px;min-width:36px}.sw{width:52px}.page strong{font-size:16px}}
+@media(max-width:560px){#h-wx,#w-st,#w-rep{font-size:14.5px;gap:4px;padding:0 7px}#h-wx svg+b+small+svg{margin-left:4px}#w-lvl{font-size:14px}#w-lvl>i{width:46px}#top #h-wx svg,#top #w-rep .one svg{width:18px;height:18px}#h-dot{width:10px;height:10px}}
+@media(max-width:560px){#top{gap:5px 4px}#w-time{padding:0 8px;gap:6px}#w-time b{font-size:17px}#w-time span{font-size:13.5px}#w-time #h-sun{width:28px;height:28px}#w-coin,#w-gem{padding:0 7px;gap:4px;font-size:15px}#w-coin svg,#w-gem svg{width:18px!important;height:18px!important}}
+@media(max-width:385px){#h-sun{display:none}#h-wx,#w-st,#w-rep{padding:0 5px;gap:3px}#w-lvl>i{width:40px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head><body>
 <h1>Cozy cafe game</h1>
 <div id="stage"><main id="view"><p id="load">Setting the tables…</p></main>
-<header id="top"><span class="coins"><u></u><span id="cn">0</span></span><span class="lvl"><span id="lv">Level 1</span><i><i id="lb"></i></i></span><button id="pause">Pause</button></header>
-<p id="say" role="status">Opening up</p>
-<div id="dock"><button id="d-shop">Upgrades<b></b></button><button id="d-look">My look</button><button id="d-auto">Auto</button></div>
+<header id="top"><div class="w" id="w-time" data-tip="Day and time|The cafe is open from 8 in the morning to 8 in the evening"><span id="h-sun"><svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="#f0a733" stroke-width="4" stroke-linecap="round"><path d="M24 4v5M24 39v5M4 24h5M39 24h5M10 10l3.500 3.500M34.500 34.500L38 38M38 10l-3.500 3.500M10 38l3.500-3.500"/></g><circle cx="24" cy="24" r="10.500" fill="#ffd04f"/></svg></span><div><b><span id="h-time" style="display:inline;font:inherit"></span> <small id="h-ap"></small></b><span id="h-date"></span></div></div><div class="w" id="h-wx" data-tip="Weather and season|The weather changes every day and the season every 14 days"></div><div class="w" id="w-st" data-tip="Cafe status|New customers come in until half past 7"><i id="h-dot"></i><b id="h-st"></b><small id="h-n"></small></div><div class="w" id="w-rep" data-tip="Level and reputation|Buy upgrades to level up. Serve quickly for more stars and more customers"><span id="w-lvl"><span id="lv">Level 1</span><i><i id="lb"></i></i></span><span id="h-stars"><i><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l6 13 14 1.500-10.500 9.500 3 14L24 35l-12.500 7 3-14L4 18.500 18 17z" fill="#f3b93f"/></svg><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l6 13 14 1.500-10.500 9.500 3 14L24 35l-12.500 7 3-14L4 18.500 18 17z" fill="#f3b93f"/></svg><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l6 13 14 1.500-10.500 9.500 3 14L24 35l-12.500 7 3-14L4 18.500 18 17z" fill="#f3b93f"/></svg><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l6 13 14 1.500-10.500 9.500 3 14L24 35l-12.500 7 3-14L4 18.500 18 17z" fill="#f3b93f"/></svg><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l6 13 14 1.500-10.500 9.500 3 14L24 35l-12.500 7 3-14L4 18.500 18 17z" fill="#f3b93f"/></svg></i><i><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l6 13 14 1.500-10.500 9.500 3 14L24 35l-12.500 7 3-14L4 18.500 18 17z" fill="#f3b93f"/></svg><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l6 13 14 1.500-10.500 9.500 3 14L24 35l-12.500 7 3-14L4 18.500 18 17z" fill="#f3b93f"/></svg><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l6 13 14 1.500-10.500 9.500 3 14L24 35l-12.500 7 3-14L4 18.500 18 17z" fill="#f3b93f"/></svg><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l6 13 14 1.500-10.500 9.500 3 14L24 35l-12.500 7 3-14L4 18.500 18 17z" fill="#f3b93f"/></svg><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l6 13 14 1.500-10.500 9.500 3 14L24 35l-12.500 7 3-14L4 18.500 18 17z" fill="#f3b93f"/></svg></i></span><span class="one"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l6 13 14 1.500-10.500 9.500 3 14L24 35l-12.500 7 3-14L4 18.500 18 17z" fill="#f3b93f"/></svg></span><b id="h-rep"></b></div><div class="w" id="w-coin" data-tip="Coins|Earned from orders, tips and goals"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="#e0a02f"/><circle cx="24" cy="24" r="14.500" fill="#ffd97a"/><path d="M24 31s-8-4.500-8-9.500a4 4 0 0 1 8-1.500 4 4 0 0 1 8 1.500c0 5-8 9.500-8 9.500z" fill="#e0a02f"/></svg><b id="cn">0</b></div><div class="w" id="w-gem" data-tip="Diamonds|Saved for something special later"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 7h22l9 12-20 24L4 19z" fill="#58b7dd"/><path d="M13 7l5 12h12l5-12z" fill="#b9e8f7"/><path d="M4 19h14l6 24z" fill="#3f98c4"/><path d="M18 19h12l-6 24z" fill="#86d2ec"/></svg><b id="gm">500</b></div><button id="pause" data-tip="Pause or play|Take a break|P">Pause</button></header>
+<div id="hudfoot"><p id="say" role="status">Opening up</p><div id="quick"></div><button id="ready">Done building</button><div id="tray" role="group" aria-label="Decorations"></div><div id="bar" role="toolbar" aria-label="Cafe tools"></div></div><div id="toast" role="status"></div><div id="tip" role="tooltip" hidden></div>
 <div id="spin" aria-hidden="true"></div><div id="lookbar"><button id="undo">Undo</button><button id="mix">Surprise me</button><button id="done" class="on">Done</button></div></div>
-<section id="book" aria-label="Cafe notebook"><nav id="nav"></nav><div id="auto" role="group" aria-label="Do it for me"></div><div id="pages"><div class="page" id="p-orders"><div id="olist"></div><p class="none" id="onone">No orders yet. The next customer is on the way.</p><div id="next"></div></div><div class="page" id="p-shop" hidden></div><div class="page" id="p-clean" hidden></div></div></section>
+<section id="book" aria-labelledby="bt"><header id="bh"><h2 id="bt"></h2><button id="hide">Close</button></header><div id="pages"><div class="page" id="p-orders" hidden><div id="olist"></div><p class="none" id="onone">No orders yet. The next customer is on the way.</p><div id="next"></div></div><div class="page" id="p-shop" hidden></div><div class="page" id="p-clean" hidden></div><div class="page" id="p-menu" hidden></div><div class="page" id="p-recipes" hidden></div><div class="page" id="p-stock" hidden></div><div class="page" id="p-goals" hidden></div><div class="page" id="p-staff" hidden><div class="it"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="33" cy="17" r="6.500" fill="#e0a87e"/><path d="M22 42q0-15 11-15t11 15z" fill="#6f98c9"/><circle cx="18" cy="16" r="8.500" fill="#f2c19b"/><path d="M9 15q1-10 9-10t9 10q-9-5-18 0z" fill="#6a4632"/><path d="M4 43q0-17 14-17t14 17z" fill="#fff6e2"/><path d="M11 43V30h14v13z" fill="#5f9f5a"/></svg><span><strong>Your barista</strong><small id="st-sub"></small></span><button class="go" id="t-look">My look</button></div><h3>Duties</h3><p class="lead">Your barista does these without being asked.</p><div id="auto" role="group" aria-label="Duties"></div></div></div></section>
 <section id="look" aria-label="My look"><nav id="wnav"></nav><div id="wear"></div></section>
 <dialog id="box" aria-label="Cafe upgrades"></dialog>
 <script type="module">
@@ -136,17 +177,22 @@ const SPEC = {
   oven: {turbo: ['Hot flame', 'Buns bake twice as fast. Adds pipes.'], tips: ['Butter glaze', 'Bun tips are doubled. Adds a heart sign.'], price: ['Family recipe', 'Buns sell for 3 more. Adds a crown.'], batch: ['Big trays', 'Make 2 more at once. Adds a side tray.']},
   pastry: {turbo: ['Quick tongs', 'Treats are ready twice as fast. Adds pipes.'], tips: ['Rainbow sprinkles', 'Treat tips are doubled. Adds a heart sign.'], price: ['Cream filling', 'Treats sell for 3 more. Adds a crown.'], batch: ['Party platter', 'Make 2 more at once. Adds a side tray.']}
 };
-const KEY = 'cozy-cafe-1', me$ = {coins: 0, lvl: 1, fill: 0, served: 0, shoes: 1, table: 0, lights: 0, cat: 0, am: 0, as: 0, ac: 0, gift: 0, v: Array(10).fill(0), m: {}};   // everything that is saved
+const KEY = 'cozy-cafe-1', me$ = {coins: 0, lvl: 1, fill: 0, served: 0, shoes: 1, table: 0, lights: 0, cat: 0, am: 0, as: 0, ac: 0, gift: 0, v: Array(10).fill(0), day: 1, min: 480, rep: 4.2, gems: 500, s: {}, no: {}, sp: '', own: {}, dec: [], did: {}, got: [0, 0, 0], m: {}};   // everything that is saved
 for (const k in NAMES) me$.m[k] = {l: 1, n: 0, a: '', b: ''};
 try {
   const o = JSON.parse(localStorage.getItem(KEY) || '{}'), int = (v, lo, hi, d) => Number.isFinite(v) ? Math.max(lo, Math.min(hi, Math.floor(v))) : d;
   me$.coins = int(o.coins, 0, 1e7, 0); me$.lvl = int(o.lvl, 1, 6, 1); me$.fill = int(o.fill, 0, 9, 0); me$.served = int(o.served, 0, 1e7, 0); me$.shoes = int(o.shoes, 1, 5, 1); for (const k of ['table', 'lights', 'cat', 'am', 'as', 'ac']) me$[k] = o[k] ? 1 : 0;
   for (const k in NAMES) { const q = o.m?.[k] || {}, m = me$.m[k]; m.l = int(q.l, 1, 5, 1); m.n = int(q.n, 0, 1e7, 0); m.a = ['turbo', 'tips'].includes(q.a) ? q.a : ''; m.b = ['price', 'batch'].includes(q.b) ? q.b : ''; }
   me$.gift = o.gift ? 1 : 0; me$.look = o.look; me$.v = Array.from({length: 10}, (_, i) => int(o.v?.[i], 0, 1e6, 0));
+  me$.day = int(o.day, 1, 1e6, 1); me$.min = int(o.min, 480, 1199, 480); me$.gems = int(o.gems, 0, 1e7, 500); if (Number.isFinite(o.rep)) me$.rep = Math.max(1, Math.min(5, o.rep));
+  for (const k in ITEM) { me$.s[k] = int(o.s?.[k], 0, 1e7, 0); if (o.no?.[k]) me$.no[k] = 1; } if (Object.keys(ITEM).every(k => me$.no[k] || (ITEM[k].lvl || 1) > me$.lvl)) me$.no = {}; if (ITEM[o.sp] && !me$.no[o.sp]) me$.sp = o.sp;
+  const DK = ['plant', 'palm', 'roses', 'lamp', 'books', 'rug']; for (const k of DK) me$.own[k] = int(o.own?.[k], 0, 99, 0); if (Array.isArray(o.dec)) me$.dec = o.dec.filter(d => Array.isArray(d) && DK.includes(d[0]) && [d[1], d[2]].every(v => Number.isFinite(v) && v > 0 && v < 16)).slice(0, 24);
+  for (const k of ['serve', 'earn', 'fast', 'clean', 'sell']) me$.did[k] = int(o.did?.[k], 0, 1e7, 0); me$.got = [0, 1, 2].map(i => o.got?.[i] ? 1 : 0);
 } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(me$)); } catch (e) {} };
 if (!me$.gift) { me$.gift = 1; me$.coins += 100000; save(); } // a one-time present
 const open = k => me$.lvl >= (ITEM[k].lvl || 1);
+const onMenu = k => open(k) && !me$.no[k];
 const price = (k, l) => { const s = ITEM[k].st, m = me$.m[s]; l ??= m.l; return PRICE[s][l - 1] + (ITEM[k].plus || 0) + (l >= 5 && m.b == 'price' ? 3 : 0); };
 const speed = (s, l) => { const m = me$.m[s]; l ??= m.l; return SPEED[s][l - 1] * (l >= 3 && m.a == 'turbo' ? .5 : 1); };
 const batch = (s, l) => { const m = me$.m[s]; l ??= m.l; return BATCH[l - 1] + (l >= 5 && m.b == 'batch' ? 2 : 0); };
@@ -163,7 +209,7 @@ view.append(r.domElement);
 const S = new T.Scene(); S.background = new T.Color('#a99f92');
 const cam = new T.OrthographicCamera(-1, 1, 1, -1, 1, 120), eye = new T.Vector3(30, 27, 30), look = new T.Vector3(8, 3.7, 8);
 let zoom = 1;
-S.add(new T.HemisphereLight('#e8f0ff', '#8a8a62', 1.15));
+const hemi = new T.HemisphereLight('#e8f0ff', '#8a8a62', 1.15); S.add(hemi);
 const sun = new T.DirectionalLight('#ffe9c4', 3.7); // low afternoon sun from the left
 sun.position.set(-21, 35, 23); sun.target.position.set(8, 0, 8); sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = .05; sun.shadow.radius = 5;
@@ -257,6 +303,7 @@ const room = new T.Group(), live = new T.Group(); S.add(room, live);
 const Y = 1.65;                       // counter height
 const TABLES = [[13.1, 5.7, 1.15], [12.2, 12.4, 1.15]];
 const STOOLS = [[13.1, 4], [13.1, 7.4], [10.5, 12.4], [13.9, 12.4]];
+const walls = new T.Group();
 tint = true;
 within(room, () => {
   // milky walnut floor in a calm herringbone, with a border
@@ -273,16 +320,22 @@ within(room, () => {
     for (const P of [[[0, 0], [16, 0], [K, m], [m, m]], [[16, 0], [16, 16], [K, K], [K, m]], [[16, 16], [0, 16], [m, K], [K, K]], [[0, 16], [0, 0], [m, m], [m, K]]]) plank(P, tone[1], .008, .012, 0);
     for (let a = -5; a < 44; a++) for (let b = -12; b < 13; b++) { const x = a * w + b * L, z = a * w - b * L; plank([[x, z], [x + L, z], [x + L, z + w], [x, z + w]], pick(a, b), .006, .01, m); plank([[x, z + w], [x + w, z + w], [x + w, z + w + L], [x, z + w + L]], pick(a + 50, b), .006, .01, m); }
   }
-  // green glasshouse frame, with an opening for the door
-  {
-    const f = '#3f7560', base = '#f3e4cf', X = i => i * 2.0225, Z = [1.6, 3.7, 5.8, 8, 10.2, 13.05, 16];
-    for (let i = 0; i < 9; i++) B(X(i) - .1, -.3, -.35, .18, 7.1, .22, f, .04); for (const z of [-.3, ...Z]) B(-.35, -.3, z, .22, 7.1, .18, f, .04);
-    for (const y of [2.2, 4.5, 6.7]) B(-.35, y, -.33, 16.55, .16, .18, f, .04); for (const y of [4.6, 6.7]) B(-.33, y, -.3, .18, .16, 16.5, f, .04); B(-.33, 2.3, -.3, .18, .16, 10.5, f, .04);
-    B(-.4, -.3, -.4, 16.6, 1.2, .35, base, .05); B(-.4, -.3, -.4, .35, 1.2, 10.6, base, .05); B(-.4, -.3, 13.1, .35, 1.2, 3.1, base, .05);
-    const rib = (...p) => add(new T.TubeGeometry(new T.CatmullRomCurve3(p.map(v => new T.Vector3(...v))), 14, .075, 6), f, 0, 0, 0); for (let i = 0; i < 9; i++) rib([X(i), 6.8, -.25], [X(i), 8.1, .35], [X(i), 8.75, 1.9]); for (const z of Z) rib([-.25, 6.8, z + .08], [.35, 8.1, z + .08], [1.9, 8.75, z + .08]);
-    add(new T.CylinderGeometry(.08, .08, 16.3, 8), f, 8.1, 8.75, 1.9).rotation.z = PI / 2; add(new T.CylinderGeometry(.08, .08, 16.3, 8), f, 1.9, 8.75, 8.1).rotation.x = PI / 2;
-    const pane = new T.MeshStandardMaterial({color: '#c4ece4', transparent: true, opacity: .55, roughness: .06, side: 2, depthWrite: false}), sheet = (w, h, x, y, z, ry) => { add(new T.PlaneGeometry(w, h), pane, x, y, z).rotation.y = ry; }; sheet(16.4, 6, 8, 3.7, -.25, 0); sheet(10.6, 6, -.24, 3.7, 5, PI / 2); sheet(3, 6, -.24, 3.7, 14.6, PI / 2);
-  }
+  within(walls, () => { // solid walls; u runs left to right along each wall, z towards the room
+    const U = z => 16 - z, gr = '#3f7560', cream = '#fbf1e0';
+    const pane = new T.MeshStandardMaterial({color: '#c4ece4', transparent: true, opacity: .5, roughness: .06, side: 2, depthWrite: false});
+    const back = f => G(0, 0, 0, () => f(0)), left = f => { G(0, 0, 16, () => f(1)).rotation.y = PI / 2; }, both = f => { back(f); left(f); };
+    const arch = (c, y, w, h) => { const p = new T.Path(), r = w / 2; p.moveTo(c - r, y); p.lineTo(c + r, y); p.lineTo(c + r, y + h - r); p.absarc(c, y + h - r, r, 0, PI); p.lineTo(c - r, y); return p; };
+    const slab = (L, col, holes = [], y0 = -.3, y1 = 7, z = -.32, d = .28) => { const s = new T.Shape(), a = L ? U(16.2) : -.35, b = L ? U(-.35) : 16.2; s.moveTo(a, y0); if (L && y0 < 4.7) { s.lineTo(U(13.2), y0); s.lineTo(U(13.2), 4.75); s.lineTo(U(10.2), 4.75); s.lineTo(U(10.2), y0); } s.lineTo(b, y0); s.lineTo(b, y1); s.lineTo(a, y1); s.lineTo(a, y0); s.holes = holes; add(new T.ExtrudeGeometry(s, {depth: d, bevelEnabled: false, curveSegments: 20}), col, 0, 0, z); };
+    const runs = L => L ? [[U(16.2), U(13.2)], [U(10.2), 16]] : [[0, 16.2]]; // the parts of a wall beside the door
+    const cap = c => both(L => { const a = L ? U(16.25) : -.4; B(a, 6.95, -.4, 16.65, .22, .5, c, .06); });
+    const skirt = (c, h = .35) => both(L => runs(L).forEach(([a, b]) => B(a, -.02, -.1, b - a, h, .14, c, .03)));
+    const win = (c, y, w, h, m) => { const r = w / 2, ring = (R, t) => { const pts = [[c - R, y]]; for (let i = 0; i <= 16; i++) pts.push([c - Math.cos(i / 16 * PI) * R, y + h - r + Math.sin(i / 16 * PI) * R]); pts.push([c + R, y]); for (let i = 0; i < pts.length - 1; i++) { const [a, b] = pts[i], [d, e] = pts[i + 1], l = Math.hypot(d - a, e - b), o = B(0, 0, 0, l + t * .6, t, .22, m, .02); o.position.set((a + d) / 2, (b + e) / 2, -.06); o.rotation.z = Math.atan2(e - b, d - a); } };
+      add(new T.ShapeGeometry(new T.Shape(arch(c, y, w, h).getPoints(20))), pane, 0, 0, -.2); ring(r, .15); B(c - .045, y, -.2, .09, h, .12, m, .02); for (let v = y + (h - r) / 2; v < y + h - r + .1; v += (h - r) / 2) B(c - r, v - .045, -.2, w, .09, .12, m, .02); B(c - r - .15, y - .14, -.12, w + .3, .16, .34, m, .04); };
+    { // creamy plaster with tall arched windows
+      const W = [[9.75, 2.1, 1.9, 4.3], [12.15, 2.1, 1.9, 4.3], [14.55, 2.1, 1.9, 4.3]], V = [[U(8.2), 2.1, 1.9, 4.3], [U(14.75), 2.1, 1.9, 4.3]];
+      back(() => { slab(0, cream, W.map(w => arch(...w))); W.forEach(w => win(...w, gr)); }); left(() => { slab(1, cream, V.map(w => arch(...w))); V.forEach(w => win(...w, gr)); }); skirt('#e6d3b4', .5); cap(gr);
+    }
+  });
   // window and awning
   B(0, 2.7, 1.9, .06, 2.9, 4, M('#fff3cf', .55));
   for (const z of [1.7, 3.8, 5.8]) B(0, 2.6, z, .2, 3.1, .2, terra);
@@ -291,8 +344,20 @@ within(room, () => {
   // door frame, mat
   B(-.05, 0, 10.2, .25, 4.75, .2, terra); B(-.05, 0, 13, .25, 4.75, .2, terra); B(-.05, 4.6, 10.2, .25, .2, 3, terra); B(.5, .005, 10.55, 1.6, .05, 2.3, '#86a9a0', .02);
   // counters
-  for (const [x, z, w, d] of [[.05, .05, 8.35, 1.35], [.05, 1.4, 1.35, 6], [1.4, 6.05, 4.6, 1.35]]) { B(x, 0, z, w, 1.5, d, sage, .05); B(x - .03, 0, z - .03, w + .08, .25, d + .08, wd, .05); B(x - .03, 1.45, z - .03, w + .1, .2, d + .1, wood, .07); }
-  for (let i = 0; i < 8; i++) B(.4 + i * .7, .4, 7.37, .5, .9, .08, '#a5cb97');
+  { // counters: fluted oak with a marble top
+    const long = [[.05, .05, 8.35, 1.35], [.05, 1.4, 1.35, 6], [1.4, 6.05, 4.6, 1.35]], low = [6.05, 6, 1.9, 1.45];
+    const faces = [[1.4, 1.4, 7, 1.45, 0], [.05, 7.4, 5.95, 1.45, 0], [1.4, 6.05, 4.65, 1.45, 1], [8.4, 1.4, 1.35, 1.45, 1], [6.05, 7.45, 1.9, .88, 0], [7.95, 7.45, 1.45, .88, 1]];
+    let q0 = 7; const rn = () => (q0 = q0 * 16807 % 2147483647) / 2147483647;
+    const body = (c, foot, fc) => { for (const [x, z, w, d] of long) { B(x, 0, z, w, 1.5, d, c, .03); B(x - .02, 0, z - .02, w + .05, foot, d + .05, fc, .03); } const [x, z, w, d] = low; B(x, 0, z, w, .9, d, c, .03); B(x - .02, 0, z - .02, w + .05, foot, d + .05, fc, .03); };
+    const top = (c, h = .2, o = .06, R = .07) => { for (const [x, z, w, d] of long) B(x - .03, 1.65 - h, z - .03, w + .03 + o, h, d + .03 + o, c, R); const [x, z, w, d] = low; B(x - .05, 1.02 - h * .8, z - .05, w + .05 + o, h * .8, d + .05 + o, c, R); };
+    const front = f => faces.forEach(([x, z, L, h, t], i) => { const g = G(x, 0, z, () => f(L, h, i)); g.rotation.y = t * PI / 2; });
+    { // fluted oak, marble top
+      body('#cda172', .16, '#b98a5b'); const m = new T.MeshStandardMaterial({color: '#f6f3ee', roughness: .2}); top(m, .22, .12, .1);
+      front((L, h) => { const n = Math.round(L / .17), w = L / n; for (let i = 0; i < n; i++) add(new T.CylinderGeometry(w * .5, w * .5, h - .16, 10), i % 5 == 2 ? '#d6ad80' : '#dfb88c', (i + .5) * w, .16 + (h - .16) / 2, .0); });
+      const vein = (x, z, dx, dz, y) => { const p = []; for (let i = 0; i < 6; i++) p.push(new T.Vector3(x + dx * i / 5 + (rn() - .5) * .16, 0, z + dz * i / 5 + (rn() - .5) * .12)); add(new T.TubeGeometry(new T.CatmullRomCurve3(p), 16, .03, 5), '#e3ddd6', 0, y, 0).scale.y = .15; };
+      for (let i = 0; i < 9; i++) vein(.3 + i * .92, .15, .5, 1.15, 1.652); for (let i = 0; i < 5; i++) { vein(1.5 + i * .85, 6.15, .45, 1.15, 1.652); vein(.15, 1.7 + i * .9, 1.15, .4, 1.652); } vein(6.2, 7.2, 1.6, .2, 1.022);
+    }
+  }
   // grinder, jars, kettle, cups
   C(5.6, Y, .7, .3, .34, .6, dark); C(5.6, Y + .6, .7, .3, .14, .45, '#dfe9e6'); C(5.6, Y + 1.05, .7, .32, .32, .1, wood);
   jar(1.6, Y, .45, terra); jar(2.05, Y, .45, white, .52); jar(2.5, Y, .45, blue); C(3, Y, .75, .2, .27, .5, blue); O(3, Y + .55, .75, .08, wd);
@@ -303,7 +368,6 @@ within(room, () => {
   G(2.4, Y, 6.4, () => { B(0, 0, .1, .7, .12, .55, dark); B(.02, .25, .3, .72, .55, .09, dark).rotation.x = .25; B(.3, .05, .28, .12, .3, .12, dark); });
   C(1.8, Y, 7, .17, .13, .32, '#dfe9e6'); O(1.8, Y + .3, 7, .12, '#ffd98a'); B(4.4, Y, 6.35, 1.35, .07, .8, wd);
   // low counter for the pastry case
-  B(6.05, 0, 6, 1.9, .9, 1.45, sage); B(6.01, 0, 5.96, 1.98, .22, 1.53, wd); B(6, .88, 5.95, 2, .14, 1.55, wood);
   // shelves and rack
   B(5.5, 4.35, 0, 2.6, .14, .6, wood); jar(5.8, 4.49, .3, blue); bag(6.15, 4.49, .2, terra); bag(6.6, 4.49, .2, '#f0c46c');
   B(5.8, 3.25, 0, 2.3, .14, .6, wood); [white, blue, pink, sage, white].forEach((m, i) => mug(6.05 + i * .4, 3.39, .32, m));
@@ -313,7 +377,7 @@ within(room, () => {
   for (const [x, z] of STOOLS) { C(x, .68, z, .46, .43, .2, '#b2714b'); for (let i = 0; i < 4; i++) { const a = i * 1.57 + .78; C(x + Math.cos(a) * .27, 0, z + Math.sin(a) * .27, .075, .07, .7, choc); } }
   B(.9, 3.4, 0, 3.9, 2.95, .16, wood, .07);
 });
-bake(room);
+bake(room); S.add(walls); bake(walls); walls.children.forEach(o => { o.castShadow = false; }); // the sun still reaches the room
 
 // moving parts of the room
 let door, sign;
@@ -332,7 +396,7 @@ const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; 
   const F = "'Baloo 2','Trebuchet MS',sans-serif";
   const draw = () => {
     g.fillStyle = '#4d6152'; g.fillRect(0, 0, 1024, 760); g.fillStyle = '#fff6e2'; g.textAlign = 'center'; g.font = '700 110px ' + F; g.fillText('Today’s menu', 512, 135); g.fillRect(180, 165, 664, 6);
-    g.font = '600 62px ' + F; Object.keys(ITEM).filter(open).map(k => [ITEM[k].n, price(k)]).forEach((a, i) => { const x = i % 2 * 500 + 70, y = 285 + (i >> 1) * 130; g.textAlign = 'left'; g.fillStyle = '#fff6e2'; g.fillText(a[0], x, y); g.textAlign = 'right'; g.fillStyle = '#ffd98a'; g.fillText(a[1], x + 360, y); });
+    g.font = '600 62px ' + F; Object.keys(ITEM).filter(onMenu).map(k => [ITEM[k].n, price(k), me$.sp == k]).forEach((a, i) => { const x = i % 2 * 500 + 70, y = 285 + (i >> 1) * 130; g.textAlign = 'left'; g.fillStyle = a[2] ? '#ffb4a8' : '#fff6e2'; g.fillText(a[0], x, y); g.textAlign = 'right'; g.fillStyle = '#ffd98a'; g.fillText(a[1], x + 360, y); });
     g.fillStyle = '#f7b1b1'; for (const x of [412, 512, 612]) heart(g, x, 670, 26);
     t.needsUpdate = true;
   };
@@ -704,7 +768,7 @@ const JOBS = {
   },
   *clean(t) {
     if (hands.length) return; const d = seats.filter(s => s.dirty && (t == null || s.t == t)); if (!d.length) return;
-    const table = d[0].t; yield* at('t' + table, .4, 'Clearing a table', 'wipe'); const got = seats.filter(s => s.dirty && s.t == table).map(s => { const k = s.dirty; s.dish.clear(); s.dirty = null; return k; });
+    const table = d[0].t; yield* at('t' + table, .4, 'Clearing a table', 'wipe'); const got = seats.filter(s => s.dirty && s.t == table).map(s => { const k = s.dirty; count('clean'); s.dish.clear(); s.dirty = null; return k; });
     hold(me, ...got); yield* at('sink', .15, 'Off to the sink'); hold(me); yield* at('sink', 1.3, 'Washing up');
   },
   *stroll(x, z) { say('Taking a stroll'); yield* walk(me, x, z, PI / 4); yield* wait(.6); },
@@ -730,7 +794,7 @@ function ask(kind, ...a) { // queue something for the barista
 function hint() {
   if (hands.length && !orders.some(c => !c.made)) return 'Tap a ready order to serve it';
   if (line.some(c => c.ready) || orders.some(c => !c.made)) return 'Tap a bubble to see the order';
-  if (hands.length) return 'Tap a ready order to serve it'; if (seats.some(s => s.dirty)) return 'Open Clean to clear a table'; return 'Waiting for the next customer';
+  if (hands.length) return 'Tap a ready order to serve it'; if (seats.some(s => s.dirty)) return 'Tap Clean to clear a table'; return 'Waiting for the next customer';
 }
 function tapFolk(c) { // bubble or customer: first tap makes the order, second tap serves it
   if (c.made && !c.served) return ask('serve', c.seat ? 't' + c.seat.t : 'pickup');
@@ -740,7 +804,8 @@ function tapFolk(c) { // bubble or customer: first tap makes the order, second t
 function pay(c) {
   const k = c.want, st = ITEM[k].st, m = me$.m[st], p = price(k), w = now - c.t0;
   let tip = w < 14 ? Math.ceil(p * .4) : w < 28 ? Math.ceil(p * .2) : 0; if (me$.cat && c.seat) tip++; if (m.l >= 3 && m.a == 'tips') tip *= 2;
-  me$.coins += p + tip; me$.served++; m.n++; save(); hud();
+  me$.coins += p + tip; me$.served++; m.n++; me$.s[k] = (me$.s[k] || 0) + 1; count('serve'); count('earn', p + tip); if (w < 14) count('fast'); if (k == treat()) count('sell');
+  me$.rep += ((w < 14 ? 5 : w < 28 ? 4.2 : 2.5) - me$.rep) * .04; save(); hud();
   const at3 = c.seat ? c.seat.dish.position : tray.position; float(at3, '+' + p, 1); if (tip) setTimeout(() => float(at3, '+' + tip + ' tip'), 260);
 }
 function float(p, text, coin) { const v = new T.Vector3(p.x, p.y + 1.3, p.z).project(cam), e = document.createElement('div'); e.className = coin ? 'fly' : 'fly tip'; e.innerHTML = (coin ? '<u></u>' : '') + text; e.style.left = Math.min(86, Math.max(10, (v.x + 1) * 50)) + '%'; e.style.top = Math.max(6, (1 - v.y) * 50) + '%'; view.append(e); setTimeout(() => e.remove(), 1500); }
@@ -769,7 +834,7 @@ function* life(c, seat) {
   c.g.visible = true; Object.assign(c, {taken: 0, served: 0, ready: 0, seated: 0, made: 0, asked: 0, prog: 0, atPick: 0, seat: null, sit: 0, pack: null}); hold(c);
   if (seat) { c.seat = seat; seat.who = c; c.want = c.kind = 'latte'; c.g.position.set(seat.x, 0, seat.z); c.ry = c.g.rotation.y = seat.ry; c.sit = c.seated = 1; seat.dish.add(ware('latte')); }
   else {
-    { const f = WHO[folk.indexOf(c)][1]; c.want = open(f) && Math.random() < .4 ? f : rnd(Object.keys(ITEM).filter(open)); } c.wantSeat = Math.random() < .7; line.push(c);
+    { const f = WHO[folk.indexOf(c)][1]; c.want = me$.sp && onMenu(me$.sp) && Math.random() < .35 ? me$.sp : onMenu(f) && Math.random() < .4 ? f : rnd(Object.keys(ITEM).filter(onMenu)); } c.wantSeat = Math.random() < .7; line.push(c);
     c.g.position.set(-.85, 0, 11.7); c.ry = c.g.rotation.y = PI / 2; act(c, 'idle'); while (doorA < .75) yield; yield* go(c, [[1, 11.7]], 2.4);
     while (!c.taken) { const i = line.indexOf(c); yield* walk(c, ...Q[i], PI); if (c.taken) break; act(c, 'wait'); c.ready = 1; yield; }
     pop(c, c.want, 2.5); act(c, 'idle');
@@ -795,7 +860,7 @@ function* hop(c, x, z, sit, ry) { const a = c.g.position.x, b = c.g.position.z, 
 function* catLife() { const spots = [[9.4, 8.6], [10.6, 9.2], [3.4, 14.8], [9, 14.6], [9.3, 2.6], [15, 9.6]]; for (;;) { cat.nap = 1; yield* wait(6 + Math.random() * 9); cat.nap = 0; yield* wait(.5); const [x, z] = rnd(spots); yield* go(cat, route(cat.g.position.x, cat.g.position.z, x, z), 1.5); } }
 let catRun;
 function place(k) { // put a one-time purchase in the room
-  const g = extras[k](); if (k != 'cat') bake(g); else { blob(cat.g, 0, 0, .9); catRun = catLife(); }
+  const g = extras[k](); if (k != 'cat') { bake(g); if (k == 'lights') g.traverse(o => { o.castShadow = false; }); } else { blob(cat.g, 0, 0, .9); catRun = catLife(); }
   if (k == 'table') { TABLES.push([6.2, 13.8, .85]); STOOLS.push([4.85, 13.8], [7.55, 13.8]); rounds.push([6.2, 13.8, .85], [4.85, 13.8, .45], [7.55, 13.8, .45]); survey(); addSeats(2); hits.add(hitBox('t2')); }
   return g;
 }
@@ -809,12 +874,12 @@ let doorA = 0, doorV = 0, doorHold = 0, next = 1.8;
 /* ---------- each frame ---------- */
 let sT = 0;
 function step(d) {
-  dt = d; now += d;
+  dt = d; now += d; tick();
   if (!job && todo.length) { const [k, ...a] = todo.shift(); job = JOBS[k](...a); jobKey = k == 'make' || k == 'clean' ? k + (a[0] ?? '') : k; }
   if (job) { if (job.next().done) { job = null; jobKey = ''; } } else say((noteT -= dt) > 0 ? note : hint());
   autopilot();
   if (job && noteT > 0) { noteT -= dt; say(note); }
-  next -= dt; if (next < 0) { if (line.length < 3) { const c = rnd(folk.filter(c => !c.run)); if (c) c.run = life(c); } next = (8.5 - me$.lvl * .55) * (me$.lights ? .8 : 1) * (.7 + Math.random() * .6) * (1 + Math.max(0, 1 - now / 60)); }
+  next -= dt; if (next < 0) { if (line.length < 3 && me$.min < LAST) { const c = rnd(folk.filter(c => !c.run)); if (c) c.run = life(c); } next = (8.5 - me$.lvl * .55) * (me$.lights ? .8 : 1) * (1.4 - me$.rep * .1) * (.7 + Math.random() * .6) * (1 + Math.max(0, 1 - now / 60)); }
   for (const c of folk) if (c.run) { c.run.next(); feel(c); pose(c); }
   bubMat.angry.rotation = calm ? 0 : Math.sin(now * 9) * .07 * Math.max(0, Math.sin(now * 2.2)); // a small huff now and then
   pose(me);
@@ -860,15 +925,15 @@ function spread(snap) { // lift bubbles that would hide behind each other
     done.push([x, y]); const to = 2.6 + (y - at(c)) / up, now = c.bub.position.y; c.bub.position.y = c.over.position.y = snap ? to : now + (to - now) * .15;
   }
 }
-let dressing = false;
+let dressing = false, panel = '', building = false;
 const focus = new T.Vector3(), fingers = new Map(), pan = {x: 0, y: 0}, RIGHT = new T.Vector3(1, 0, -1).normalize(), UP = eye.clone().normalize().cross(RIGHT).normalize(); let zv = 1;
 function frame(snap) {
   if (dressing) return drawDoll();
   const w = view.clientWidth || 1, h = view.clientHeight || 1, z = show ? Math.max(2.4, zoom) : zoom;
   if (show) focus.copy(show.focus); else focus.set(8, 3.7, 8).addScaledVector(RIGHT, pan.x).addScaledVector(UP, pan.y);
   if (snap) { look.copy(focus); zv = z; } else { const q = fingers.size ? .5 : .12; look.lerp(focus, q); zv += (z - zv) * q; }
-  const a = $('top').offsetHeight, b = document.body.classList.contains('auto') && !document.body.classList.contains('peek') ? 78 : 34, room = Math.max(120, h - a * (w > h * 1.15 ? .15 : .8) - b * .6), top = h - room - b * .6; // keep the cafe clear of the coins and the note
-  const v = Math.max(10.7 * h / room, 12.3 * h / w) / zv, sh = show ? 0 : (top - b * .6) / h * v; cam.top = v + sh; cam.bottom = -v + sh; cam.left = -v * w / h; cam.right = v * w / h;
+  const side = w > h * 1.15, a = $('top').offsetHeight * (side ? .6 : .95), pw = side && panel ? $('book').offsetWidth + 14 : 0, b = side ? h * .13 : panel ? $('book').offsetHeight + 100 : 110, room = Math.max(120, h - a - b); // keep the cafe clear of the readouts and the tools
+  const v = Math.max(10.7 * h / room, 12.3 * h / (w - pw)) / zv, sh = show ? 0 : (a - b) / h * v; cam.top = v + sh; cam.bottom = -v + sh; { const q = v * w / h, sx = pw / h * v; cam.left = sx - q; cam.right = sx + q; }
   bubW = Math.min(2.3, Math.max(1.4, 50 * 2 * v / h));
   spread(snap); cam.position.copy(look).add(eye); cam.lookAt(look); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); r.render(S, cam);
 }
@@ -903,6 +968,7 @@ function tidy() { const s = 1 - 1 / zoom, X = 4 + 9 * s, Yy = 3 + 8 * s; pan.x =
 r.domElement.addEventListener('click', e => {
   if (show || dragged) return;
   const q = r.domElement.getBoundingClientRect(); ray.setFromCamera(new T.Vector2((e.clientX - q.left) / q.width * 2 - 1, 1 - (e.clientY - q.top) / q.height * 2), cam);
+  if (building) return buildTap(ray.ray.intersectPlane(ground, new T.Vector3()));
   let bub, bd = 1; for (const c of folk) if (c.run && c.bub.visible && c.mood) { // bubbles come first, with a generous finger-sized area
     const [x, y, R] = bubbleAt(c), d = Math.hypot(e.clientX - q.left - x, e.clientY - q.top - y) / Math.max(R * 1.1, 24); if (d < bd) { bd = d; bub = c; } }
   if (bub) return profile(bub);
@@ -916,10 +982,13 @@ const bubbleAt = c => { const w = view.clientWidth, h = view.clientHeight, v = n
 /* the notebook: orders, upgrades and cleaning */
 const foodPic = {}; for (const k in ITEM) { const [c, g] = cv(132, 132); g.fillStyle = '#fff6e4'; g.fillRect(0, 0, 132, 132); g.drawImage(foodCut[k], 0, 0, 132, 132); foodPic[k] = c.toDataURL(); }
 const dirty = () => [...new Set(seats.filter(s => s.dirty).map(s => s.t))], TABS = {orders: ['Orders', () => tix.size], shop: ['Upgrades', () => deals()], clean: ['Clean', () => dirty().length]};
+const HI = (() => { const v = s => `<svg viewBox="0 0 48 48" aria-hidden="true">${s}</svg>`, cloud = (c, y = 0) => `<path transform="translate(0 ${y})" d="M13 34a8 8 0 0 1 0-16 12 12 0 0 1 22-2 9 9 0 0 1 1 18z" fill="${c}"/>`; return {
+build: v('<rect x="21" y="18" width="7" height="26" rx="3.500" fill="#b97a48" transform="rotate(38 24 30)"/><path d="M14 8l17 1q8 2 10 11l-7 1q-2-4-6-4l-6 6-10-9z" fill="#7d8b96"/><path d="M14 8l17 1q3 .7 5 3L18 14l-6-1z" fill="#aebac3"/>'), menu: v('<path d="M10 44l5-34h18l5 34h-5l-2-11H17l-2 11z" fill="#b97a48"/><rect x="11" y="6" width="26" height="28" rx="3" fill="#c98a54"/><rect x="14" y="9" width="20" height="22" rx="2" fill="#3f5d4d"/><path d="M18 15h12M18 20h8M18 25h10" stroke="#fff6e2" stroke-width="2.400" stroke-linecap="round"/>'), recipes: v('<path d="M8 10q0-4 4-4h26v34H12q-4 0-4 3z" fill="#c4574a"/><path d="M12 38h26v5H12a2.500 2.500 0 0 1 0-5z" fill="#fff6e2"/><path d="M12 6h3v32h-3z" fill="#a34338"/><path d="M19 19h14v4a6 6 0 0 1-6 6h-2a6 6 0 0 1-6-6z" fill="#fff6e2"/><path d="M23 12v4M28 11v5" stroke="#ffd97a" stroke-width="2.200" stroke-linecap="round"/>'), stock: v('<path d="M6 20h36l-3 22H9z" fill="#c98a54"/><path d="M8 26h32M9 33h30" stroke="#9a6238" stroke-width="2.500"/><circle cx="16" cy="16" r="6.500" fill="#d9534f"/><circle cx="29" cy="14" r="7.500" fill="#f3b93f"/><path d="M21 19q-2-12 3-15 4 6 1 15z" fill="#5f9f5a"/><rect x="4" y="18" width="40" height="6" rx="3" fill="#dba56d"/>'), staff: v('<circle cx="33" cy="17" r="6.500" fill="#e0a87e"/><path d="M22 42q0-15 11-15t11 15z" fill="#6f98c9"/><circle cx="18" cy="16" r="8.500" fill="#f2c19b"/><path d="M9 15q1-10 9-10t9 10q-9-5-18 0z" fill="#6a4632"/><path d="M4 43q0-17 14-17t14 17z" fill="#fff6e2"/><path d="M11 43V30h14v13z" fill="#5f9f5a"/>'), shop: v('<rect x="7" y="20" width="26" height="22" rx="4" fill="#8fd0bb"/><rect x="11" y="28" width="18" height="10" rx="2" fill="#3f5d4d"/><path d="M16 34h8l-1 4h-6z" fill="#fff6e2"/><circle cx="13" cy="24" r="1.800" fill="#fff"/><path d="M35 5l9 11h-5v13h-8V16h-5z" fill="#f3b93f"/>'), goals: v('<rect x="8" y="8" width="32" height="36" rx="5" fill="#e8b04a"/><rect x="12" y="13" width="24" height="27" rx="2" fill="#fffaf1"/><rect x="17" y="4" width="14" height="8" rx="3" fill="#33664f"/><path d="M15 20l2.500 2.500 4-4.500M15 30l2.500 2.500 4-4.500" stroke="#5f9f5a" stroke-width="2.800" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 21h7M25 31h7" stroke="#cdbf9f" stroke-width="2.800" stroke-linecap="round"/>'), star: v('<path d="M24 4l6 13 14 1.500-10.500 9.500 3 14L24 35l-12.500 7 3-14L4 18.500 18 17z" fill="#f3b93f"/>'), gem: v('<path d="M13 7h22l9 12-20 24L4 19z" fill="#58b7dd"/><path d="M13 7l5 12h12l5-12z" fill="#b9e8f7"/><path d="M4 19h14l6 24z" fill="#3f98c4"/><path d="M18 19h12l-6 24z" fill="#86d2ec"/>'), coin: v('<circle cx="24" cy="24" r="20" fill="#e0a02f"/><circle cx="24" cy="24" r="14.500" fill="#ffd97a"/><path d="M24 31s-8-4.500-8-9.500a4 4 0 0 1 8-1.500 4 4 0 0 1 8 1.500c0 5-8 9.500-8 9.500z" fill="#e0a02f"/>'), sunny: v('<g stroke="#f0a733" stroke-width="4" stroke-linecap="round"><path d="M24 4v5M24 39v5M4 24h5M39 24h5M10 10l3.500 3.500M34.500 34.500L38 38M38 10l-3.500 3.500M10 38l3.500-3.500"/></g><circle cx="24" cy="24" r="10.500" fill="#ffd04f"/>'), s0: v('<g fill="#f3a5b5"><circle cx="24" cy="12" r="8"/><circle cx="35.500" cy="20.500" r="8"/><circle cx="31" cy="34" r="8"/><circle cx="17" cy="34" r="8"/><circle cx="12.500" cy="20.500" r="8"/></g><circle cx="24" cy="24" r="6" fill="#ffd04f"/>'),
+cloudy: v('<circle cx="33" cy="16" r="8" fill="#ffd04f"/>' + cloud('#e6edf2', 2)), rain: v(cloud('#c5d5e2', -5) + '<path d="M15 34l-3 8M24 34l-3 8M33 34l-3 8" stroke="#6fb6e0" stroke-width="4" stroke-linecap="round"/>'), snow: v(cloud('#e6edf2', -5) + '<g fill="#fff"><circle cx="14" cy="38" r="3"/><circle cx="24" cy="42" r="3"/><circle cx="34" cy="38" r="3"/></g>'),
+s1: v('<path d="M24 44V22" stroke="#5f9f5a" stroke-width="4"/><g fill="#ffc83d"><circle cx="24" cy="8" r="6"/><circle cx="33" cy="14" r="6"/><circle cx="33" cy="24" r="6"/><circle cx="24" cy="29" r="6"/><circle cx="15" cy="24" r="6"/><circle cx="15" cy="14" r="6"/></g><circle cx="24" cy="18.500" r="7" fill="#8a5a3a"/>'),
+s2: v('<path d="M24 4q18 12 12 26-4 8-12 8t-12-8Q6 16 24 4z" fill="#e8874a"/><path d="M24 12v32M24 24l8-6M24 30l-8-6" stroke="#a9502c" stroke-width="3" stroke-linecap="round" fill="none"/>'), s3: v('<g stroke="#bfe6f7" stroke-width="4" stroke-linecap="round"><path d="M24 5v38M7.500 14.500l33 19M7.500 33.500l33-19M19 9l5 5 5-5M19 39l5-5 5 5"/></g>'),
+pick: v('<path d="M6 24h36l-3 18H9z" fill="#c98a54"/><path d="M4 20h40v7H4z" fill="#dba56d"/><path d="M24 3v14M17 11l7 7 7-7" stroke="#fff6e2" stroke-width="4.500" fill="none" stroke-linecap="round" stroke-linejoin="round"/>')}; })();
 let tab = 'orders'; const tix = new Map();
-$('nav').innerHTML = Object.keys(TABS).map(k => `<button id="t-${k}" aria-pressed="${k == tab}">${TABS[k][0]}<b></b></button>`).join('') + '<button id="t-look">My look</button><button id="hide">Close</button>';
-for (const k in TABS) $('t-' + k).onclick = () => turn(k);
-function turn(k) { tab = k; for (const q in TABS) { $('t-' + q).setAttribute('aria-pressed', q == k); $('p-' + q).hidden = q != k; } $('p-' + k).scrollTop = 0; badges(); }
 const put = (e, t) => { if (e.textContent != t) e.textContent = t; };
 function orderPage() { // one line per customer; tapping it is the same as tapping their bubble
   const now = folk.filter(c => c.run && !c.served && !c.leaving && (c.taken || line.includes(c)));
@@ -938,8 +1007,9 @@ function cleanPage() {
   const had = document.activeElement?.id; $('p-clean').innerHTML = list.map(t => { const n = seats.filter(s => s.t == t && s.dirty).length, s = state(t); return `<button class="ln" id="c-${t}"><span class="ring">${PLATE}</span><span><strong>Table ${t + 1}</strong><small>${n > 1 ? n + ' dishes' : 'One dish'} to clear</small></span><span class="go ${s == 'Clean' ? '' : 'w'}">${s}</span></button>`; }).join('') || '<p class="none">Every table is clean. Nice work!</p>';
   list.forEach(t => $('c-' + t).onclick = () => { ask('clean', t); badges(); }); if (had?.startsWith('c-')) $(had)?.focus();
 }
-const AUTO = {am: 'Make', as: 'Serve', ac: 'Clean'}; // switches: the barista does these without being asked
-$('auto').innerHTML = '<strong>Auto</strong>' + Object.keys(AUTO).map(k => `<button id="${k}" role="switch" aria-label="Auto ${AUTO[k].toLowerCase()}"><i></i>${AUTO[k]}</button>`).join('');
+const AUTO = {am: 1, as: 1, ac: 1}; // switches: the barista does these without being asked
+const DUTY = {am: ['Make orders', 'Takes orders and makes them'], as: ['Serve customers', 'Brings the food to the tables'], ac: ['Clean tables', 'Clears and washes the dishes']};
+$('auto').innerHTML = Object.keys(DUTY).map(k => `<button id="${k}" class="duty" role="switch"><span><strong>${DUTY[k][0]}</strong><small>${DUTY[k][1]}</small></span><i></i></button>`).join('');
 const autoLook = () => { for (const k in AUTO) $(k).setAttribute('aria-checked', !!me$[k]); }; autoLook();
 for (const k in AUTO) $(k).onclick = () => { me$[k] = me$[k] ? 0 : 1; save(); autoLook(); tuck(); if (me$[k] && !on) toggle(); };
 function autopilot() { // your own taps always go first
@@ -949,10 +1019,10 @@ function autopilot() { // your own taps always go first
   if (me$.ac && messy && !hands.length && (!waiting.length || messy > 2)) return ask('clean');
   if (waiting.length) { const c = waiting[0]; if (c.asked == 2) c.asked = 1; ask('order', c); }
 }
-function badges() { orderPage(); shopPage(); cleanPage(); for (const k in TABS) put($('t-' + k).lastChild, TABS[k][1]() || ''); put($('d-shop').lastChild, deals() || ''); }
+function badges() { orderPage(); shopPage(); cleanPage(); DRAW[panel]?.(); put($('t-orders').lastChild, tix.size || ''); put($('t-clean').lastChild, dirty().length || ''); put($('k-shop').lastChild, deals() || ''); put($('k-goals').lastChild, claimable() || ''); document.body.classList.toggle('showing', !!show); vitals(); }
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches; let on = !calm;
 const label = () => { $('pause').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${on ? 'M5 3h5v18H5zM14 3h5v18h-5z' : 'M6 3l15 9-15 9z'}"/></svg>`; $('pause').setAttribute('aria-label', on ? 'Pause' : 'Play'); $('pause').classList.toggle('on', !on); };
-function toggle() { on = !on; label(); } $('pause').onclick = toggle; label();
+function toggle() { on = !on; label(); if (typeof vitals == 'function') vitals(); } $('pause').onclick = toggle; label();
 
 /* ---------- coins, levels and the shop ---------- */
 let shown = me$.coins;
@@ -967,7 +1037,7 @@ const deals = () => K.filter(canMachine).length + (me$.shoes < 5 && me$.coins >=
 const pips = (n, m = 5) => `<span class="pips">${Array.from({length: m}, (_, i) => `<i class="${i < n ? 'y' : ''}"></i>`).join('')}</span>`;
 function openBox(html, name) { if (!name.includes('who')) seen = null; box.setAttribute('aria-label', name.includes('who') ? 'Customer profile' : 'Cafe upgrades'); box.innerHTML = html; box.className = name; if (!box.open) box.showModal(); box.scrollTop = 0; frame(); }
 const purse = () => `<span class="purse">${coin}${me$.coins.toLocaleString('en')}</span>`;
-function shop() { if (show) return; if (owed()) return specialty(); if (document.body.classList.contains('auto')) { peek = 'shop'; tuck(); } turn('shop'); }
+function shop() { if (show) return; if (owed()) return specialty(); openPanel('shop'); }
 let shopSig = '';
 function shopPage() { // redrawn only when something on it changes
   const sig = JSON.stringify([me$.lvl, me$.fill, me$.m, me$.shoes, me$.table, me$.lights, me$.cat, K.map(canMachine), Object.keys(ONCE).map(canOnce), me$.coins >= SHOES[me$.shoes - 1]], (k, v) => k == 'n' ? undefined : v); if (sig == shopSig) return; shopSig = sig;
@@ -1018,7 +1088,7 @@ box.addEventListener('cancel', e => { if (box.classList.contains('must')) e.prev
 box.addEventListener('click', e => { if (e.target == box && !box.classList.contains('must')) { const q = box.getBoundingClientRect(); if (e.clientY < q.top || e.clientX < q.left || e.clientX > q.right || e.clientY > q.bottom) shut(); } });
 
 /* ---------- City Park Square: everything outside the glasshouse ---------- */
-const small = matchMedia('(pointer:coarse)').matches; // phones and tablets get fewer, larger leaves
+let leafM; const small = matchMedia('(pointer:coarse)').matches; // phones and tablets get fewer, larger leaves
 {
   let seed = 5; const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647, rr = (a, b) => a + (b - a) * rand(), any = a => a[rand() * a.length | 0], col = c => new T.Color(c), GY = -.68;
   const h2 = (x, y) => { const h = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return h - Math.floor(h); };
@@ -1074,12 +1144,70 @@ const small = matchMedia('(pointer:coarse)').matches; // phones and tablets get 
   for (let i = 0; i < 13; i++) { const x = .5 + i * 1.25; if (x < .8 || x > 5.2) vine(x, .14, 18, .11 * (1 + i % 3 * .4), 1, .4); } for (let i = 0; i < 9; i++) vine(.14, .8 + i * 1.75, 15, .12 * (1 + i % 2 * .5), .4, 1);
   const many = (geo, mat, list) => { const m = new T.InstancedMesh(geo, mat, list.length), o = new T.Object3D(); list.forEach(([x, y, z, a, b, c, s, sy, k], i) => { o.position.set(x, y, z); o.rotation.set(a, b, c); o.scale.set(s, sy, s); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, k); }); m.receiveShadow = true; S.add(m); };
   const tri = v => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); g.computeVertexNormals(); return g; };
-  many(tri([0, 0, -.5, .24, .07, 0, 0, 0, .5, 0, 0, -.5, 0, 0, .5, -.24, .07, 0]), std({side: 2, roughness: .6}), leaves);
+  many(tri([0, 0, -.5, .24, .07, 0, 0, 0, .5, 0, 0, -.5, 0, 0, .5, -.24, .07, 0]), leafM = std({side: 2, roughness: .6}), leaves);
   { const v = []; for (let i = 0; i < 7; i++) { const a = i / 7 * PI * 2, b = a + .38, c = a - .38; v.push(0, 0, 0, Math.cos(b) * .75, .12, Math.sin(b) * .75, Math.cos(a), .06, Math.sin(a), 0, 0, 0, Math.cos(a), .06, Math.sin(a), Math.cos(c) * .75, .12, Math.sin(c) * .75); } many(tri(v), std({side: 2, roughness: .7}), petals); }
   many(new T.SphereGeometry(1, 6, 5), std({}), eyes); many(tri([-.03, 0, 0, .03, 0, 0, 0, .42, .12]), std({side: 2}), grass);
   bake(W); W.traverse(o => { o.matrixAutoUpdate = false; o.updateMatrix(); if (o.isMesh) o.castShadow = o.material == core || o.material == bark || !o.material.map; }); S.add(W); W.updateMatrixWorld(true);
 }
 
+/* ---------- the calendar, the weather and the day's goals ---------- */
+const SEASON = ['Spring', 'Summer', 'Autumn', 'Winter'], DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], OPENS = 480, SHUTS = 1200, LAST = 1170; // one second is one minute in the cafe
+const dice = (a, b = 0) => { const h = Math.sin(a * 127.1 + b * 311.7) * 43758.5; return h - Math.floor(h); };
+const season = () => ((me$.day - 1) / 14 | 0) % 4, SKY = {sunny: 'Sunny', cloudy: 'Cloudy', rain: 'Rainy', snow: 'Snowy'};
+const weather = () => { const q = me$.day < 2 ? 0 : dice(me$.day, 3), s = season(); return s == 3 ? q < .35 ? 'sunny' : q < .6 ? 'cloudy' : 'snow' : q < [.55, .75, .4][s] ? 'sunny' : q < [.78, .88, .7][s] ? 'cloudy' : 'rain'; };
+const warmth = () => Math.round([15, 25, 12, 0][season()] + dice(me$.day, 5) * 6 - (weather() == 'sunny' ? 0 : 3));
+const GOALS = {serve: n => `Serve ${n} customers`, earn: n => `Earn ${n} coins`, fast: n => `Earn ${n} good tips`, clean: n => `Clear ${n} dishes`, sell: n => `Sell ${n} of today's treat: ${ITEM[treat()].n}`};
+const treat = () => ['latte', 'berry', 'bun', 'donut'][dice(me$.day, 9) * 4 | 0];
+const goals = () => { const rest = ['earn', 'fast', 'clean', 'sell'], a = rest.splice(dice(me$.day, 1) * 4 | 0, 1)[0], b = rest[dice(me$.day, 2) * 3 | 0]; return ['serve', a, b].map((k, i) => ({k, n: {serve: 15, earn: 100 + me$.lvl * 25, fast: 8, clean: 8, sell: 4}[k], gift: [40, 60, 60][i]})); };
+const count = (k, n = 1) => { me$.did[k] = (me$.did[k] || 0) + n; };
+const claimable = () => goals().filter((g, i) => (me$.did[g.k] || 0) >= g.n && !me$.got[i]).length;
+const sky = new T.Group(), rainM = new T.LineBasicMaterial({color: '#f4faff', transparent: true, opacity: .85}), snowM = new T.PointsMaterial({color: '#fff', size: small ? 5 : 4, sizeAttenuation: false}), drops = []; S.add(sky);
+{ // drops fall around the cafe, never inside it
+  while (drops.length < 420) { const x = -20 + Math.random() * 56, z = -20 + Math.random() * 56, e = Math.max(x - 17, z - 17); if (x > -1 && z > -1 && e < 1) continue; drops.push([x, Math.random(), z, x > -1 && z > -1 ? Math.min(13, e / 1.11) : 13]); }
+  const g = n => { const q = new T.BufferGeometry(); q.setAttribute('position', new T.BufferAttribute(new Float32Array(420 * 3 * n), 3)); return q; }; const a = new T.LineSegments(g(2), rainM), b = new T.Points(g(1), snowM); a.frustumCulled = b.frustumCulled = false; sky.add(a, b);
+}
+const day0 = sun.color.clone(), dusk = new T.Color('#ff9f62'), grey = new T.Color('#e4e9f0'), LEAF = [[1, 1, 1], [1, 1.02, .85], [2.3, .92, .5], [.8, .85, .9]], FROST = new T.Color('#8c9ba3'), NONE = new T.Color('#000');
+let skySig = '';
+function heavens() { // light, rain and leaves follow the calendar
+  const k = weather(), wet = k != 'sunny', late = Math.max(0, (me$.min - 1020) / 180), sig = k + me$.day + (late * 60 | 0);
+  if (sig != skySig) { skySig = sig; sun.color.copy(day0).lerp(grey, wet ? .75 : 0).lerp(dusk, late * .75); sun.intensity = 3.7 * (k == 'cloudy' ? .72 : wet ? .6 : 1) * (1 - late * .4); hemi.intensity = 1.15 + (wet ? .55 : 0); leafM.color.setRGB(...LEAF[season()]); leafM.emissive.copy(season() == 3 ? FROST : NONE); sky.children[0].visible = k == 'rain' && !calm; sky.children[1].visible = k == 'snow' && !calm; }
+  const o = sky.children.find(q => q.visible); if (!o) return; const p = o.geometry.attributes.position, n = o == sky.children[0];
+  drops.forEach(([x, u, z, H], i) => { const y = (1 - (u + now * (n ? 14 : 1.6) / H) % 1) * H; if (n) { p.setXYZ(i * 2, x, y, z); p.setXYZ(i * 2 + 1, x + .06, y + .95, z); } else p.setXYZ(i, x + Math.sin(now + u * 40) * .4, y, z); }); p.needsUpdate = true;
+}
+function tick() { // the clock on the wall
+  me$.min += dt; if (me$.min >= SHUTS) { me$.day++; me$.min = OPENS; me$.did = {}; me$.got = [0, 0, 0]; save(); note = 'A new day. New goals are ready'; noteT = 4; }
+  if ((saveT -= dt) < 0) { saveT = 15; if (!wiped) save(); } heavens();
+}
+let saveT = 15;
+
+/* ---------- decorations for build mode ---------- */
+const DECOR = { // name, price, room it needs (0 lies flat), how to build it
+  plant: ['Potted plant', 20, .45, () => { C(0, 0, 0, .34, .25, .5, '#fff6e6'); for (let i = 0; i < 9; i++) { const a = i * .9, q = O(Math.cos(a) * .24, .8 + i % 3 * .16, Math.sin(a) * .24, .27, i % 2 ? leaf : leaf2); q.scale.set(.5, 1.3, .32); q.rotation.set(Math.sin(a) * .7, -a, -Math.cos(a) * .7); } }],
+  palm: ['Tall palm', 60, .5, () => { C(0, 0, 0, .42, .32, .55, '#d98a63'); C(0, .5, 0, .07, .1, 1.5, '#a9794f'); for (let i = 0; i < 11; i++) { const a = i * 2.4, q = O(Math.cos(a) * .5, 2.1 + i % 3 * .22, Math.sin(a) * .5, .5, i % 2 ? '#4f9457' : '#74b566'); q.scale.set(1.15, .12, .3); q.rotation.set(0, -a, i % 3 ? -.35 : .25); } }],
+  roses: ['Flower tub', 35, .5, () => { C(0, 0, 0, .46, .38, .45, '#8a5a3a'); C(0, .3, 0, .48, .47, .06, '#d9a94a'); for (let i = 0; i < 16; i++) { const a = i * 2.4, d = Math.sqrt(i / 16) * .4; O(Math.cos(a) * d, .58 + (.4 - d) * .5, Math.sin(a) * d, .16, i % 2 ? '#5fa05a' : '#7cb86c'); O(Math.cos(a + .4) * d, .76 + (.4 - d) * .5, Math.sin(a + .4) * d, .085, ['#f29aa6', '#fff7ea', '#ffd36b', '#ee7f6b'][i % 4]); } }],
+  lamp: ['Floor lamp', 80, .35, () => { C(0, 0, 0, .3, .32, .08, '#33503f'); C(0, .05, 0, .04, .04, 2.3, '#d9a94a'); C(0, 2.1, 0, .24, .46, .55, M('#fff0c4', .55)); O(0, 2.7, 0, .06, '#d9a94a'); }],
+  books: ['Little bookcase', 90, .6, () => { B(-.6, 0, -.28, 1.2, 1.5, .08, '#c99a6b', .02); for (const x of [-.62, .54]) B(x, 0, -.28, .08, 1.52, .56, '#dfb88c', .02); for (let j = 0; j < 4; j++) { B(-.6, j * .48, -.28, 1.2, .07, .56, '#dfb88c', .02); if (j < 3) for (let i = 0; i < 7; i++) B(-.5 + i * .145, j * .48 + .07, -.12, .12, .25 + dice(i, j) * .1, .3, ['#c4574a', '#6f98c9', '#f3c84f', '#7fae7a', '#f3ead6'][(i + j * 2) % 5], .015); } }],
+  rug: ['Round rug', 50, 0, () => { C(0, .005, 0, 1.25, 1.25, .025, '#f6ead2'); C(0, .012, 0, 1.05, 1.05, .025, '#8fb59b'); C(0, .019, 0, .78, .78, .025, '#f6ead2'); C(0, .026, 0, .3, .3, .025, '#e7a592'); }]
+};
+const placed = [], walkOK = (x, z) => x > 0 && z > 0 && x < 16 && z < 16 && !grid[(z / U | 0) * N + (x / U | 0)];
+function reach() { // everywhere the barista and the customers can still walk to from the door
+  const seen = new Uint8Array(N * N), q = [cell(1, 11.7)]; seen[q[0]] = 1; while (q.length) { const i = q.pop(), x = i % N; for (const [j, k] of [[i - 1, x > 0], [i + 1, x < N - 1], [i - N, i >= N], [i + N, i < N * (N - 1)]]) if (k && !grid[j] && !seen[j]) { seen[j] = 1; q.push(j); } } return (x, z) => walkOK(x, z) && seen[(z / U | 0) * N + (x / U | 0)];
+}
+const spots = () => [[[1, 11.7]], [[2.6, 12]], ...Object.keys(ST).filter(k => k != 't2' || me$.table).map(k => [[ST[k][1], ST[k][2]]]), ...PICK.map(p => [p]), ...Q.map(p => [p]), ...seats.map(s => { const [a, b] = TABLES[s.t], d = Math.hypot(s.x - a, s.z - b), x = (s.x - a) / d, z = (s.z - b) / d; return [[s.x + z * .9, s.z + x * .9], [s.x - z * .9, s.z - x * .9]]; })];
+function setDown(k, x, z) { const g = new T.Group(); g.position.set(x, 0, z); within(g, DECOR[k][3]); bake(g); S.add(g); const p = {k, x, z, g, r: DECOR[k][2] ? [x, z, DECOR[k][2]] : null}; if (p.r) { rounds.push(p.r); survey(); } placed.push(p); return p; }
+function pickUp(p) { S.remove(p.g); p.g.traverse(o => o.geometry?.dispose()); placed.splice(placed.indexOf(p), 1); if (p.r) { rounds.splice(rounds.indexOf(p.r), 1); survey(); } }
+function putDecor(k, x, z, people = 1) { // returns why not, or nothing when it worked
+  const solid = DECOR[k][2]; if (placed.length > 23) return 'Your cafe is full. Pick something up first';
+  if (solid ? !walkOK(x, z) : x < 1.3 || z < 1.3 || x > 14.7 || z > 14.7) return 'There is no room there';
+  if (placed.some(p => !!p.r == !!solid && Math.hypot(p.x - x, p.z - z) < (solid ? .9 : 1.6))) return 'Something is already there';
+  if (solid && people && [me, ...folk.filter(c => c.run)].some(c => Math.hypot(c.g.position.x - x, c.g.position.z - z) < 1)) return 'Someone is standing there';
+  const had = spots().map(l => l.filter(p => walkOK(...p))), p = setDown(k, x, z); if (!solid) return; const can = reach();
+  if (had.some(l => l.length && !l.some(q => can(...q)))) { pickUp(p); return 'That would block the way'; }
+}
+for (const [k, x, z] of me$.dec) if (putDecor(k, x, z, 0)) me$.own[k] = (me$.own[k] || 0) + 1; // anything that no longer fits goes back to storage
+const keep = () => { me$.dec = placed.map(p => [p.k, p.x, p.z]); save(); };
+
+me$.dec = placed.map(p => [p.k, p.x, p.z]);
 hud();
 step(1 / 30);
 /* ---------- the My look screen ---------- */
@@ -1133,7 +1261,7 @@ $('mix').onclick = () => { const q = {}, cloth = () => rnd(DYE.cloth); for (cons
 function dressUp(open) {
   dressing = open; document.body.classList.toggle('dress', open); $('book').inert = open;
   if (open) { D.environment = S.environment; D.environmentIntensity = .5; was = []; part = 'hair'; spin = .35; doll.g.rotation.y = doll.ry = spin; redress(doll, me$.look); lookPage(1); $('done').focus({preventScroll: true}); }
-  else { tiles = []; redress(me, me$.look); badges(); $(document.body.classList.contains('auto') ? 'd-look' : 't-look').focus({preventScroll: true}); }
+  else { tiles = []; redress(me, me$.look); badges(); $('k-staff').focus({preventScroll: true}); }
   size();
 }
 $('done').onclick = () => dressUp(false); addEventListener('keydown', e => { if (e.key == 'Escape' && dressing) dressUp(false); });
@@ -1168,17 +1296,107 @@ function drawProfile() {
   if (!c.served) { $('pat').style.width = Math.max(4, c.patience * 100) + '%'; $('pat').style.background = c.patience < .3 ? '#d9772f' : ''; put($('ptip'), tip); }
 }
 
-/* ---------- when everything is automatic, the notebook tucks itself away ---------- */
-let peek = ''; // what is open in the automatic view: '', 'shop' or 'auto'
-function tuck() {
-  const all = !!(me$.am && me$.as && me$.ac), b = document.body.classList; if (!all) peek = '';
-  b.toggle('auto', all); b.toggle('peek', peek == 'shop'); b.toggle('switches', peek == 'auto'); $('d-auto').setAttribute('aria-expanded', peek == 'auto'); $('d-shop').setAttribute('aria-expanded', peek == 'shop');
-  $('t-orders').hidden = !!(me$.am && me$.as); $('t-clean').hidden = !!me$.ac; if (all ? tab != 'shop' : $('t-' + tab).hidden) turn(all || !me$.ac ? (all ? 'shop' : 'clean') : 'orders');
-  put($('d-shop').lastChild, deals() || '');
+/* ---------- the Midnight glass HUD: tools, panels, shortcuts and tooltips ---------- */
+const TOOLS = {build: ['Build', 'Build mode', 'Decorate your cafe with plants, lamps and rugs'], menu: ['Menu', 'Menu management', 'Choose what you sell and pick a special'], recipes: ['Recipes', 'Recipe book', 'What goes into everything you make'], stock: ['Inventory', 'Inventory', 'Everything you own, ready to place'], staff: ['Staff', 'Staff management', 'Your barista, their look and their duties'], shop: ['Upgrades', 'Cafe upgrades', 'Better machines and extras'], goals: ['Goals', 'Daily objectives', 'Three goals a day, with a reward']};
+const PANELS = {...Object.fromEntries(Object.entries(TOOLS).filter(([k]) => k != 'build').map(([k, v]) => [k, v[1]])), orders: 'Orders', clean: 'Clean up'}, KEYS = Object.keys(TOOLS), touchy = matchMedia('(hover:none)').matches;
+let brush = 'plant', from = null;
+$('bar').innerHTML = KEYS.map((k, i) => `<button class="slot" id="k-${k}" aria-label="${TOOLS[k][1]}" aria-keyshortcuts="${i + 1}" data-tip="${TOOLS[k][1]}|${TOOLS[k][2]}|${i + 1}">${HI[k]}<span>${TOOLS[k][0]}</span><kbd>${i + 1}</kbd><b></b></button>`).join('');
+$('quick').innerHTML = '<button id="t-orders" data-tip="Orders|Everyone who is waiting|O">Orders<b></b></button><button id="t-clean" data-tip="Clean up|Tables with dirty dishes|C">Clean<b></b></button>';
+function openPanel(k) {
+  if (show || dressing) return; if (building) buildMode(false); if (!panel) from = document.activeElement; panel = k; tab = k in TABS ? k : tab;
+  for (const q in PANELS) $('p-' + q).hidden = q != k; $('bt').textContent = PANELS[k]; document.body.classList.add('open'); sigs[k] = ''; $('p-' + k).scrollTop = 0; hideTip(); lit(); badges(); $('hide').focus({preventScroll: true}); if (!on) frame(1);
 }
-$('d-shop').onclick = () => { peek = peek == 'shop' ? '' : 'shop'; tuck(); }; $('d-auto').onclick = () => { peek = peek == 'auto' ? '' : 'auto'; tuck(); };
-$('d-look').onclick = $('t-look').onclick = () => { if (show) return; peek = ''; tuck(); dressUp(true); }; $('hide').onclick = () => { peek = ''; tuck(); $('d-shop').focus({preventScroll: true}); };
-tuck();
+function closePanel() { if (!panel) return; panel = ''; document.body.classList.remove('open'); lit(); (from?.isConnected && from != document.body ? from : $('k-shop')).focus({preventScroll: true}); from = null; if (!on) frame(1); }
+const lit = () => { for (const k of KEYS) { const y = k == 'build' ? building : k == panel; $('k-' + k).classList.toggle('hot', y); $('k-' + k).setAttribute(k == 'build' ? 'aria-pressed' : 'aria-expanded', y); } };
+const tool = k => { if (show || dressing) return; if (k == 'build') return buildMode(!building); k == panel ? closePanel() : openPanel(k); };
+for (const k of KEYS) $('k-' + k).onclick = () => tool(k); $('t-orders').onclick = () => tool('orders'); $('t-clean').onclick = () => tool('clean'); $('hide').onclick = closePanel;
+function turn(k) { openPanel(k); }
+function tuck() { const all = !!(me$.am && me$.as && me$.ac); document.body.classList.toggle('auto', all); $('t-orders').hidden = !!(me$.am && me$.as); $('t-clean').hidden = !!me$.ac; if (panel && $('t-' + panel)?.hidden) closePanel(); }
+
+/* panels: each is redrawn only when something on it changes */
+const sigs = {}; function fill(k, html) { if (sigs[k] == html) return; sigs[k] = html; const had = document.activeElement?.id; $('p-' + k).innerHTML = html; if (had && $('p-' + k).querySelector('#' + CSS.escape(had))) $(had).focus({preventScroll: true}); if (!on) frame(1); }
+const FROM = {latte: ['Espresso', 'Warm milk', 'Milk foam'], berry: ['Strawberries', 'Milk', 'Crushed ice'], bun: ['Flour', 'Butter', 'Honey'], donut: ['Sweet dough', 'Chocolate', 'Sprinkles'], cocoa: ['Dark chocolate', 'Warm milk', 'Marshmallows'], cake: ['Sponge cake', 'Fresh cream', 'Strawberries']};
+const decoPics = {}; function decoPic(k) { // a small picture of a decoration
+  if (decoPics[k]) return decoPics[k]; const g = new T.Group(); within(g, DECOR[k][3]); D.add(g); doll.g.visible = false; D.environment = S.environment; D.environmentIntensity = .5; g.rotation.y = .5;
+  const pr = r.getPixelRatio(), H = {plant: [.62, .85], palm: [1.3, 1.45], roses: [.5, .75], lamp: [1.35, 1.5], books: [.75, 1.05], rug: [0, 1.35]}[k]; r.setPixelRatio(1); r.setSize(180, 180, false); shoot(180, 180, 0, ...H); decoPics[k] = r.domElement.toDataURL('image/jpeg', .9);
+  r.setPixelRatio(pr); r.setSize(view.clientWidth || 1, view.clientHeight || 1, false); D.remove(g); doll.g.visible = true; g.traverse(o => o.geometry?.dispose()); return decoPics[k];
+}
+const DRAW = {
+  menu() {
+    fill('menu', '<p class="lead">Customers only order what is switched on. They pick the special more often.</p>' + Object.keys(ITEM).map(k => { const y = open(k), sold = me$.s[k] || 0, a = !me$.no[k];
+      return `<div class="it ${y && a ? '' : 'dim'}"><img alt="" src="${foodPic[k]}"><span><strong>${ITEM[k].n}</strong><small>${y ? `${sold.toLocaleString('en')} sold` : 'Opens at level ' + ITEM[k].lvl}</small></span>${y ? `<b class="purse">${coin}${price(k)}</b><button class="star" id="sp-${k}" data-sp="${k}" aria-pressed="${me$.sp == k}" aria-label="Make ${ITEM[k].n} the special" ${a ? '' : 'disabled'}>${HI.star}</button><button class="sw" id="mn-${k}" data-mn="${k}" role="switch" aria-checked="${a}" aria-label="Sell ${ITEM[k].n}"><i></i></button>` : ''}</div>`; }).join(''));
+  },
+  recipes() {
+    fill('recipes', Object.keys(ITEM).map(k => { const st = ITEM[k].st, y = open(k); return `<article class="rec ${y ? '' : 'dim'}"><img alt="" src="${foodPic[k]}"><div><h3>${ITEM[k].n}</h3>${y ? `<ol>${FROM[k].map(t => `<li>${t}</li>`).join('')}</ol><small>${LOOKS5[st][me$.m[st].l - 1]}, ready in ${Math.round(speed(st) * 10) / 10} seconds. Sells for ${price(k)}.</small>` : `<small>You learn this recipe at level ${ITEM[k].lvl}.</small>`}</div></article>`; }).join(''));
+  },
+  stock() {
+    fill('stock', '<h3>Decorations</h3>' + Object.keys(DECOR).map(k => { const n = me$.own[k] || 0, out = placed.filter(p => p.k == k).length; return `<div class="it"><img alt="" src="${decoPic(k)}"><span><strong>${DECOR[k][0]}</strong><small>${n} in storage, ${out} in the cafe</small></span><button class="go" id="pl-${k}" data-pl="${k}">${n ? 'Place' : 'Get one'}</button></div>`; }).join('')
+      + '<h3>Machines</h3>' + K.map(k => { const m = me$.m[k]; return `<div class="it"><img alt="" src="${pic(k, m.l, m.l >= 3 && m.a, m.l >= 5 && m.b)}"><span><strong>${LOOKS5[k][m.l - 1]}</strong><small>${m.n.toLocaleString('en')} ${NOUN[k]} served</small>${pips(m.l)}</span></div>`; }).join('')
+      + (Object.keys(ONCE).some(k => me$[k]) ? '<h3>Extras</h3>' + Object.keys(ONCE).filter(k => me$[k]).map(k => `<div class="it"><svg viewBox="0 0 54 54" aria-hidden="true">${ART[k]}</svg><span><strong>${ONCE[k][0]}</strong><small>${ONCE[k][1]}</small></span></div>`).join('') : ''));
+  },
+  staff() { const h = `${me$.served.toLocaleString('en')} customers served, walking speed ${me$.shoes} of 5`; put($('st-sub'), h); },
+  goals() {
+    fill('goals', '<p class="lead">Three new goals every morning when the cafe opens.</p>' + goals().map((g, i) => { const n = Math.min(g.n, me$.did[g.k] || 0), ok = n >= g.n, got = me$.got[i]; return `<div class="it goalrow"><span><strong>${GOALS[g.k](g.n)}</strong><i class="track"><i style="width:${n / g.n * 100}%"></i></i><small>${n} of ${g.n}</small></span><button class="go ${got ? 'w' : ok ? 'g' : 'w'}" id="gl-${i}" data-gl="${i}" ${ok && !got ? '' : 'disabled'}>${got ? 'Done' : ok ? 'Collect ' + g.gift : coin + g.gift}</button></div>`; }).join(''));
+  }
+};
+$('pages').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const {mn, sp, pl, gl} = b.dataset;
+  if (mn) { if (!me$.no[mn] && Object.keys(ITEM).filter(onMenu).length < 2) { note = 'Keep at least one thing on the menu'; noteT = 3; toast(note); return; } if (me$.no[mn]) delete me$.no[mn]; else me$.no[mn] = 1; if (me$.sp == mn) me$.sp = ''; drawMenu(); save(); }
+  if (sp) { me$.sp = me$.sp == sp ? '' : sp; drawMenu(); save(); }
+  if (pl) { brush = pl; return buildMode(true); }
+  if (gl) { const g = goals()[gl]; if (me$.got[gl] || (me$.did[g.k] || 0) < g.n) return; me$.got[gl] = 1; me$.coins += g.gift; save(); toast(`${g.gift} coins collected`); }
+  badges();
+});
+$('t-look').onclick = () => { if (show) return; closePanel(); dressUp(true); };
+let toastT; function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('in'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('in'), 2600); }
+
+/* build mode: the cafe waits while you decorate */
+const gridM = new T.GridHelper(14, 14, '#ffffff', '#ffffff'); gridM.position.set(8, .035, 8); gridM.material.transparent = true; gridM.material.opacity = .5; gridM.material.depthWrite = false; gridM.visible = false; S.add(gridM);
+function buildMode(y) {
+  if (y && panel) closePanel(); building = y; gridM.visible = y; document.body.classList.toggle('build', y); lit(); hideTip(); if (y) { tray$(); say(howto()); } else { keep(); say(hint()); } frame(1); vitals();
+}
+const howto = () => brush == 'pick' ? 'Tap a decoration to put it in storage' : `Tap the floor to place a ${DECOR[brush][0].toLowerCase()}`;
+function tray$() {
+  $('tray').innerHTML = Object.keys(DECOR).map(k => { const n = me$.own[k] || 0; return `<button id="d-${k}" data-k="${k}" aria-pressed="${brush == k}"><img alt="" src="${decoPic(k)}"><span>${DECOR[k][0]}</span><small>${n ? n + ' stored' : coin + DECOR[k][1]}</small></button>`; }).join('') + `<button id="d-pick" data-k="pick" aria-pressed="${brush == 'pick'}">${HI.pick}<span>Pick up</span><small>To storage</small></button>`;
+}
+$('tray').onclick = e => { const b = e.target.closest('button'); if (!b) return; brush = b.dataset.k; const x = $('tray').scrollLeft; tray$(); $('tray').scrollLeft = x; $('d-' + brush).focus({preventScroll: true}); say(howto()); };
+$('ready').onclick = () => { buildMode(false); $('k-build').focus({preventScroll: true}); };
+function buildTap(p) {
+  if (!p) return; const k = brush;
+  if (k == 'pick') { const q = placed.map(o => [Math.hypot(o.x - p.x, o.z - p.z) - (o.r ? .3 : 0), o]).sort((a, b) => a[0] - b[0])[0]; if (!q || q[0] > 1.1) return say('Tap closer to a decoration'); pickUp(q[1]); me$.own[q[1].k] = (me$.own[q[1].k] || 0) + 1; say(DECOR[q[1].k][0] + ' is in storage'); }
+  else {
+    const n = me$.own[k] || 0, cost = DECOR[k][1]; if (!n && me$.coins < cost) return say(`Earn ${cost - me$.coins} more coins for this`);
+    const no = putDecor(k, Math.floor(p.x) + .5, Math.floor(p.z) + .5); if (no) return say(no); if (n) me$.own[k]--; else me$.coins -= cost; say(DECOR[k][0] + ' placed');
+  }
+  keep(); const x = $('tray').scrollLeft; tray$(); $('tray').scrollLeft = x; vitals(); frame(1);
+}
+
+/* the readouts at the top */
+const clockText = () => { const m = Math.floor(me$.min), h = m / 60 | 0; return [`${(h + 11) % 12 + 1}:${String(m % 60).padStart(2, '0')}`, h < 12 ? 'AM' : 'PM']; };
+let wxSig = '';
+function vitals() {
+  const [t, ap] = clockText(), k = weather(), s = season(), n = folk.filter(c => c.run).length; put($('h-time'), t); put($('h-ap'), ap); put($('h-date'), `${DAYS[(me$.day - 1) % 7].slice(0, 3)}, ${SEASON[s]} ${(me$.day - 1) % 14 + 1}`);
+  $('h-sun').style.setProperty('--p', ((me$.min - OPENS) / (SHUTS - OPENS) * 100).toFixed(1));
+  if (wxSig != k + s + me$.day) { wxSig = k + s + me$.day; $('h-wx').innerHTML = `${HI[k]}<b>${SKY[k]}</b><small>${warmth()}°</small>${HI['s' + s]}<b class="sn">${SEASON[s]}</b>`; }
+  const st = building || !on ? 'Paused' : me$.min >= LAST ? 'Closing' : n >= 5 ? 'Busy' : 'Open'; put($('h-st'), st); $('h-dot').className = st.slice(0, 2); put($('h-n'), n == 1 ? '1 guest' : n + ' guests');
+  put($('h-rep'), me$.rep.toFixed(1)); $('h-stars').style.setProperty('--p', me$.rep * 20 + '%'); put($('gm'), me$.gems.toLocaleString('en'));
+}
+
+/* tooltips for mouse and keyboard, never for fingers */
+const tipBox = $('tip'); let tipFor = null;
+function hideTip() { tipFor = null; tipBox.hidden = true; }
+function showTip(e) { const [a, b, k] = e.dataset.tip.split('|'), q = e.getBoundingClientRect(); tipFor = e; tipBox.innerHTML = `<b>${a}${k ? `<kbd>${k}</kbd>` : ''}</b>${b}`; tipBox.hidden = false; const w = tipBox.offsetWidth, h = tipBox.offsetHeight, up = q.top > innerHeight / 2, x = Math.max(8, Math.min(innerWidth - w - 8, q.left + q.width / 2 - w / 2)); tipBox.style.left = x + 'px'; tipBox.style.top = (up ? q.top - h - 14 : q.bottom + 12) + 'px'; tipBox.style.setProperty('--x', q.left + q.width / 2 - x + 'px'); tipBox.className = up ? 'up' : ''; }
+addEventListener('pointerover', e => { if (e.pointerType != 'mouse') return; const q = e.target.closest?.('[data-tip]'); if (q) { if (q != tipFor) showTip(q); } else hideTip(); });
+addEventListener('focusin', e => { const q = e.target.closest?.('[data-tip]'); if (q && !touchy && q.matches(':focus-visible')) showTip(q); else hideTip(); }); addEventListener('pointerdown', hideTip);
+
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || box.open || dressing || show || e.target.matches?.('input,textarea')) return; const k = e.key.toLowerCase();
+  if (k == 'escape') { hideTip(); return building ? buildMode(false) : closePanel(); }
+  if (KEYS[k - 1]) { e.preventDefault(); return tool(KEYS[k - 1]); }
+  if (k == 'o' && !$('t-orders').hidden) return tool('orders'); if (k == 'c' && !$('t-clean').hidden) return tool('clean'); if (k == 'l') return $('t-look').click();
+  if (k == 'p' || (k == ' ' && !e.target.closest?.('button'))) { e.preventDefault(); $('pause').click(); }
+});
+tuck(); lit();
 $('load').remove(); size(); frame(1); badges(); $('cn').textContent = me$.coins.toLocaleString('en'); if (owed()) specialty();
 let last = performance.now();
 r.setAnimationLoop(t => {
@@ -1186,7 +1404,7 @@ r.setAnimationLoop(t => {
   if (shown != me$.coins) { shown += Math.sign(me$.coins - shown) * Math.max(1, Math.abs(me$.coins - shown) * .12); if (Math.abs(me$.coins - shown) < 1) shown = me$.coins; $('cn').textContent = Math.round(shown).toLocaleString('en'); }
   if (dressing) return dollStep(calm ? .5 : d);
   if (show) { show.run(d); badges(); frame(); return; }
-  if (!on || (box.open && !seen)) return; step(d); badges(); drawProfile(); frame();
+  if (!on || building || (box.open && !seen)) return; step(d); badges(); drawProfile(); frame();
 });
-window.cafe = {profile, drawProfile, WHO, bubMat, ringMat, checkMat, dollYaw(a) { spin = a; }, dressUp, putOn, WEAR, lookPage, dollStep, tuck, get tiles() { return tiles.length; }, get tris() { return r.info.render.triangles; }, set part(k) { part = k; lookPage(1); }, deals, turn, pan, get zoom() { return zoom; }, tapFolk, bubbleAt, step, frame, me, folk, seats, line, orders, hands, todo, ask, state: me$, shop, detail, shut, box, get now() { return now; }, get free() { return grid.filter(c => !c).length * U * U; }, get cam() { return cam; }, get job() { return jobKey; }, get show() { return show; }, get info() { return r.info.render; }, badges, hud};
+window.cafe = {tool, buildMode, buildTap, putDecor, placed, goals, weather, season, heavens, vitals, reach, spots, set brush(k) { brush = k; }, get panel() { return panel; }, get building() { return building; }, get tris() { return r.info.render.triangles; }, cam, profile, drawProfile, WHO, bubMat, ringMat, checkMat, dollYaw(a) { spin = a; }, dressUp, putOn, WEAR, lookPage, dollStep, tuck, get tiles() { return tiles.length; }, get tris() { return r.info.render.triangles; }, set part(k) { part = k; lookPage(1); }, deals, turn, pan, get zoom() { return zoom; }, tapFolk, bubbleAt, step, frame, me, folk, seats, line, orders, hands, todo, ask, state: me$, shop, detail, shut, box, get now() { return now; }, get free() { return grid.filter(c => !c).length * U * U; }, get cam() { return cam; }, get job() { return jobKey; }, get show() { return show; }, get info() { return r.info.render; }, badges, hud};
 </script></body></html>
