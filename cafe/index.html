@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Cozy cafe game</title>
-<meta name="claude:search" content="A cozy isometric 3D cafe game. You play the barista: tap a customer's order bubble to take and make the order, tap again to serve it, and clear up to earn coins and tips. Spend them on machine upgrades that change how each machine looks, pick specialties and raise the cafe level. Soft pastel toy-like look; a relaxed cafe management and tycoon game with progress saved in the browser.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="claude:search" content="A cozy isometric 3D cafe game. You play the barista: tap a customer's order bubble, or their line in the cafe notebook, to make the order, tap again to serve it, and clear tables to earn coins and tips. Works on phone and iPad, upright or sideways. Spend coins on machine upgrades that change how each machine looks, pick specialties and raise the cafe level. Soft pastel toy-like look; a relaxed cafe management and tycoon game with progress saved in the browser.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&display=swap">
 <style>
-:root{color-scheme:light;--ink:#5a3426;--paper:#fffaf1;--terra:#b8553a;--sand:#ecd9bf;--leaf:#5f9f5a;--sky:#d3f0ee}
+:root{color-scheme:light;--ink:#5a3426;--paper:#fffaf1;--terra:#b8553a;--sand:#ecd9bf;--leaf:#5f9f5a;--sky:#cfe6f2;--page:#fffdf4;--k:1;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--sky);color:var(--ink);font:500 16px/1.3 'Baloo 2','Trebuchet MS',sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+html,body{height:100%;overscroll-behavior:none}
+body{margin:0;position:fixed;inset:0;background:var(--sky);color:var(--ink);font:500 16px/1.3 'Baloo 2','Trebuchet MS',sans-serif;display:grid;grid-template:minmax(0,1fr) 43%/minmax(0,1fr);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 h2,h3,p,ul,figure{margin:0}
 u{flex:none;display:inline-block;width:22px;height:22px;border-radius:50%;background:#ffd97a;border:4px solid #e0a02f}
@@ -16,33 +16,42 @@ button{font:inherit;font-weight:600;color:var(--ink);background:var(--paper);bor
 button:active{transform:translateY(2px);box-shadow:0 1px 0 #c98a54}
 button:focus-visible{outline:3px solid var(--terra);outline-offset:2px}
 button.on,.big{background:var(--terra);color:#fff;box-shadow:0 3px 0 #7d3522}
-#top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px 12px 0;z-index:1;width:100%;max-width:1240px;margin:auto}
-.pill{background:var(--paper);border-radius:18px;box-shadow:0 3px 0 #c98a54;height:48px;display:flex;align-items:center;gap:9px;padding:0 16px 0 10px;font-weight:700;font-size:21px}
-.lvl{padding-left:6px}.lvl b{flex:none;width:36px;height:36px;border-radius:50%;background:var(--terra);color:#fff;display:grid;place-items:center;font-size:19px}
-.lvl>span{flex:1;font-size:14px;line-height:1.2}.lvl i{display:block;height:9px;border-radius:9px;background:var(--sand);overflow:hidden}.lvl i i{background:var(--leaf);transition:width .5s}
-#say{align-self:center;font-weight:600;line-height:1.15}.tools{display:flex;gap:6px}
-#view{position:relative;overflow:hidden}
-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation;cursor:pointer}
+#stage{position:relative;overflow:hidden}
+#view{position:absolute;inset:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
+#top{position:absolute;inset:0 0 auto;z-index:1;display:flex;align-items:center;gap:calc(12px*var(--k));padding:calc(8px + var(--st)) calc(14px + var(--sr)) 0 calc(14px + var(--sl));font-weight:700;pointer-events:none}
+.coins{display:flex;align-items:center;gap:8px;font-size:calc(24px*var(--k));margin-right:auto}.coins u{width:1.1em;height:1.1em}
+.lvl{text-align:right;font-size:calc(19px*var(--k));line-height:1.1}.lvl>i{display:block;width:calc(92px*var(--k));height:calc(8px*var(--k));margin-top:3px;border-radius:9px;background:#fff;overflow:hidden}.lvl i i{display:block;height:100%;border-radius:9px;background:var(--leaf);transition:width .5s}
+#pause{pointer-events:auto;flex:none;width:calc(46px*var(--k));height:calc(46px*var(--k));border-radius:50%;padding:0;display:grid;place-items:center}#pause svg{width:44%;fill:currentColor}
+#say{position:absolute;z-index:1;left:50%;bottom:calc(8px*var(--k));transform:translateX(-50%);width:max-content;max-width:92%;background:#5a3426e6;color:#fff;border-radius:99px;padding:calc(4px*var(--k)) calc(14px*var(--k));font-weight:600;font-size:calc(15px*var(--k));text-align:center;pointer-events:none}
 #load{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;font-size:18px}
-nav{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px 8px;padding:10px 12px 14px;z-index:1;width:100%;max-width:980px;margin:auto}
-nav button{position:relative;padding:6px 2px;font-size:15px}
-nav button b{position:absolute;top:-8px;right:-4px;min-width:24px;height:24px;border-radius:12px;background:var(--terra);color:#fff;font-size:14px;line-height:25px;padding:0 6px;border:0}
-nav button.on b{background:var(--paper);color:var(--ink)}nav button b:empty{display:none}nav button.next{box-shadow:0 3px 0 var(--terra),inset 0 0 0 2px var(--terra)}
-#b-shop{background:#ffd97a}
+#book{display:grid;grid-template-rows:auto minmax(0,1fr);z-index:2}
+nav{display:flex;gap:6px;padding:0 calc(12px + var(--sr)) 0 calc(12px + var(--sl))}
+nav button{flex:1;position:relative;display:flex;align-items:center;justify-content:center;gap:7px;min-height:calc(48px*var(--k));padding:4px;border-radius:16px 16px 0 0;background:var(--sand);box-shadow:none;font-weight:700;font-size:calc(17px*var(--k))}nav button:active{transform:none;box-shadow:none}
+nav button[aria-pressed=true]{background:var(--page)}nav button:focus-visible{outline-offset:-4px}
+nav b{min-width:calc(24px*var(--k));height:calc(24px*var(--k));border-radius:99px;background:var(--terra);color:#fff;font-size:calc(14px*var(--k));line-height:calc(25px*var(--k));padding:0 6px}nav b:empty{display:none}
+#pages{position:relative;background:var(--page)}
+.page{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:calc(4px*var(--k)) calc(14px*var(--k) + var(--sr)) calc(14px + var(--sb)) calc(14px*var(--k) + var(--sl))}.page[hidden]{display:none}
+.ln,.row{display:flex;gap:calc(12px*var(--k));align-items:center;width:100%;text-align:left;background:none;box-shadow:none;border-radius:0;border-bottom:2px dashed var(--sand);padding:calc(8px*var(--k)) 0;font-weight:500;touch-action:manipulation}.ln:active,.row:active{box-shadow:none;transform:none;background:#fdf1dc}
+.ln:focus-visible,.row:focus-visible{outline-offset:-3px}
+.ln>span:nth-child(2),.row>span{flex:1;line-height:1.2}.page strong{display:block;font-size:calc(18px*var(--k))}.page small{font-size:calc(14.5px*var(--k))}
+.ring{flex:none;width:calc(56px*var(--k));height:calc(56px*var(--k));border-radius:50%;padding:5px;background:conic-gradient(var(--leaf) calc(var(--p,0)*1%),var(--sand) 0)}.ring img{display:block;width:100%;height:100%;border-radius:50%;pointer-events:none}.ring svg{display:block;width:100%;height:100%;border-radius:50%;background:var(--page)}
+.go{flex:none;font-style:normal;font-weight:700;font-size:calc(17px*var(--k));min-width:calc(88px*var(--k));height:calc(46px*var(--k));border-radius:14px;background:#ffd97a;display:flex;gap:6px;align-items:center;justify-content:center;box-shadow:0 3px 0 #dfae48}
+.go.g{background:#45803f;color:#fff;box-shadow:0 3px 0 #2f5c2b}.go.w{background:#f3e8d2;box-shadow:none}
+.none{padding:calc(22px*var(--k)) 8px;text-align:center;font-size:calc(17px*var(--k))}#next h3{margin:calc(18px*var(--k)) 0 0;font-size:calc(17px*var(--k))}#next .row{border:0}
 .fly{position:absolute;transform:translate(-50%,-50%);pointer-events:none;background:var(--paper);border-radius:14px;padding:2px 12px 2px 8px;font-weight:700;font-size:22px;display:flex;gap:6px;align-items:center;box-shadow:0 3px 0 #c98a54;animation:up 1.5s ease-out forwards;white-space:nowrap}
 .tip{background:#ffe0e0;font-size:16px;padding:1px 10px;margin-top:-34px}
 @keyframes up{0%{opacity:0;scale:.6}15%{opacity:1;scale:1}75%{opacity:1}100%{opacity:0;translate:0 -46px}}
 dialog{border:0;padding:16px;color:inherit;background:var(--paper);overflow-y:auto;overscroll-behavior:contain}
 dialog::backdrop{background:#5a342680}
-.sheet{width:min(100%,460px);max-width:none;max-height:min(92%,780px);margin:auto auto 0;border-radius:26px 26px 0 0}
+.sheet{padding-bottom:calc(16px + var(--sb));width:min(100%,460px);max-width:none;max-height:min(92%,780px);margin:auto auto 0;border-radius:26px 26px 0 0}
 .card{width:min(calc(100% - 48px),360px);border-radius:28px;text-align:center;margin:auto;padding:20px 22px 24px;overflow:hidden}
 dialog h2{flex:1;font-size:26px;line-height:1.05}dialog h3{margin:12px 0 4px;font-size:19px}
 dialog header{display:flex;gap:12px;align-items:center;margin-bottom:6px}.purse{display:flex;gap:6px;align-items:center;font-weight:700;font-size:20px}
-.row{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;box-shadow:none;border-top:2px solid #f0e0c8;border-radius:0;padding:9px 0;font-weight:500}
-.row:active{box-shadow:none}.row>img,.row>svg{flex:none;width:72px;height:60px;border-radius:13px;object-fit:cover;background:var(--sky)}.row>svg{padding:4px 10px}
-.row>span{flex:1;line-height:1.2}.row strong{display:block;font-size:18px}small{display:block;font-size:15px}
-.row em{flex:none;font-style:normal;font-weight:700;font-size:17px;min-width:82px;height:42px;border-radius:14px;background:var(--terra);color:#fff;display:flex;gap:6px;align-items:center;justify-content:center;box-shadow:0 3px 0 #7d3522}.row em.no{background:var(--sand);color:var(--ink);box-shadow:none}.row em u{width:18px;height:18px;border-width:3px}
-.pips{display:flex;gap:4px;margin-top:4px}.pips i{width:22px;height:7px;border-radius:5px;background:var(--sand)}.pips .y{background:var(--leaf)}
+.row>img,.row>svg{flex:none;width:calc(72px*var(--k));height:calc(60px*var(--k));border-radius:13px;object-fit:cover;background:var(--sky)}.row>svg{padding:4px 10px}
+small{display:block;font-size:15px}
+.row em{flex:none;font-style:normal;font-weight:700;font-size:calc(17px*var(--k));min-width:calc(84px*var(--k));height:calc(46px*var(--k));border-radius:14px;background:var(--terra);color:#fff;display:flex;gap:6px;align-items:center;justify-content:center;box-shadow:0 3px 0 #7d3522}.row em.no{background:var(--sand);color:var(--ink);box-shadow:none}.row em u{width:18px;height:18px;border-width:3px}
+.goal{padding:calc(8px*var(--k)) 0 2px;font-weight:600;font-size:calc(16px*var(--k))}.pips{display:flex;gap:4px;margin-top:4px}.pips i{width:22px;height:7px;border-radius:5px;background:var(--sand)}.pips .y{background:var(--leaf)}
 .plain{display:block;margin:12px auto 0;background:none;box-shadow:none;text-decoration:underline}
 .pair{display:grid;grid-template-columns:1fr 1fr;background:var(--sky);margin:8px -16px 0;text-align:center;font-weight:600;padding-bottom:8px}.pair.solo{grid-template-columns:minmax(0,260px);justify-content:center}
 .pair img,.five img{display:block;width:100%;aspect-ratio:6/5}.q{aspect-ratio:6/5;display:grid;place-items:center;font-weight:700;color:var(--terra);font-size:64px}
@@ -53,17 +62,18 @@ dialog header{display:flex;gap:12px;align-items:center;margin-bottom:6px}.purse{
 .opt{display:block;width:100%;text-align:left;margin-top:10px;padding:10px 14px;border:3px solid var(--sand);box-shadow:none;font-weight:500}.opt strong{font-size:19px}.opt[aria-pressed=true]{border-color:var(--terra);background:#fdeee3}
 .num{display:grid;place-items:center;width:92px;height:92px;margin:6px auto 10px;border-radius:50%;background:var(--terra);color:#fff;font-size:50px;line-height:1}.news{background:#e3efdc;border-radius:16px;padding:10px;margin-top:12px;font-weight:600;font-size:17px;line-height:1.5}
 .conf i{position:absolute;top:-20px;width:9px;height:15px;border-radius:3px;animation:fall 2.6s linear infinite}@keyframes fall{to{transform:translateY(560px) rotate(500deg)}}.card>*:not(.conf){position:relative}
-@media(min-width:700px){#top{grid-template-columns:320px auto minmax(0,1fr) auto}#say{font-size:18px;padding-left:6px}.sheet{margin:auto;border-radius:26px}}
-@media(max-width:620px){nav{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:700px) and (min-height:600px){:root{--k:1.25}body{grid-template-rows:minmax(0,1fr) 40%}.sheet{margin:auto;border-radius:26px;width:min(90%,540px);max-height:92%}}
+@media(orientation:landscape){body{grid-template:minmax(0,1fr)/minmax(0,1fr) clamp(300px,36%,430px)}#book{padding-top:calc(8px + var(--st))}#book nav{padding-left:0}#pages{padding:0}.page{padding-left:calc(16px*var(--k))}#top{padding-right:14px}.sheet{margin:auto;border-radius:26px}.sheet{max-height:96%}}
+@media(orientation:landscape) and (max-height:500px){:root{--k:.9}nav button{min-height:44px;font-size:15.5px}.ring{width:48px;height:48px}.ln{padding:6px 0}.go,.row em{height:44px}.sheet:has(.pair){width:min(94%,620px);padding-top:8px}.pair img,.pair .q{aspect-ratio:auto;height:112px;object-fit:contain;background:var(--sky)}.five{display:none}.stat{height:25px}.sheet .big{position:sticky;bottom:4px;min-height:48px;margin-top:8px;box-shadow:0 0 0 14px var(--paper)}.opt{margin-top:6px;padding:6px 12px}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}.fly{animation:none}.conf{display:none}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head><body>
 <h1>Cozy cafe game</h1>
-<header id="top"><div class="pill lvl"><b id="lv">1</b><span><span id="lt"></span><i><i id="lb"></i></i></span></div><div class="pill"><u></u><span id="cn">0</span></div>
-<p id="say" role="status">Opening up</p><span class="tools"><button id="zo" aria-label="Zoom out">−</button><button id="zi" aria-label="Zoom in">+</button><button id="pause">Pause</button></span></header>
-<main id="view"><p id="load">Setting the tables…</p></main>
-<nav id="nav" aria-label="What the barista does next"></nav>
+<div id="stage"><main id="view"><p id="load">Setting the tables…</p></main>
+<header id="top"><span class="coins"><u></u><span id="cn">0</span></span><span class="lvl"><span id="lv">Level 1</span><i><i id="lb"></i></i></span><button id="pause">Pause</button></header>
+<p id="say" role="status">Opening up</p></div>
+<section id="book" aria-label="Cafe notebook"><nav id="nav"></nav><div id="pages"><div class="page" id="p-orders"><div id="olist"></div><p class="none" id="onone">No orders yet. The next customer is on the way.</p><div id="next"></div></div><div class="page" id="p-shop" hidden></div><div class="page" id="p-clean" hidden></div></div></section>
 <dialog id="box" aria-label="Cafe upgrades"></dialog>
 <script type="module">
 let T, RB, merge;
@@ -112,7 +122,7 @@ r.setPixelRatio(Math.min(devicePixelRatio, 2));
 r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
 r.domElement.setAttribute('role', 'img'); r.domElement.setAttribute('aria-label', 'Isometric cafe with a barista and customers');
 view.append(r.domElement);
-const S = new T.Scene(); S.background = new T.Color('#d3f0ee');
+const S = new T.Scene(); S.background = new T.Color('#cfe6f2');
 const cam = new T.OrthographicCamera(-1, 1, 1, -1, 1, 120), eye = new T.Vector3(30, 27, 30), look = new T.Vector3(6, 2.9, 6);
 let zoom = 1;
 S.add(new T.HemisphereLight('#fffaf0', '#f3d9bf', 1.95));
@@ -289,7 +299,7 @@ Object.keys(SPOT).forEach(install);
 const pics = {};
 function pic(k, l, a, b) {
   const id = [k, l, a, b].join(); if (pics[id]) return pics[id];
-  const s = new T.Scene(); s.background = new T.Color('#d3f0ee'); s.add(new T.HemisphereLight('#fffaf0', '#f3d9bf', 1.95));
+  const s = new T.Scene(); s.background = new T.Color('#cfe6f2'); s.add(new T.HemisphereLight('#fffaf0', '#f3d9bf', 1.95));
   const d = new T.DirectionalLight('#fff0d8', 2.1); d.position.set(3, 7, 6); d.castShadow = true; d.shadow.mapSize.set(1024, 1024); d.shadow.normalBias = .03; d.shadow.radius = 5; Object.assign(d.shadow.camera, {left: -3, right: 3, top: 3, bottom: -3}); s.add(d);
   const base = new T.Group(); within(base, () => { B(-1.35, -.6, -.75, 2.7, .45, 1.6, sage, .05); B(-1.4, -.18, -.8, 2.8, .18, 1.7, wood, .07); }); s.add(bake(base), buildMachine(k, l, a, b));
   const c = new T.OrthographicCamera(-2.02, 2.02, 1.68, -1.68, .1, 60); c.position.set(12, 14, 20); c.lookAt(0, .58, 0);
@@ -513,9 +523,9 @@ function ask(kind, ...a) { // queue something for the barista
   if (jobKey == 'stroll') { job = null; act(me, 'idle'); }
 }
 function hint() {
-  if (hands.length && !orders.some(c => !c.made)) return 'Tap a checked bubble to serve it';
-  if (line.some(c => c.ready) || orders.some(c => !c.made)) return 'Tap an order bubble to make it';
-  if (hands.length) return 'Tap a checked bubble to serve it'; if (seats.some(s => s.dirty)) return 'Tap Clean to clear a table'; return 'Waiting for the next customer';
+  if (hands.length && !orders.some(c => !c.made)) return 'Tap a ready order to serve it';
+  if (line.some(c => c.ready) || orders.some(c => !c.made)) return 'Tap an order to make it';
+  if (hands.length) return 'Tap a ready order to serve it'; if (seats.some(s => s.dirty)) return 'Open Clean to clear a table'; return 'Waiting for the next customer';
 }
 function tapFolk(c) { // bubble or customer: first tap makes the order, second tap serves it
   if (c.made && !c.served) return ask('serve', c.seat ? 't' + c.seat.t : 'pickup');
@@ -584,7 +594,7 @@ folk[2].run = life(folk[2], seats[3]); folk[0].run = life(folk[0]); doorA = 1;
 let sT = 0;
 function step(d) {
   dt = d; now += d;
-  if (!job && todo.length) { const [k, ...a] = todo.shift(); job = JOBS[k](...a); jobKey = k == 'make' ? 'make' + a[0] : k; }
+  if (!job && todo.length) { const [k, ...a] = todo.shift(); job = JOBS[k](...a); jobKey = k == 'make' || k == 'clean' ? k + (a[0] ?? '') : k; }
   if (job) { if (job.next().done) { job = null; jobKey = ''; } } else say((noteT -= dt) > 0 ? note : hint());
   if (job && noteT > 0) { noteT -= dt; say(note); }
   next -= dt; if (next < 0) { if (line.length < 3) { const c = rnd(folk.filter(c => !c.run)); if (c) c.run = life(c); } next = (8.5 - me$.lvl * .55) * (me$.lights ? .8 : 1) * (.7 + Math.random() * .6); }
@@ -632,12 +642,13 @@ function spread(snap) { // lift bubbles that would hide behind each other
     done.push([x, y]); const to = 2.6 + (y - at(c)) / up, now = c.bub.position.y; c.bub.position.y = c.over.position.y = snap ? to : now + (to - now) * .15;
   }
 }
-const focus = new T.Vector3(); let zv = 1;
+const focus = new T.Vector3(), fingers = new Map(), pan = {x: 0, y: 0}, RIGHT = new T.Vector3(1, 0, -1).normalize(), UP = eye.clone().normalize().cross(RIGHT).normalize(); let zv = 1;
 function frame(snap) {
-  const w = view.clientWidth || 1, h = view.clientHeight || 1, f = zoom > 1.05 ? 1 : 0, z = show ? Math.max(2, zoom) : zoom;
-  if (show) focus.copy(show.focus); else focus.set(6 + (me.g.position.x - 6) * f, 2.75 + (1.2 - 2.75) * f, 6 + (me.g.position.z - 6) * f);
-  if (snap) { look.copy(focus); zv = z; } else { look.lerp(focus, .08); zv += (z - zv) * .09; }
-  const v = Math.max(8.05, 9 * h / w) / zv; cam.top = v; cam.bottom = -v; cam.left = -v * w / h; cam.right = v * w / h;
+  const w = view.clientWidth || 1, h = view.clientHeight || 1, z = show ? Math.max(1.8, zoom) : zoom;
+  if (show) focus.copy(show.focus); else focus.set(6, 2.75, 6).addScaledVector(RIGHT, pan.x).addScaledVector(UP, pan.y);
+  if (snap) { look.copy(focus); zv = z; } else { const q = fingers.size ? .5 : .12; look.lerp(focus, q); zv += (z - zv) * q; }
+  const a = $('top').offsetHeight, b = 34, room = Math.max(120, h - a * (w > h * 1.15 ? .15 : .8) - b * .6), top = h - room - b * .6; // keep the cafe clear of the coins and the note
+  const v = Math.max(8.2 * h / room, 9.1 * h / w) / zv, sh = show ? 0 : (top - b * .6) / h * v; cam.top = v + sh; cam.bottom = -v + sh; cam.left = -v * w / h; cam.right = v * w / h;
   bubW = Math.min(2.5, Math.max(1.55, 54 * 2 * v / h));
   spread(snap); cam.position.copy(look).add(eye); cam.lookAt(look); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); r.render(S, cam);
 }
@@ -650,8 +661,27 @@ function tapStation(k) {
   if (k == 'till') return ask('till'); if (k == 'sink') return ask('clean'); if (rig[k]) return ask('make', k); if (k == 'pickup') return ask('serve');
   const t = +k[1]; if (hands.some(c => c.seat?.t == t)) return ask('serve', k); if (seats.some(s => s.t == t && s.dirty)) return ask('clean', t); ask('serve');
 }
+/* drag to look around, pinch or scroll to zoom; pinch all the way out to see everything */
+let dragged = false;
+const lens = (z, x, y) => { // zoom while keeping the spot under the fingers still
+  const q = r.domElement.getBoundingClientRect(), px = (cam.top - cam.bottom) / q.height, dx = (x - q.left - q.width / 2) * px, dy = (q.top + q.height / 2 - y) * px, old = zoom;
+  zoom = Math.min(2.8, Math.max(1, z)); const k = 1 - old / zoom; pan.x += dx * k; pan.y += dy * k; tidy();
+};
+function tidy() { const s = 1 - 1 / zoom, X = 8.5 * s, Yy = 7.5 * s; pan.x = Math.min(X, Math.max(-X, pan.x)); pan.y = Math.min(Yy, Math.max(-Yy, pan.y)); if (!on) frame(1); }
+{
+  const el = r.domElement, mid = () => { const p = [...fingers.values()]; return p.length > 1 ? [(p[0].x + p[1].x) / 2, (p[0].y + p[1].y) / 2, Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y)] : [p[0].x, p[0].y, 0]; };
+  let from = null, was = null;
+  el.addEventListener('pointerdown', e => { if (!fingers.size) { dragged = false; from = [e.clientX, e.clientY]; } else dragged = true; fingers.set(e.pointerId, {x: e.clientX, y: e.clientY}); was = mid(); });
+  el.addEventListener('pointermove', e => {
+    if (!fingers.has(e.pointerId)) return; fingers.set(e.pointerId, {x: e.clientX, y: e.clientY});
+    if (!dragged) { if (Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 9) return; dragged = true; was = mid(); try { el.setPointerCapture(e.pointerId); } catch (e) {} return; }
+    const m = mid(), px = (cam.top - cam.bottom) / el.clientHeight; pan.x -= (m[0] - was[0]) * px; pan.y += (m[1] - was[1]) * px; if (m[2] && was[2]) lens(zoom * m[2] / was[2], m[0], m[1]); else tidy(); was = m;
+  });
+  const up = e => { fingers.delete(e.pointerId); if (fingers.size) was = mid(); }; for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(k, up);
+  el.addEventListener('wheel', e => { e.preventDefault(); lens(zoom * Math.exp(-e.deltaY * .002), e.clientX, e.clientY); }, {passive: false});
+}
 r.domElement.addEventListener('click', e => {
-  if (show) return;
+  if (show || dragged) return;
   const q = r.domElement.getBoundingClientRect(); ray.setFromCamera(new T.Vector2((e.clientX - q.left) / q.width * 2 - 1, 1 - (e.clientY - q.top) / q.height * 2), cam);
   let bub, bd = 1; for (const c of folk) if (c.run && c.bub.visible && !c.served) { // bubbles come first, with a generous finger-sized area
     const [x, y, R] = bubbleAt(c), d = Math.hypot(e.clientX - q.left - x, e.clientY - q.top - y) / Math.max(R * 1.1, 24); if (d < bd) { bd = d; bub = c; } }
@@ -663,18 +693,39 @@ r.domElement.addEventListener('click', e => {
   if (p && p.x > 0 && p.z > 0 && p.x < 12 && p.z < 12) { const i = cell(p.x, p.z), x = (i % N + .5) * U, z = ((i / N | 0) + .5) * U; if (!job || jobKey == 'stroll') { ring.position.set(x, .04, z); ring.t = 0; } ask('stroll', x, z); }
 });
 const bubbleAt = c => { const w = view.clientWidth, h = view.clientHeight, v = new T.Vector3(c.g.position.x, c.g.position.y + c.bub.position.y, c.g.position.z).project(cam), px = h / (cam.top - cam.bottom), R = c.bub.scale.x * px / 2; return [(v.x + 1) / 2 * w, (1 - v.y) / 2 * h - c.bub.scale.y * px + R, R]; };
-const NAV = {till: ['Till', () => ask('till'), () => line.filter(c => c.ready).length], espresso: ['Espresso', () => ask('make', 'espresso'), () => unmade('espresso').length], blender: ['Blender', () => ask('make', 'blender'), () => unmade('blender').length], oven: ['Oven', () => ask('make', 'oven'), () => unmade('oven').length], pastry: ['Pastries', () => ask('make', 'pastry'), () => unmade('pastry').length], serve: ['Serve', () => ask('serve'), () => hands.length], clean: ['Clean', () => ask('clean'), () => new Set(seats.filter(s => s.dirty).map(s => s.t)).size], shop: ['Upgrades', () => shop(), () => deals()]};
-$('nav').innerHTML = Object.keys(NAV).map(k => `<button id="b-${k}">${NAV[k][0]}<b></b></button>`).join('');
-for (const k in NAV) $('b-' + k).onclick = NAV[k][1];
-function badges() { for (const k in NAV) { const n = NAV[k][2](), b = $('b-' + k), q = b.lastChild; if (q.textContent != (n || '')) q.textContent = n || ''; const key = k in rig ? 'make' + k : k; b.classList.toggle('on', jobKey == key); b.classList.toggle('next', todo.some(t => t[0] + (t[0] == 'make' ? t[1] : '') == key)); } }
-$('zi').onclick = () => { zoom = Math.min(2.6, zoom * 1.3); if (!on) frame(1); }; $('zo').onclick = () => { zoom = Math.max(1, zoom / 1.3); if (!on) frame(1); };
+/* the notebook: orders, upgrades and cleaning */
+const foodPic = {}; for (const k in ITEM) { const [c, g] = cv(132, 132); g.drawImage(bubMat[k].map.image, -14, -14); foodPic[k] = c.toDataURL(); }
+const dirty = () => [...new Set(seats.filter(s => s.dirty).map(s => s.t))], TABS = {orders: ['Orders', () => tix.size], shop: ['Upgrades', () => deals()], clean: ['Clean', () => dirty().length]};
+let tab = 'orders'; const tix = new Map();
+$('nav').innerHTML = Object.keys(TABS).map(k => `<button id="t-${k}" aria-pressed="${k == tab}">${TABS[k][0]}<b></b></button>`).join('');
+for (const k in TABS) $('t-' + k).onclick = () => turn(k);
+function turn(k) { tab = k; for (const q in TABS) { $('t-' + q).setAttribute('aria-pressed', q == k); $('p-' + q).hidden = q != k; } $('p-' + k).scrollTop = 0; badges(); }
+const put = (e, t) => { if (e.textContent != t) e.textContent = t; };
+function orderPage() { // one line per customer; tapping it is the same as tapping their bubble
+  const now = folk.filter(c => c.run && !c.served && !c.leaving && (c.taken || line.includes(c)));
+  for (const [c, b] of tix) if (!now.includes(c)) { b.remove(); tix.delete(c); }
+  for (const c of now) {
+    let b = tix.get(c); if (!b) { b = document.createElement('button'); b.className = 'ln'; b.innerHTML = `<span class="ring"><img alt="" src="${foodPic[c.want]}"></span><span><strong>${ITEM[c.want].n}</strong><small></small></span><span class="go"></span>`; b.onclick = () => { tapFolk(c); badges(); }; tix.set(c, b); $('olist').append(b); }
+    const place = c.seat ? 'table ' + (c.seat.t + 1) : 'the counter', busyNow = c.prog > 0 && !c.made, [act, text] = c.made ? ['Serve', 'Ready for ' + place] : busyNow ? ['Making', c.prog > .75 ? 'Nearly done' : c.taken ? 'For ' + place : 'Taking the order'] : c.asked ? ['Next', 'Coming up soon'] : ['Make', c.ready ? 'Waiting at the till' : 'Just came in'], go = b.lastChild;
+    put(go, act); go.className = 'go' + (c.made ? ' g' : c.asked || c.prog ? ' w' : ''); put(b.children[1].lastChild, text); b.firstChild.style.setProperty('--p', c.made ? 100 : Math.round((c.prog || 0) * 100));
+  }
+  $('onone').hidden = tix.size > 0;
+}
+const PLATE = '<svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="19" rx="11" ry="6.500" fill="#6f98c9"/><ellipse cx="16" cy="17.800" rx="7" ry="3.800" fill="#cfe0f2"/><path d="M23 5l1.300 3.700L28 10l-3.700 1.300L23 15l-1.300-3.700L18 10l3.700-1.300z" fill="#f3b93f"/></svg>';
+let cleanSig = '';
+function cleanPage() {
+  const list = dirty(), state = t => jobKey == 'clean' + t ? 'Cleaning' : todo.some(q => q[0] == 'clean' && q[1] == t) ? 'Next' : 'Clean', sig = list.map(t => t + state(t) + seats.filter(s => s.t == t && s.dirty).length).join() + me$.table; if (sig == cleanSig) return; cleanSig = sig;
+  const had = document.activeElement?.id; $('p-clean').innerHTML = list.map(t => { const n = seats.filter(s => s.t == t && s.dirty).length, s = state(t); return `<button class="ln" id="c-${t}"><span class="ring">${PLATE}</span><span><strong>Table ${t + 1}</strong><small>${n > 1 ? n + ' dishes' : 'One dish'} to clear</small></span><span class="go ${s == 'Clean' ? '' : 'w'}">${s}</span></button>`; }).join('') || '<p class="none">Every table is clean. Nice work!</p>';
+  list.forEach(t => $('c-' + t).onclick = () => { ask('clean', t); badges(); }); if (had?.startsWith('c-')) $(had)?.focus();
+}
+function badges() { orderPage(); shopPage(); cleanPage(); for (const k in TABS) put($('t-' + k).lastChild, TABS[k][1]() || ''); }
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches; let on = !calm;
-const label = () => { $('pause').textContent = on ? 'Pause' : 'Play'; $('pause').classList.toggle('on', !on); };
+const label = () => { $('pause').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${on ? 'M5 3h5v18H5zM14 3h5v18h-5z' : 'M6 3l15 9-15 9z'}"/></svg>`; $('pause').setAttribute('aria-label', on ? 'Pause' : 'Play'); $('pause').classList.toggle('on', !on); };
 function toggle() { on = !on; label(); } $('pause').onclick = toggle; label();
 
 /* ---------- coins, levels and the shop ---------- */
 let shown = me$.coins;
-function hud() { const need = STEPS[me$.lvl - 1]; $('lv').textContent = me$.lvl; $('lt').textContent = need ? `${me$.fill} of ${need} upgrades` : 'Top level'; $('lb').style.width = (need ? me$.fill / need * 100 : 100) + '%'; }
+function hud() { const need = STEPS[me$.lvl - 1]; $('lv').textContent = 'Level ' + me$.lvl; $('lb').style.width = (need ? me$.fill / need * 100 : 100) + '%'; }
 const box = $('box'), K = Object.keys(LOOK), coin = '<u></u>';
 const ONCE = {table: ['Third table', 'Two more seats', 150, 3], lights: ['Fairy lights', 'Customers come by more often', 220, 5], cat: ['Cafe cat', 'Seated customers tip 1 more', 300, 6]};
 const ART = {shoes: '<path d="M8 40q4-19 15-21l8 10 14 6v8H8z" fill="#6f98c9"/><path d="M7 42h40v5H7z" fill="#c98a54"/>', table: '<ellipse cx="27" cy="18" rx="19" ry="8" fill="#c98a54"/><path d="M25 25h4v16h-4z" fill="#3f4250"/><ellipse cx="27" cy="42" rx="10" ry="4" fill="#3f4250"/>', lights: '<path d="M5 14q22 22 44 0" fill="none" stroke="#3f4250" stroke-width="2"/><circle cx="13" cy="25" r="5" fill="#f3b93f"/><circle cx="27" cy="30" r="5" fill="#ec8f98"/><circle cx="41" cy="25" r="5" fill="#6fae9a"/>', cat: '<path d="M12 12l9 7h12l9-7v20a15 13 0 0 1-30 0z" fill="#e9a864"/><circle cx="21" cy="29" r="2.5" fill="#33251f"/><circle cx="33" cy="29" r="2.5" fill="#33251f"/><path d="M25 34h4l-2 3z" fill="#d9534f"/>'};
@@ -683,36 +734,42 @@ const canMachine = k => { const q = machineNeeds(k); return q && me$.coins >= q.
 const canOnce = k => !me$[k] && me$.lvl >= ONCE[k][3] && me$.coins >= ONCE[k][2];
 const deals = () => K.filter(canMachine).length + (me$.shoes < 5 && me$.coins >= SHOES[me$.shoes - 1] ? 1 : 0) + Object.keys(ONCE).filter(canOnce).length;
 const pips = (n, m = 5) => `<span class="pips">${Array.from({length: m}, (_, i) => `<i class="${i < n ? 'y' : ''}"></i>`).join('')}</span>`;
-let screen = '';
-function openBox(html, name) { screen = name; box.innerHTML = html; box.className = name; if (!box.open) box.showModal(); box.scrollTop = 0; frame(); }
+function openBox(html, name) { box.innerHTML = html; box.className = name; if (!box.open) box.showModal(); box.scrollTop = 0; frame(); }
 const purse = () => `<span class="purse">${coin}${me$.coins}</span>`;
-function shop() {
-  if (show) return; if (owed()) return specialty();
+function shop() { if (show) return; if (owed()) return specialty(); turn('shop'); }
+let shopSig = '';
+function shopPage() { // redrawn only when something on it changes
+  const sig = JSON.stringify([me$.lvl, me$.fill, me$.m, me$.shoes, me$.table, me$.lights, me$.cat, K.map(canMachine), Object.keys(ONCE).map(canOnce), me$.coins >= SHOES[me$.shoes - 1]], (k, v) => k == 'n' ? undefined : v); if (sig == shopSig) return; shopSig = sig;
+  const had = document.activeElement?.id, need = STEPS[me$.lvl - 1];
   const row = (id, art, n, d, p, b, ok) => `<button class="row" id="${id}">${art}<span><strong>${n}</strong><small>${d}</small>${p}</span><em class="${ok ? '' : 'no'}">${b}</em></button>`, svg = k => `<svg viewBox="0 0 54 54" aria-hidden="true">${ART[k]}</svg>`;
-  openBox(`<header><h2>Upgrades</h2>${purse()}<button id="x" aria-label="Close">Close</button></header><p>Every purchase moves your cafe level up.</p>`
+  $('p-shop').innerHTML = `<p class="goal">${need ? `${need - me$.fill} more ${need - me$.fill > 1 ? 'upgrades' : 'upgrade'} to reach level ${me$.lvl + 1}` : 'Your cafe is at the top level'}</p>`
     + K.map(k => { const m = me$.m[k], q = machineNeeds(k); return row('m-' + k, `<img alt="" src="${pic(k, m.l, m.l >= 3 && m.a, m.l >= 5 && m.b)}">`, LOOKS5[k][m.l - 1], q ? 'Next: ' + (m.l == 4 ? 'a secret look' : LOOKS5[k][m.l]) : 'Final look', pips(m.l), q ? coin + q.cost : 'Done', canMachine(k)); }).join('')
     + row('o-shoes', svg('shoes'), 'Comfy shoes', 'Walk faster', pips(me$.shoes), me$.shoes < 5 ? coin + SHOES[me$.shoes - 1] : 'Done', me$.shoes < 5 && me$.coins >= SHOES[me$.shoes - 1])
     + Object.keys(ONCE).map(k => { const [n, d, c, l] = ONCE[k]; return row('o-' + k, svg(k), n, d, '', me$[k] ? 'Done' : me$.lvl < l ? 'Level ' + l : coin + c, canOnce(k)); }).join('')
-    + '<button id="reset" class="plain">Start over</button>', 'sheet');
-  $('x').onclick = shut; K.forEach(k => $('m-' + k).onclick = () => detail(k));
-  $('o-shoes').onclick = () => { if (me$.shoes < 5 && me$.coins >= SHOES[me$.shoes - 1]) { me$.coins -= SHOES[me$.shoes - 1]; me$.shoes++; const up = bump(); shut(); arrive(null, me.g.position.clone().setY(.8), () => {}, () => up && levelUp()); } };
-  Object.keys(ONCE).forEach(k => $('o-' + k).onclick = () => { if (!canOnce(k)) return; me$.coins -= ONCE[k][2]; me$[k] = 1; const up = bump(); shut(); const at = {table: [4.2, 1, 10.7], lights: [3, 5, 1], cat: [5.6, .5, 8.6]}[k]; arrive(null, new T.Vector3(...at), () => place(k), () => up && levelUp()); });
+    + '<button id="reset" class="plain">Start over</button>';
+  const best = K.filter(k => machineNeeds(k)?.lvl <= me$.lvl).sort((a, b) => machineNeeds(a).cost - machineNeeds(b).cost)[0];
+  $('next').innerHTML = best ? '<h3>Next upgrade</h3>' + row('n-' + best, `<img alt="" src="${pic(best, me$.m[best].l == 4 ? 4 : me$.m[best].l + 1, me$.m[best].a)}">`, me$.m[best].l == 4 ? 'A secret look' : LOOKS5[best][me$.m[best].l], NAMES[best], '', coin + machineNeeds(best).cost, canMachine(best)) : ''; if (best) $('n-' + best).onclick = () => detail(best);
+  if (had && /^[mon]-|^reset/.test(had)) $(had)?.focus(); if (!on) frame(1);
+  K.forEach(k => $('m-' + k).onclick = () => detail(k));
+  $('o-shoes').onclick = () => { if (!show && me$.shoes < 5 && me$.coins >= SHOES[me$.shoes - 1]) { me$.coins -= SHOES[me$.shoes - 1]; me$.shoes++; const up = bump(); arrive(null, me.g.position.clone().setY(.8), () => {}, () => up && levelUp()); } };
+  Object.keys(ONCE).forEach(k => $('o-' + k).onclick = () => { if (show || !canOnce(k)) return; me$.coins -= ONCE[k][2]; me$[k] = 1; const up = bump(); const at = {table: [4.2, 1, 10.7], lights: [3, 5, 1], cat: [5.6, .5, 8.6]}[k]; arrive(null, new T.Vector3(...at), () => place(k), () => up && levelUp()); });
   $('reset').onclick = () => { const b = $('reset'); if (b.dataset.sure) { try { localStorage.removeItem(KEY); } catch (e) {} wiped = true; location.reload(); } else { b.dataset.sure = 1; b.textContent = 'Tap again to lose all coins and upgrades'; } };
 }
 function detail(k) {
+  if (show) return;
   const m = me$.m[k], q = machineNeeds(k), l = m.l, a = l >= 3 && m.a, b = l >= 5 && m.b, img = (n, x, y) => `<img alt="" src="${pic(k, n, x, y)}">`;
   const bar = (n, a, b, lo, hi, f) => { const p = v => Math.max(6, Math.min(100, (v - lo) / (hi - lo) * 100)); return `<div class="stat"><span>${n}</span><i><b style="width:${p(b ?? a)}%"></b><b class="o" style="width:${p(a)}%"></b></i><strong>${f(a)}${b != null ? ' → ' + f(b) : ''}</strong></div>`; };
   const it = Object.keys(ITEM).find(i => ITEM[i].st == k), N1 = q && l + 1, sec = v => (Math.round(-v * 10) / 10) + 's', num = v => v;
   const miss = !q ? '' : me$.lvl < q.lvl ? 'Reach cafe level ' + q.lvl : m.n < q.n ? `Serve ${q.n - m.n} more` : me$.coins < q.cost ? `Earn ${q.cost - me$.coins} more coins` : '';
   const tick = (ok, t) => `<li class="${ok ? 'ok' : ''}">${t}</li>`;
-  openBox(`<header><button id="back">Back</button><h2>${NAMES[k]}</h2>${purse()}</header>
+  openBox(`<header><button id="back">Close</button><h2>${NAMES[k]}</h2>${purse()}</header>
   <div class="pair ${q ? '' : 'solo'}"><figure>${img(l, a, b)}<figcaption>${LOOKS5[k][l - 1]}</figcaption></figure>${q ? `<figure>${l == 4 ? '<div class="q">?</div>' : img(l + 1, a)}<figcaption>${l == 4 ? 'Secret look' : LOOKS5[k][l]}</figcaption></figure>` : ''}</div>
   <div class="five">${[1, 2, 3, 4, 5].map(n => `<div class="${n == l + 1 ? 'n' : ''}">${n == 5 && l < 4 || n == 5 && l == 4 ? '<div class="q">?</div>' : img(n, n == l && a, n == l && b)}${n < l ? 'Done' : n == l ? 'Now' : n == l + 1 ? 'Next' : n == 5 ? 'Secret' : 'Later'}</div>`).join('')}</div>
   ${bar('Speed', -speed(k), q && -speed(k, N1), -SPEED[k][0] - .4, -.4, sec)}${bar('Price', price(it), q && price(it, N1), 0, PRICE[k][4] + 3, num)}${bar('Batch', batch(k), q && batch(k, N1), 0, 6, num)}
   ${a ? `<p class="spec">Specialty: ${[a, b].filter(Boolean).map(x => SPEC[k][x][0]).join(' and ')}</p>` : ''}
   ${q ? `<h3>To upgrade</h3><ul>${tick(me$.lvl >= q.lvl, 'Cafe level ' + q.lvl)}${tick(m.n >= q.n, `${Math.min(m.n, q.n)} of ${q.n} ${NOUN[k]} served`)}</ul>` : '<h3>Fully upgraded</h3>'}
   ${q ? `<button id="buy" class="big" ${miss ? 'disabled' : ''}>${miss || 'Upgrade ' + coin + q.cost}</button>` : ''}`, 'sheet');
-  $('back').onclick = shop; if (q) $('buy').onclick = () => { if (!canMachine(k)) return; me$.coins -= q.cost; m.l++; const up = bump(); drawMenu(); shut(); const [x, y, z] = SPOT[k]; arrive(rig[k], new T.Vector3(x, y, z), () => install(k), () => { pendingUp = up; owed() ? specialty() : up && levelUp(); }); };
+  $('back').onclick = shut; if (q) $('buy').onclick = () => { if (!canMachine(k)) return; me$.coins -= q.cost; m.l++; const up = bump(); drawMenu(); shut(); const [x, y, z] = SPOT[k]; arrive(rig[k], new T.Vector3(x, y, z), () => install(k), () => { pendingUp = up; owed() ? specialty() : up && levelUp(); }); };
 }
 let pendingUp = false, wiped = false;
 const owed = () => { for (const k of K) { const m = me$.m[k]; if (m.l >= 3 && !m.a) return [k, 'a']; if (m.l >= 5 && !m.b) return [k, 'b']; } };
@@ -725,7 +782,7 @@ function specialty() {
 function bump() { me$.fill++; let up = false; if (STEPS[me$.lvl - 1] && me$.fill >= STEPS[me$.lvl - 1]) { me$.fill = 0; me$.lvl++; up = true; } save(); hud(); return up; }
 const NEWS = {2: ['New on the menu: Hot cocoa', 'Level 3 machines are open'], 3: ['New to buy: Third table', 'Level 4 machines are open'], 4: ['New on the menu: Cake', 'More customers come by'], 5: ['New to buy: Fairy lights', 'The secret final looks are open'], 6: ['New to buy: Cafe cat', 'Your cafe is the talk of the town']};
 function levelUp() { pendingUp = false; drawMenu(); openBox(`<div class="conf" aria-hidden="true">${Array.from({length: 26}, (_, i) => `<i style="left:${i * 37 % 100}%;animation-delay:${i % 9 * .12}s;background:${['#ec8f98', '#f3b93f', '#6fae6a', '#6f98c9'][i % 4]}"></i>`).join('')}</div><b class="num">${me$.lvl}</b><h2>Cafe level ${me$.lvl}</h2><p>Your cafe is getting popular.</p><div class="news">${NEWS[me$.lvl].join('<br>')}</div><button id="ok" class="big">Keep serving</button>`, 'card'); $('ok').onclick = shut; }
-function shut() { screen = ''; box.close(); }
+function shut() { if (box.open) box.close(); badges(); if (!on) frame(1); }
 box.addEventListener('cancel', e => { if (box.classList.contains('must')) e.preventDefault(); });
 box.addEventListener('click', e => { if (e.target == box && !box.classList.contains('must')) { const q = box.getBoundingClientRect(); if (e.clientY < q.top || e.clientX < q.left || e.clientX > q.right || e.clientY > q.bottom) shut(); } });
 
@@ -736,8 +793,8 @@ let last = performance.now();
 r.setAnimationLoop(t => {
   const d = Math.min(.05, (t - last) / 1000); last = t; if (d <= 0) return;
   if (shown != me$.coins) { shown += Math.sign(me$.coins - shown) * Math.max(1, Math.abs(me$.coins - shown) * .12); if (Math.abs(me$.coins - shown) < 1) shown = me$.coins; $('cn').textContent = Math.round(shown); }
-  if (show) { show.run(d); frame(); return; }
+  if (show) { show.run(d); badges(); frame(); return; }
   if (!on || box.open) return; step(d); badges(); frame();
 });
-window.cafe = {deals, tapFolk, bubbleAt, step, frame, me, folk, seats, line, orders, hands, todo, ask, state: me$, shop, detail, shut, box, get job() { return jobKey; }, get show() { return show; }, get info() { return r.info.render; }, badges, hud};
+window.cafe = {deals, turn, pan, get zoom() { return zoom; }, tapFolk, bubbleAt, step, frame, me, folk, seats, line, orders, hands, todo, ask, state: me$, shop, detail, shut, box, get job() { return jobKey; }, get show() { return show; }, get info() { return r.info.render; }, badges, hud};
 </script></body></html>
