@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Cozy cafe game</title>
+<meta name="claude:search" content="An animated isometric 3D cafe, the first stage of a cozy barista game. A cartoon barista takes orders, makes drinks, serves tables and washes up while customers come and go. Tap a station, a customer or the floor to direct the barista. Soft pastel toy-like look with sage counters, honey wood and a striped awning.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#5a3426;--paper:#fffaf1;--terra:#b8553a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#d3f0ee;color:var(--ink);font:500 16px/1.35 'Baloo 2','Trebuchet MS',sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+header{display:flex;gap:12px;align-items:center;padding:12px 16px 0;z-index:1}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.05;margin:0}
+#say{margin:2px 0 0}
+header div{flex:1}
+#view{position:relative}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation;cursor:pointer}
+#load{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;font-size:18px}
+button{font:inherit;font-weight:600;color:var(--ink);background:var(--paper);border:0;border-radius:14px;min-height:44px;min-width:44px;padding:6px 14px;box-shadow:0 3px 0 #c98a54;cursor:pointer}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #c98a54}
+button:focus-visible{outline:3px solid var(--terra);outline-offset:2px}
+button.on{background:var(--terra);color:#fff;box-shadow:0 3px 0 #7d3522}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 8px;padding:8px 16px 16px;z-index:1}
+header span{display:flex;gap:8px}
+@media(max-width:480px){nav button{font-size:15px;padding:6px 11px}#pause{padding:6px 10px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body>
+<header><div><h1>Cozy cafe</h1><p id="say" role="status">Opening up</p></div>
+<span><button id="zo" aria-label="Zoom out">−</button><button id="zi" aria-label="Zoom in">+</button><button id="pause">Pause</button></span></header>
+<main id="view"><p id="load">Setting the tables…</p></main>
+<nav id="nav" aria-label="Send the barista to a station"></nav>
+<script type="module">
+let T, RB, merge;
+try {
+  T = await import('three');
+  ({RoundedBoxGeometry: RB} = await import('three/addons/geometries/RoundedBoxGeometry.js'));
+  ({mergeGeometries: merge} = await import('three/addons/utils/BufferGeometryUtils.js'));
+} catch (e) { document.getElementById('load').textContent = 'The 3D view could not load. Check your connection and reload.'; throw e; }
+const $ = i => document.getElementById(i), view = $('view'), PI = Math.PI, rnd = a => a[Math.random() * a.length | 0];
+
+/* ---------- renderer, camera, light ---------- */
+let r;
+try { r = new T.WebGLRenderer({antialias: true}); }
+catch (e) { $('load').textContent = 'This browser has 3D graphics turned off, so the cafe cannot be drawn.'; throw e; }
+r.setPixelRatio(Math.min(devicePixelRatio, 2));
+r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
+r.domElement.setAttribute('role', 'img'); r.domElement.setAttribute('aria-label', 'Isometric cafe with a barista and customers');
+view.append(r.domElement);
+const S = new T.Scene(); S.background = new T.Color('#d3f0ee');
+const cam = new T.OrthographicCamera(-1, 1, 1, -1, 1, 120), eye = new T.Vector3(30, 27, 30), look = new T.Vector3(6, 2.9, 6);
+let zoom = 1;
+S.add(new T.HemisphereLight('#fffaf0', '#f3d9bf', 1.95));
+const sun = new T.DirectionalLight('#fff0d8', 2.1);
+sun.position.set(16, 22, 19); sun.target.position.set(6, 0, 6); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = .05; sun.shadow.radius = 5;
+Object.assign(sun.shadow.camera, {left: -11, right: 11, top: 11, bottom: -11, near: 1, far: 50});
+S.add(sun, sun.target);
+
+/* ---------- building helpers: everything adds to the current parent P ---------- */
+const mats = {}, M = (c, e = 0) => mats[c + e] ??= new T.MeshStandardMaterial({color: c, roughness: .65, emissive: e ? c : '#000', emissiveIntensity: e});
+let P = S;
+const within = (g, f) => { const q = P; P = g; f(); P = q; return g; };
+const add = (g, m, x, y, z) => { const o = new T.Mesh(g, typeof m == 'string' ? M(m) : m); o.position.set(x, y, z); P.add(o); return o; };
+const B = (x, y, z, w, h, d, m, R = .06) => add(new RB(w, h, d, 2, Math.min(R, w / 2.01, h / 2.01, d / 2.01)), m, x + w / 2, y + h / 2, z + d / 2);
+const C = (x, y, z, a, b, h, m) => { const e = Math.min(.035, h / 4, a / 3); return add(new T.LatheGeometry([[0, 0], [b - e, 0], [b, e], [a, h - e], [a - e, h], [0, h]].map(q => new T.Vector2(...q)), 22), m, x, y, z); };
+const O = (x, y, z, q, m, sy = 1) => { const o = add(new T.SphereGeometry(q, 18, 14), m, x, y, z); o.scale.y = sy; return o; };
+const G = (x, y, z, f, s = 1) => { const g = new T.Group(); g.position.set(x, y, z); g.scale.setScalar(s); P.add(g); return within(g, f); };
+// Merge all meshes under a group into one mesh per material (keeps phones fast)
+function bake(g, keep = []) {
+  g.updateMatrixWorld(true);
+  const inv = g.matrixWorld.clone().invert(), by = new Map(), old = [];
+  (function dig(o) { for (const k of o.children) { if (keep.includes(k)) continue; if (k.isMesh) { by.has(k.material) || by.set(k.material, []); by.get(k.material).push((k.geometry.index ? k.geometry.toNonIndexed() : k.geometry.clone()).applyMatrix4(inv.clone().multiply(k.matrixWorld))); } dig(k); } })(g);
+  for (const k of g.children) if (!keep.includes(k)) old.push(k);
+  g.remove(...old);
+  for (const [m, l] of by) { const o = new T.Mesh(merge(l), m); o.castShadow = !m.transparent && !m.map; o.receiveShadow = true; g.add(o); }
+  return g;
+}
+
+const wood = '#c98a54', wd = '#a9673c', sage = '#93bd86', terra = '#c96f4f', cream = '#fffaf0', dark = '#3f4250', blue = '#6f98c9', leaf = '#5fa866', leaf2 = '#7cc07a', brick = '#e6b665', white = '#fffaf1', choc = '#6b3d2c', pink = '#ec8f98', steel = '#cfdcdc';
+const glass = new T.MeshStandardMaterial({color: '#f5a3b0', transparent: true, opacity: .8, roughness: .2});
+const sway = [];
+const plant = (x, y, z, s = 1, p = terra) => {
+  const g = G(x, y, z, () => { C(0, 0, 0, .2, .14, .28, p); C(0, .24, 0, .23, .22, .08, p); }, s);
+  bake(g);
+  const l = within(g, () => G(0, .25, 0, () => { for (let i = 0; i < 7; i++) { const a = i * .9 + x, q = O(Math.cos(a) * .17, .23 + (i % 3) * .09, Math.sin(a) * .17, .17, i % 2 ? leaf : leaf2); q.scale.set(.5, 1.25, .32); q.rotation.set(Math.sin(a) * .7, -a, -Math.cos(a) * .7); } }));
+  sway.push(bake(l));
+};
+const jar = (x, y, z, m, h = .42) => { C(x, y, z, .18, .18, h, m); C(x, y + h, z, .19, .19, .09, wood); };
+const mug = (x, y, z, m = white) => { C(x, y, z, .14, .1, .2, m); C(x, y + .17, z, .115, .115, .035, choc); add(new T.TorusGeometry(.065, .022, 6, 14), m, x + .15, y + .1, z); };
+const togo = (x, y, z) => { C(x, y, z, .15, .11, .36, white); C(x, y + .1, z, .146, .13, .15, wood); C(x, y + .35, z, .165, .165, .07, choc); };
+const bag = (x, y, z, m) => { B(x, y, z, .36, .5, .22, m); B(x + .09, y + .13, z + .2, .18, .2, .03, white, .01); };
+const donut = (x, y, z, m) => { add(new T.TorusGeometry(.13, .075, 10, 20), m, x, y, z).rotation.x = PI / 2; };
+
+/* ---------- the room ---------- */
+const room = new T.Group(), live = new T.Group(); S.add(room, live);
+const Y = 1.65;                       // counter height
+const TABLES = [[10.6, 5.1], [8.7, 9.9]];
+const STOOLS = [[10.6, 3.4], [10.6, 6.8], [7, 9.9], [10.4, 9.9]];
+within(room, () => {
+  B(-.45, -.75, -.45, 12.75, .5, 12.75, '#ffffff', .12);
+  for (let i = 0; i < 8; i++) { let z = 0; for (const l of [[4, 5, 3], [2.5, 5, 4.5], [5.5, 3.5, 3]][i % 3]) { B(i * 1.5 + .012, -.28, z + .012, 1.476, .28, l - .024, ['#efc98d', '#e9bf80', '#f3d19a'][(i + l * 2 | 0) % 3], .05); z += l; } }
+  // walls, with an opening for the door
+  B(-.4, -.3, -.4, 12.6, 7.1, .4, cream, .08);
+  B(-.4, -.3, -.4, .4, 7.1, 8.2, cream, .004); B(-.4, -.3, 10.4, .4, 7.1, 1.8, cream, .004); B(-.4, 4.6, 7.7, .4, 2.2, 2.8, cream, .004);
+  B(-1.5, -.3, 4.8, .1, 4.9, 5.8, M('#fff3cf', .5)); B(-1.5, -.3, 4.8, 1.5, .28, 5.8, '#e9bf80');
+  B(0, 0, 0, 12.1, .28, .12, '#e2cfae'); B(0, 0, 0, .12, .28, 7.6, '#e2cfae');
+  for (const [x, y] of [[8.9, 6], [9.6, 6], [9.25, 5.65], [5.2, 6.1], [10.9, 4.7], [11.2, 5.05], [8.8, 2.6]]) B(x, y, -.04, .65, .3, .12, brick, .05);
+  for (const [z, y] of [[.4, 5.8], [1.1, 6.1], [6.9, 5.6], [7.05, 5.25], [10.9, 5], [11.2, 4.65], [6.6, 2.7], [10.9, 2.2]]) B(-.04, y, z, .12, .3, .65, brick, .05);
+  // window and awning
+  B(0, 2.7, 1.9, .06, 2.9, 4, M('#fff3cf', .55));
+  for (const z of [1.7, 3.8, 5.8]) B(0, 2.6, z, .2, 3.1, .2, terra);
+  B(0, 4.6, 1.8, .18, .15, 4.1, terra); B(0, 5.6, 1.55, .32, .28, 4.6, terra); B(0, 2.4, 1.55, .5, .24, 4.6, terra);
+  for (let i = 0; i < 8; i++) { const q = B(0, 0, 0, .85, .1, .575, i % 2 ? white : pink, .04); q.position.set(.43, 5.75, 1.84 + i * .575); q.rotation.z = -.5; }
+  // door frame, mat
+  B(-.05, 0, 7.6, .25, 4.75, .2, terra); B(-.05, 0, 10.4, .25, 4.75, .2, terra); B(-.05, 4.6, 7.6, .25, .2, 3, terra); B(.5, .005, 7.95, 1.6, .05, 2.3, '#86a9a0', .02);
+  // counters
+  for (const [x, z, w, d] of [[.05, .05, 8.35, 1.35], [.05, 1.4, 1.35, 4.6], [1.4, 4.65, 4.6, 1.35]]) { B(x, 0, z, w, 1.5, d, sage, .05); B(x - .03, 0, z - .03, w + .08, .25, d + .08, wd, .05); B(x - .03, 1.45, z - .03, w + .1, .2, d + .1, wood, .07); }
+  for (let i = 0; i < 8; i++) B(.4 + i * .7, .4, 5.97, .5, .9, .08, '#a5cb97');
+  // espresso machine and grinder
+  G(3.5, Y, .25, () => { B(0, 0, 0, 1.5, .22, .95, dark); B(0, .2, 0, 1.5, .95, .45, pink, .1); B(0, .8, 0, 1.5, .42, .92, pink, .1); for (const x of [.4, 1.1]) { C(x, .66, .66, .13, .13, .16, dark); B(x - .05, .68, .7, .1, .09, .4, wd); mug(x, .22, .66); } for (let i = 0; i < 4; i++) C(.25 + i * .33, 1.22, .4, .13, .1, .18, i % 2 ? white : blue); [white, '#ffd98a', white].forEach((m, i) => O(.3 + i * .45, 1.02, .92, .055, m)); });
+  C(5.6, Y, .7, .3, .34, .6, dark); C(5.6, Y + .6, .7, .3, .14, .45, '#dfe9e6'); C(5.6, Y + 1.05, .7, .32, .32, .1, wood);
+  jar(1.6, Y, .45, terra); jar(2.05, Y, .45, white, .52); jar(2.5, Y, .45, blue); C(3, Y, .75, .2, .27, .5, blue); O(3, Y + .55, .75, .08, wd);
+  for (let j = 0; j < 3; j++) C(6.35 + j * .36, Y, .45, .15, .11, .55 + j * .13, j % 2 ? white : '#f7d7c6');
+  // oven, sink
+  G(.15, Y, 1.75, () => { B(.05, 0, 0, 1, .95, 1.3, '#f3e2c4', .12); B(1, .15, .12, .08, .62, .8, M('#ffc46b', .35), .05); O(1.08, .65, 1.1, .07, terra); O(1.08, .35, 1.1, .07, terra); });
+  B(.3, Y - .02, 3.45, .85, .05, .95, steel); B(.4, Y, 3.55, .65, .045, .75, '#8fa9ad'); C(.32, Y, 3.92, .05, .05, .55, '#aebfc2'); B(.3, Y + .5, 3.87, .4, .08, .1, '#aebfc2'); bag(.45, Y, 4.6, '#8ec98f');
+  // till, tip jar, pickup tray
+  G(2.4, Y, 5, () => { B(0, 0, .1, .7, .12, .55, dark); B(.02, .25, .3, .72, .55, .09, dark).rotation.x = .25; B(.3, .05, .28, .12, .3, .12, dark); });
+  C(1.8, Y, 5.6, .17, .13, .32, '#dfe9e6'); O(1.8, Y + .3, 5.6, .12, '#ffd98a'); B(4.4, Y, 4.95, 1.35, .07, .8, wd);
+  // pastry case
+  G(6.05, 0, 4.6, () => {
+    B(0, 0, 0, 1.9, .9, 1.45, sage); B(-.04, 0, -.04, 1.98, .22, 1.53, wd); B(-.05, .88, -.05, 2, .14, 1.55, wood);
+    for (const x of [0, 1.76]) for (const z of [0, 1.31]) B(x, 1, z, .14, 1.6, .14, wood);
+    B(.05, 1.72, .05, 1.8, .09, 1.35, white, .03); B(-.08, 2.55, -.08, 2.06, .14, 1.61, wood);
+    for (const [x, m, t] of [[.52, pink, white], [1.38, '#7a4a35', '#f7d7c6']]) { C(x, 1.02, .85, .4, .4, .05, white); C(x, 1.07, .85, .33, .33, .27, m); C(x, 1.33, .85, .34, .34, .06, t); O(x, 1.44, .85, .07, terra); }
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) { const x = .36 + i * .4, z = .6 + j * .45; C(x, 1.81, z, .15, .11, .17, j ? brick : choc); O(x, 2, z, .16, j ? pink : wood, .7); }
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) donut(.35 + i * .4, 2.77, .45 + j * .5, [pink, '#f6dfa8', choc][(i + j) % 3]);
+  });
+  // shelves and rack
+  B(5.5, 4.35, 0, 2.6, .14, .6, wood); jar(5.8, 4.49, .3, blue); bag(6.15, 4.49, .2, terra); bag(6.6, 4.49, .2, '#f0c46c');
+  B(5.8, 3.25, 0, 2.3, .14, .6, wood); [white, blue, pink, sage, white].forEach((m, i) => mug(6.05 + i * .4, 3.39, .32, m));
+  G(9.3, 0, .1, () => { for (const x of [.05, 2.05]) for (const z of [.05, .8]) B(x, 0, z, .1, 3.9, .1, dark, .03); for (let i = 0; i < 4; i++) { B(-.05, .6 + i * 1.03, 0, 2.3, .14, .98, wood); jar(.35 + i * .48, .74, .5, [terra, white, blue, terra][i], .5); bag(.18 + i * .48, 1.77, .35, [sage, terra, '#f0c46c', blue][i]); jar(.35 + i * .48, 2.8, .5, [white, pink, white, sage][i], .38); } bag(.85, 3.83, .35, pink); });
+  // tables and stools
+  for (const [x, z] of TABLES) { C(x, 0, z, .45, .6, .15, dark); C(x, .1, z, .12, .15, 1.15, dark); C(x, 1.22, z, 1.12, 1.08, .18, wood); }
+  for (const [x, z] of STOOLS) { C(x, .68, z, .46, .43, .2, '#b2714b'); for (let i = 0; i < 4; i++) { const a = i * 1.57 + .78; C(x + Math.cos(a) * .27, 0, z + Math.sin(a) * .27, .075, .07, .7, choc); } }
+  B(.9, 3.4, 0, 3.9, 2.95, .16, wood, .07);
+});
+bake(room);
+
+// moving parts of the room
+let door, sign, blender;
+within(live, () => {
+  for (const a of [[.6, 2.6, 2.7, .9, blue], [.5, Y, 5.4, 1.05], [7.65, 4.49, .3, .95], [7.7, 2.69, 5.1, .8, blue], [9.7, 3.83, .6, 1.1], [11, 3.83, .6, 1.2, blue], [10.6, 1.4, 5.1, .8, blue], [8.7, 1.4, 9.9, .8, blue], [1, 0, 11.35, 2.3]]) plant(...a);
+  door = G(.05, 0, 7.8, () => { B(-.08, .02, 0, .18, 4.55, 2.6, terra); for (const x of [.08, -.12]) { B(x, .25, .25, .06, 1.5, 2.1, '#d98461', .03); B(x, 2, .3, .06, 2.2, 2, M('#fff3cf', .55), .03); } O(.2, 1.9, 2.35, .12, '#e9bd57'); });
+  bake(door);
+  sign = within(door, () => G(.17, 3.75, 1.3, () => { B(0, -.75, -.4, .06, .5, .8, blue, .03); B(.04, -.68, -.33, .04, .36, .66, white, .02); for (const s of [-1, 1]) { const q = B(0, 0, 0, .03, .42, .03, dark, .01); q.position.set(.03, -.13, s * .13); q.rotation.x = -s * .75; } }));
+  bake(sign);
+  blender = G(7.7, Y, .65, () => { C(0, 0, 0, .3, .33, .28, dark); C(0, .28, 0, .27, .19, .7, glass); C(0, .98, 0, .28, .28, .09, dark); });
+  bake(blender);
+});
+// menu board
+const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
+{
+  const [c, g] = cv(1024, 760), t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;
+  const F = "'Baloo 2','Trebuchet MS',sans-serif";
+  const draw = () => {
+    g.fillStyle = '#4d6152'; g.fillRect(0, 0, 1024, 760); g.fillStyle = '#fff6e2'; g.textAlign = 'center'; g.font = '700 110px ' + F; g.fillText('Today’s menu', 512, 135); g.fillRect(180, 165, 664, 6);
+    g.font = '600 62px ' + F; [['Latte', 3], ['Cookie', 2], ['Berry ice', 4], ['Donut', 2], ['Hot bun', 3], ['Cake', 4]].forEach((a, i) => { const x = i % 2 * 500 + 70, y = 285 + (i >> 1) * 130; g.textAlign = 'left'; g.fillStyle = '#fff6e2'; g.fillText(a[0], x, y); g.textAlign = 'right'; g.fillStyle = '#ffd98a'; g.fillText(a[1], x + 360, y); });
+    g.fillStyle = '#f7b1b1'; for (const x of [412, 512, 612]) heart(g, x, 670, 26);
+    t.needsUpdate = true;
+  };
+  function heart(g, x, y, s) { g.beginPath(); g.moveTo(x, y + s); g.bezierCurveTo(x - s * 2, y - s * .4, x - s * .8, y - s * 1.5, x, y - s * .5); g.bezierCurveTo(x + s * .8, y - s * 1.5, x + s * 2, y - s * .4, x, y + s); g.fill(); }
+  draw(); document.fonts?.load('700 40px "Baloo 2"').then(draw, () => {});
+  const o = new T.Mesh(new T.PlaneGeometry(3.55, 2.6), new T.MeshStandardMaterial({map: t, roughness: .9})); o.position.set(2.85, 4.875, .17); live.add(o);
+  var drawHeart = heart;
+}
+
+/* ---------- soft sprites: steam, dust, contact shadows, order bubbles ---------- */
+const [sc, sg] = cv(64, 64); { const q = sg.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, '#fff'); q.addColorStop(1, '#fff0'); sg.fillStyle = q; sg.fillRect(0, 0, 64, 64); }
+const soft = new T.CanvasTexture(sc), puffs = [];
+for (let i = 0; i < 36; i++) { const s = new T.Sprite(new T.SpriteMaterial({map: soft, transparent: true, opacity: 0, depthWrite: false})); s.t = 9; S.add(s); puffs.push(s); }
+const puff = (x, y, z, k = 1) => { const s = puffs.find(p => p.t > 1); if (s) { s.t = 0; s.k = k; s.position.set(x + (Math.random() - .5) * .25, y, z); } };
+const motes = Array.from({length: 14}, () => { const s = new T.Sprite(new T.SpriteMaterial({map: soft, color: '#fff2b8', transparent: true, opacity: .5, depthWrite: false})); s.scale.setScalar(.09); s.p = Math.random() * 9; s.b = [1.5 + Math.random() * 3.5, 2.6 + Math.random() * 2.6, 1.6 + Math.random() * 5]; S.add(s); return s; });
+const shade = new T.MeshBasicMaterial({map: soft, color: '#8a5a34', transparent: true, opacity: .38, depthWrite: false}), flat = new T.PlaneGeometry(1, 1).rotateX(-PI / 2);
+const blob = (p, x, z, s, y = .02) => { const o = new T.Mesh(flat, shade); o.position.set(x, y, z); o.scale.set(s, 1, s); p.add(o); };
+for (const [x, z] of TABLES) blob(S, x, z, 2.4); for (const [x, z] of STOOLS) blob(S, x, z, 1.5); blob(S, 1, 11.35, 1.6);
+
+const cup = '#fff6e2', icons = {
+  latte(g) { g.fillStyle = '#c96f4f'; g.beginPath(); g.roundRect(38, 46, 46, 42, [4, 4, 18, 18]); g.fill(); g.lineWidth = 7; g.strokeStyle = '#c96f4f'; g.beginPath(); g.arc(86, 62, 11, -1.4, 1.4); g.stroke(); g.fillStyle = '#6b3d2c'; g.fillRect(42, 46, 38, 7); },
+  berry(g) { g.fillStyle = '#ec8f98'; g.beginPath(); g.moveTo(42, 44); g.lineTo(86, 44); g.lineTo(78, 94); g.lineTo(50, 94); g.fill(); g.strokeStyle = '#6f98c9'; g.lineWidth = 6; g.beginPath(); g.moveTo(66, 44); g.lineTo(76, 24); g.stroke(); },
+  donut(g) { g.fillStyle = '#e0a45e'; g.beginPath(); g.arc(64, 62, 30, 0, 7); g.fill(); g.fillStyle = '#ec8f98'; g.beginPath(); g.arc(64, 60, 25, 0, 7); g.fill(); g.fillStyle = cup; g.beginPath(); g.arc(64, 61, 9, 0, 7); g.fill(); },
+  bun(g) { g.fillStyle = '#d9954f'; g.beginPath(); g.ellipse(64, 66, 34, 25, 0, 0, 7); g.fill(); g.strokeStyle = '#fbe3b3'; g.lineWidth = 5; for (const x of [50, 64, 78]) { g.beginPath(); g.moveTo(x, 52); g.lineTo(x - 5, 64); g.stroke(); } },
+  heart(g) { g.fillStyle = '#e2596a'; drawHeart(g, 64, 64, 24); }
+};
+const bubMat = {}; for (const k in icons) { const [c, g] = cv(128, 144); g.fillStyle = cup; g.beginPath(); g.arc(64, 62, 56, 0, 7); g.fill(); g.beginPath(); g.moveTo(48, 108); g.lineTo(64, 140); g.lineTo(80, 108); g.fill(); icons[k](g); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; bubMat[k] = new T.SpriteMaterial({map: t, depthTest: false, toneMapped: false}); }
+
+/* ---------- people ---------- */
+const wares = {
+  latte: () => mug(0, 0, 0, blue), togo: () => togo(0, 0, 0),
+  berry: () => { C(0, 0, 0, .15, .11, .36, '#f5a3b0'); C(0, .35, 0, .14, .14, .06, white); B(.02, .3, 0, .04, .32, .04, blue, .01); },
+  donut: () => { C(0, 0, 0, .24, .2, .05, white); donut(0, .12, 0, pink); },
+  bun: () => { C(0, 0, 0, .24, .2, .05, white); O(0, .13, 0, .17, '#d9954f', .7); }
+};
+const ware = k => { const g = new T.Group(); within(g, wares[k]); return bake(g); };
+
+function person(o) {
+  const c = {o, g: new T.Group(), ph: Math.random() * 9, blink: 2, anim: 'idle', t: 0, speed: 0, sit: 0, ry: 0, carry: 0};
+  const part = (x, y, z, f, p = c.b) => { const g = new T.Group(); g.position.set(x, y, z); within(g, f); bake(g); p.add(g); return g; };
+  c.b = new T.Group(); c.g.add(c.b); blob(c.g, 0, 0, 1.3);
+  c.legs = [-1, 1].map(s => part(s * .17, .5, 0, () => { C(0, -.45, 0, .13, .12, .5, o.pants); O(0, -.41, .07, .16, '#ffffff', .65).scale.z = 1.3; }));
+  c.arms = [-1, 1].map(s => part(s * .31, 1.18, 0, () => { add(new T.CapsuleGeometry(.105, .28, 5, 10), o.top, 0, -.17, 0); O(0, -.42, 0, .125, o.skin); }));
+  part(0, 0, 0, () => { C(0, .42, 0, .27, .4, .85, o.top); if (o.apron) { add(new T.CylinderGeometry(.33, .425, .62, 20, 1, false, -.85, 1.7), o.apron, 0, .78, .02); B(-.13, .62, .39, .26, .18, .06, white, .03); } });
+  c.head = part(0, 1.25, 0, () => {
+    O(0, .47, 0, .56, o.skin, .93);
+    const h = add(new T.SphereGeometry(.61, 24, 16, 0, PI * 2, 0, 1.6), o.hair, 0, .53, -.05); h.rotation.x = -.42;
+    if (o.bun) O(0, 1.15, -.15, .23, o.hair);
+    if (o.tails) for (const s of [-1, 1]) O(s * .6, .35, -.15, .24, o.hair, 1.3);
+    if (o.bob) O(0, .32, -.22, .55, o.hair, .9);
+    if (o.cap) add(new T.SphereGeometry(.64, 24, 14, 0, PI * 2, 0, 1.35), o.cap, 0, .61, -.04).rotation.x = -.2;
+    for (const s of [-1, 1]) { O(s * .34, .31, .43, .085, '#f49a8c', .65).scale.z = .4; if (o.specs) add(new T.TorusGeometry(.12, .02, 6, 18), dark, s * .2, .45, .55); }
+    add(new T.TorusGeometry(.075, .018, 6, 12, PI), '#8a4636', 0, .32, .535).rotation.z = PI;
+  });
+  c.eyes = part(0, .45, .51, () => { for (const s of [-1, 1]) { O(s * .2, 0, 0, .065, '#33251f', 1.35); O(s * .2 + .02, .035, .055, .02, '#ffffff'); } }, c.head);
+  c.hand = new T.Group(); c.hand.position.set(0, .82, .62); c.b.add(c.hand);
+  c.bub = new T.Sprite(bubMat.heart); c.bub.scale.set(0, 0, 1); c.bub.position.y = 3.15; c.bub.renderOrder = 9; c.g.add(c.bub);
+  c.g.scale.setScalar(o.s || 1); S.add(c.g); return c;
+}
+const hold = (c, k) => { c.hand.clear(); c.item = k; if (k) c.hand.add(ware(k)); };
+const pop = (c, k, t = 3) => { c.bub.material = bubMat[k]; c.bubT = t; };
+const damp = (a, b, k) => a + (b - a) * (1 - Math.exp(-k * dt));
+
+let dt = 0, now = 0;
+function pose(c) {
+  c.t += dt; const w = c.speed > .2 ? 1 : 0, p = (c.ph += dt * (w ? 10 : 2.2)), s = Math.sin(p), L = [0, 0], R = [0, 0], T1 = c.t, a = c.anim;
+  let lean = 0, nod = 0, turn = 0;
+  L[0] = w * s * .8; R[0] = -L[0]; L[1] = -.28; R[1] = .28;
+  if (!w) {
+    if (a == 'type') { L[0] = -1.15 + Math.sin(T1 * 15) * .2; R[0] = -1.15 - Math.sin(T1 * 15) * .2; nod = .15; }
+    if (a == 'make') { L[0] = -1.3 + Math.sin(T1 * 5) * .25; R[0] = -1.3 + Math.cos(T1 * 5) * .35; lean = .08; nod = .12; turn = Math.sin(T1 * 2.5) * .12; }
+    if (a == 'wash') { L[0] = -1.05; R[0] = -1.05; L[1] = Math.sin(T1 * 11) * .25; R[1] = Math.sin(T1 * 11 + 1) * .25; lean = .12; nod = .25; }
+    if (a == 'wipe') { R[0] = -1.1 + Math.sin(T1 * 6) * .25; R[1] = Math.cos(T1 * 6) * .45; lean = .1; nod = .2; }
+    if (a == 'give') { L[0] = R[0] = -1.5; lean = .12; }
+    if (a == 'wave') { R[0] = 0; R[1] = 2.6 + Math.sin(T1 * 13) * .3; turn = .1; }
+    if (a == 'sip') { const u = Math.max(0, Math.sin(T1 * 1.1)) ** 3; R[0] = -.8 - u * 1.2; L[0] = -.8; R[1] = .28 - u * .5; nod = -u * .22; }
+    if (a == 'wait') { turn = Math.sin(T1 * .8) * .35; L[0] = -.1; R[0] = -.1; }
+  }
+  c.carry = damp(c.carry, c.item ? 1 : 0, 12);
+  if (a != 'sip' || w) for (const v of [L, R]) v[0] += (-1.05 - v[0]) * c.carry;
+  c.arms.forEach((m, i) => { const v = i ? R : L; m.rotation.x = damp(m.rotation.x, v[0], 16); m.rotation.z = damp(m.rotation.z, v[1], 16); });
+  c.legs.forEach((m, i) => m.rotation.x = damp(m.rotation.x, c.sit > .5 ? -1.35 + Math.sin(now * 2 + i * 2 + c.ph * .1) * .08 : w * (i ? s : -s) * .75, 18));
+  const br = w ? Math.abs(Math.cos(p)) : 0;
+  c.b.position.y = br * .1; c.b.rotation.x = damp(c.b.rotation.x, lean + w * .06, 8); c.b.rotation.z = w * s * .05;
+  c.b.scale.set(1 - s * (w ? 0 : .008), 1 + s * (w ? 0 : .015), 1 - s * (w ? 0 : .008));
+  c.head.rotation.x = damp(c.head.rotation.x, nod, 8); c.head.rotation.y = damp(c.head.rotation.y, turn, 6); c.head.rotation.z = w * -s * .04;
+  c.blink -= dt; c.eyes.scale.y = c.blink < .12 ? .12 : 1; if (c.blink < 0) c.blink = 1.5 + Math.random() * 3.5;
+  let d = (c.ry - c.g.rotation.y) % (2 * PI); if (d > PI) d -= 2 * PI; if (d < -PI) d += 2 * PI; c.g.rotation.y += d * (1 - Math.exp(-11 * dt));
+  c.g.position.y = c.sit * .43;
+  c.bubT = (c.bubT || 0) - dt; const b = damp(c.bub.scale.x, c.bubT > 0 ? 1.15 : 0, 12); c.bub.scale.set(b, b * 1.125, 1); c.bub.visible = b > .02;
+  c.speed = 0;
+}
+
+/* ---------- finding a path around furniture ---------- */
+const rects = [[0, 0, 8.45, 1.45], [0, 0, 1.45, 6.05], [1.4, 4.55, 8.05, 6.05], [9.2, 0, 11.6, 1.1]], rounds = [...TABLES.map(t => [...t, 1.15]), ...STOOLS.map(t => [...t, .45]), [1, 11.35, .5]], pad = .36, N = 48, U = .25;
+const wall = (x, z) => x < .4 || z < .4 || x > 11.75 || z > 11.75 || rects.some(q => x > q[0] - pad && x < q[2] + pad && z > q[1] - pad && z < q[3] + pad) || rounds.some(q => Math.hypot(x - q[0], z - q[1]) < q[2] + pad);
+const grid = Array.from({length: N * N}, (_, i) => wall((i % N + .5) * U, ((i / N | 0) + .5) * U));
+const cell = (x, z) => { let b = 0, m = 1e9; for (let i = 0; i < N * N; i++) if (!grid[i]) { const d = Math.hypot((i % N + .5) * U - x, ((i / N | 0) + .5) * U - z); if (d < m) { m = d; b = i; } } return b; };
+const clear = (a, b) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / .1); for (let i = 1; i < n; i++) if (wall(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n)) return false; return true; };
+function route(x, z, X, Z) {
+  const s = cell(x, z), e = cell(X, Z), D = new Float32Array(N * N).fill(1e9), F = new Int32Array(N * N).fill(-1); let open = [s]; D[s] = 0;
+  while (open.length) { const nx = []; for (const i of open) for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const p = i % N + a, q = (i / N | 0) + b, j = q * N + p; if (p < 0 || q < 0 || p >= N || q >= N || grid[j] || (a && b && (grid[i + a] || grid[j - a]))) continue; const d = D[i] + Math.hypot(a, b); if (d < D[j] - 1e-4) { D[j] = d; F[j] = i; nx.push(j); } } open = nx; }
+  if (F[e] < 0 && e != s) return [[x, z]];
+  const pts = []; for (let i = e; i != s && i >= 0; i = F[i]) pts.unshift([(i % N + .5) * U, (i / N | 0) * U + U / 2]);
+  if (!wall(X, Z)) pts.push([X, Z]);
+  const out = []; let c = [x, z], k = 0; while (k < pts.length) { let j = pts.length - 1; while (j > k && !clear(c, pts[j])) j--; out.push(c = pts[j]); k = j + 1; } return out;
+}
+
+/* ---------- behaviours: generators that run one frame per yield ---------- */
+function* wait(t) { while (t > 0) { t -= dt; yield; } }
+function* go(c, pts, sp = 2.3) { for (const [x, z] of pts) for (;;) { const p = c.g.position, a = x - p.x, b = z - p.z, d = Math.hypot(a, b), m = sp * dt; if (d <= m || d < .01) { p.x = x; p.z = z; break; } c.ry = Math.atan2(a, b); c.speed = sp; p.x += a / d * m; p.z += b / d * m; yield; } }
+function* walk(c, x, z, ry) { yield* go(c, route(c.g.position.x, c.g.position.z, x, z), c == me ? 2.9 : 2.2); if (ry != null) c.ry = ry; }
+const act = (c, a) => { if (c.anim != a) { c.anim = a; c.t = 0; } };
+
+const ST = { // station: name, where to stand, facing, animation, what the status line says, tap box
+  till: ['Till', 2.75, 3.95, 0, 'type', 'Ringing up an order', [2.75, 2.1, 5.3, 1.1, 1, 1]],
+  espresso: ['Espresso', 4.25, 2.05, PI, 'make', 'Pulling a fresh latte', [4.25, 2.3, .7, 1.7, 1.5, 1.2]],
+  blender: ['Blender', 7.7, 2.05, PI, 'make', 'Blending a berry ice', [7.7, 2.2, .65, .9, 1.3, .9]],
+  oven: ['Oven', 2.05, 2.4, -PI / 2, 'make', 'Warming a bun', [.7, 2.2, 2.4, 1.2, 1.2, 1.4]],
+  pastry: ['Pastries', 7, 3.95, 0, 'make', 'Picking a donut', [7, 1.9, 5.3, 2.1, 2, 1.6]],
+  sink: ['Sink', 2.05, 3.75, -PI / 2, 'wash', 'Washing up', [.7, 1.9, 3.9, 1, .8, 1]],
+  rack: ['Shelves', 10.4, 1.75, PI, 'make', 'Tidying the shelves', [10.4, 2, .6, 2.3, 4, 1]],
+  pickup: ['Pickup', 5.1, 3.95, 0, 'give', 'Order up', [5.1, 1.9, 5.35, 1.3, .6, .9]],
+  t0: ['Table', 8.95, 5.1, PI / 2, 'give', 'Serving a table', [10.6, 1, 5.1, 2.2, 1.2, 2.2]],
+  t1: ['Table', 8.7, 8.25, 0, 'give', 'Serving a table', [8.7, 1, 9.9, 2.2, 1.2, 2.2]]
+};
+const ITEM = {latte: 'espresso', berry: 'blender', donut: 'pastry', bun: 'oven'};
+const say = t => { if ($('say').textContent != t) $('say').textContent = t; };
+
+/* barista */
+const me = person({skin: '#f2c19b', hair: '#7a452f', top: white, pants: '#5b7894', apron: terra, bun: 1, s: 1.1});
+me.g.position.set(4.6, 0, 3); me.epoch = 0;
+let busy = '';                                  // station in use, drives steam and blender
+function* use(k, t, line, anim) {               // walk to a station and work there; starts over if you interrupted
+  const s = ST[k];
+  for (;;) { const e = me.epoch; say(line || s[5]); act(me, 'idle'); yield* walk(me, s[1], s[2], s[3]); if (e != me.epoch) continue; act(me, anim || s[4]); busy = k; let left = t; while (left > 0 && e == me.epoch) { left -= dt; yield; } busy = ''; if (e == me.epoch) break; }
+  act(me, 'idle');
+}
+const seats = STOOLS.map(([x, z], i) => { const t = i >> 1, [a, b] = TABLES[t], d = Math.hypot(a - x, b - z), g = new T.Group(); g.position.set(a - (a - x) / d * .62, 1.4, b - (b - z) / d * .62); S.add(g); return {x, z, t, ry: Math.atan2(a - x, b - z), dish: g}; });
+const tray = new T.Group(); tray.position.set(5.1, Y + .07, 5.4); S.add(tray);
+const Q = [[2.75, 6.85], [3.7, 8.2]], line = [];
+function* shift() {
+  for (;;) {
+    const c = line[0], dirty = seats.find(s => s.dirty);
+    if (c?.ready && !dirty) {
+      yield* use('till', 1.5); c.seat = c.wantSeat && seats.find(s => !s.who && !s.dirty) || null; if (c.seat) c.seat.who = c; c.taken = true; line.shift();
+      yield* use(ITEM[c.want], 2.4); const k = c.want == 'latte' && !c.seat ? 'togo' : c.want; hold(me, k); yield* wait(.25);
+      if (c.seat) { yield* use('t' + c.seat.t, .5); while (!c.seated) yield; hold(me); c.seat.dish.add(ware(k)); }
+      else { yield* use('pickup', .5); hold(me); tray.add(ware(k)); c.kind = k; }
+      c.served = true; pop(me, 'heart', 1.2); yield* wait(.4);
+    } else if (dirty) {
+      yield* use('t' + dirty.t, .5, 'Clearing a table'); const k = dirty.dirty; dirty.dish.clear(); dirty.dirty = null; hold(me, k); yield* use('sink', .2); hold(me); yield* use('sink', 2);
+    } else { const k = rnd(['till', 'espresso', 'rack']); yield* use(k, 1.6, k == 'rack' ? 'Tidying the shelves' : 'Wiping down the counter', k == 'rack' ? 'make' : 'wipe'); }
+    yield;
+  }
+}
+const auto = shift(); let manual = null;
+const send = (g) => { me.epoch++; busy = ''; act(me, 'idle'); manual = g; };
+const visit = k => send((function* () { const s = ST[k]; say('On the way: ' + s[0].toLowerCase()); yield* walk(me, s[1], s[2], s[3]); say(s[0] == 'Table' ? 'Wiping the table' : s[5]); act(me, k[0] == 't' && k != 'till' ? 'wipe' : s[4]); busy = k; yield* wait(2.2); busy = ''; act(me, 'idle'); })());
+
+/* customers */
+const LOOKS = [
+  {skin: '#a86f4c', hair: '#33251f', top: '#f0c46c', pants: '#5b7894', tails: 1}, {skin: '#f6cfae', hair: '#e0a04f', top: blue, pants: '#7a5a4a', cap: pink},
+  {skin: '#d99c72', hair: '#5a3426', top: '#b48ac4', pants: '#5b6474', bob: 1}, {skin: '#7d4f36', hair: '#2b2020', top: '#e58a6b', pants: '#4f6b5a', specs: 1},
+  {skin: '#f9d8bd', hair: '#d8674a', top: '#8fc3a4', pants: '#6a5a86', bun: 1}, {skin: '#eebb92', hair: '#b9b4ad', top: '#d9798a', pants: '#5b6474', specs: 1, bob: 1}];
+const folk = LOOKS.map(o => { const c = person(o); c.g.visible = false; return c; });
+function* life(c, seat) {
+  c.g.visible = true; Object.assign(c, {taken: 0, served: 0, ready: 0, seated: 0, seat: null, sit: 0}); hold(c);
+  if (seat) { c.seat = seat; seat.who = c; c.want = 'latte'; c.g.position.set(seat.x, 0, seat.z); c.ry = c.g.rotation.y = seat.ry; c.sit = c.seated = 1; hold(c); seat.dish.add(ware('latte')); }
+  else {
+    c.want = rnd(Object.keys(ITEM)); c.wantSeat = Math.random() < .7; line.push(c);
+    c.g.position.set(-.85, 0, 9.1); c.ry = c.g.rotation.y = PI / 2; act(c, 'idle'); while (doorA < .75) yield; yield* go(c, [[1, 9.1]], 2);
+    while (!c.taken) { const i = line.indexOf(c); yield* walk(c, ...Q[i], PI); if (i == 0) { act(c, 'wait'); if (!c.ready) { c.ready = 1; } pop(c, c.want, .5); } else act(c, 'wait'); yield; }
+    pop(c, c.want, 2.5); act(c, 'idle');
+    if (c.seat) {
+      const s = c.seat, [tx, tz] = TABLES[s.t], d = Math.hypot(s.x - tx, s.z - tz), nx = (s.x - tx) / d, nz = (s.z - tz) / d;
+      // step up beside the stool, then hop on
+      const side = [[s.x + nz * .9, s.z + nx * .9], [s.x - nz * .9, s.z - nx * .9]].filter(p => !wall(...p))[0] || [s.x + nx * .9, s.z + nz * .9];
+      c.side = side; yield* walk(c, ...side); yield* hop(c, s.x, s.z, 1, s.ry); c.seated = 1; act(c, 'wait'); while (!c.served) yield; pop(c, 'heart', 2);
+    } else { yield* walk(c, 5.1, 6.85, PI); act(c, 'wait'); while (!c.served) yield; act(c, 'give'); yield* wait(.4); tray.clear(); hold(c, c.kind); pop(c, 'heart', 2.4); act(c, 'idle'); yield* wait(.5); }
+  }
+  if (c.seat) {
+    const s = c.seat, k = c.want; act(c, 'wait'); yield* wait(.8);
+    for (let n = 0; n < 3; n++) { s.dish.clear(); hold(c, k); c.carry = 0; act(c, 'sip'); yield* wait(2.86); hold(c); s.dish.add(ware(k)); act(c, 'wait'); yield* wait(1.5 + Math.random() * 2); }
+    s.dirty = k; act(c, 'idle'); const p = c.side || [s.x, s.z]; const q = c.side ? p : [(cell(s.x, s.z) % N + .5) * U, ((cell(s.x, s.z) / N | 0) + .5) * U]; yield* hop(c, ...q, 0); s.who = null; c.side = null; c.seated = 0;
+  }
+  yield* walk(c, 2.9, 10); c.leaving = 1; act(c, 'wave'); c.ry = PI / 3; yield* wait(1.1); act(c, 'idle'); while (doorA < .75) yield; yield* go(c, [[1, 9.2], [-.95, 9.1]], 2); c.leaving = 0; c.g.visible = false; c.run = null; hold(c);
+}
+function* hop(c, x, z, sit, ry) { const a = c.g.position.x, b = c.g.position.z, s0 = c.sit; for (let u = 0; u < 1;) { u = Math.min(1, u + dt * 2.6); c.g.position.x = a + (x - a) * u; c.g.position.z = b + (z - b) * u; c.sit = s0 + (sit - s0) * u + Math.sin(u * PI) * .35; if (ry != null) c.ry = ry; yield; } c.sit = sit; }
+
+let doorA = 0, next = 6;
+folk[2].run = life(folk[2], seats[3]); folk[0].run = life(folk[0]); doorA = 1;
+
+/* ---------- each frame ---------- */
+let sT = 0;
+function step(d) {
+  dt = d; now += d;
+  if (manual) { if (manual.next().done) { manual = null; me.epoch++; } } else auto.next();
+  next -= dt; if (next < 0 && line.length < 2) { const c = rnd(folk.filter(c => !c.run)); if (c) c.run = life(c); next = 9 + Math.random() * 8; }
+  for (const c of folk) if (c.run) { c.run.next(); pose(c); }
+  pose(me);
+  const near = folk.some(c => c.run && c.g.visible && (c.leaving || (c.g.position.x < 2.6 && !c.taken && c.g.position.z > 8.4)));
+  doorA = damp(doorA, near ? 1 : 0, near ? 7 : 3); door.rotation.y = doorA * 1.45; sign.rotation.x = Math.sin(now * 2.2) * .05 + Math.sin(now * 8) * .12 * doorA;
+  sway.forEach((l, i) => { l.rotation.z = Math.sin(now * 1.3 + i) * .06; l.rotation.x = Math.cos(now * 1.1 + i * 2) * .05; });
+  const bl = busy == 'blender' && me.anim == 'make'; blender.rotation.z = bl ? Math.sin(now * 55) * .035 : 0; blender.position.y = Y + (bl ? Math.abs(Math.sin(now * 40)) * .02 : 0);
+  if ((sT -= dt) < 0) { sT = busy == 'espresso' || busy == 'oven' || busy == 'sink' ? .1 : .5; if (busy == 'oven') puff(1.3, 2.6, 2.3); else if (busy == 'sink') puff(.75, 1.85, 3.9, .7); else puff(3.9 + (Math.random() > .5 ? .7 : 0), 2.15, 1, busy == 'espresso' ? 1.3 : .8); for (const s of seats) if (s.dish.children.length && s.who?.want == 'latte') puff(s.dish.position.x, 1.75, s.dish.position.z, .45); }
+  for (const p of puffs) { p.t += dt * .75; const u = Math.min(1, p.t); p.position.y += dt * .75; p.material.opacity = Math.sin(u * PI) * .6; p.scale.setScalar((.25 + u * .6) * (p.k || 1)); p.visible = p.t < 1; }
+  for (const m of motes) { const t = now * .25 + m.p; m.position.set(m.b[0] + Math.sin(t) * .6, m.b[1] + Math.sin(t * 1.7) * .5, m.b[2] + Math.cos(t * 1.2) * .6); m.material.opacity = .3 + Math.sin(t * 5) * .25; }
+  if (ring.t < 1) { ring.t += dt * 1.8; ring.scale.setScalar(.5 + ring.t * .6); ring.material.opacity = 1 - ring.t; ring.visible = ring.t < 1; }
+}
+const ring = new T.Mesh(new T.RingGeometry(.42, .55, 32).rotateX(-PI / 2), new T.MeshBasicMaterial({color: '#fff', transparent: true})); ring.t = 1; ring.visible = false; S.add(ring);
+
+const focus = new T.Vector3();
+function frame(snap) {
+  const w = view.clientWidth || 1, h = view.clientHeight || 1, f = zoom > 1.05 ? 1 : 0;
+  focus.set(6 + (me.g.position.x - 6) * f, 2.75 + (1.2 - 2.75) * f, 6 + (me.g.position.z - 6) * f); snap ? look.copy(focus) : look.lerp(focus, .08);
+  const v = Math.max(8.05, 9 * h / w) / zoom; cam.top = v; cam.bottom = -v; cam.left = -v * w / h; cam.right = v * w / h;
+  cam.position.copy(look).add(eye); cam.lookAt(look); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); r.render(S, cam);
+}
+const size = () => { r.setSize(view.clientWidth || 1, view.clientHeight || 1, false); frame(); };
+const ro = new ResizeObserver(size); ro.observe(view);
+
+/* ---------- controls ---------- */
+const hits = new T.Group(); for (const k in ST) { const [x, y, z, w, h, d] = ST[k][6], o = new T.Mesh(new T.BoxGeometry(w, h, d)); o.position.set(x, y, z); o.k = k; hits.add(o); } hits.updateMatrixWorld(true);
+const ray = new T.Raycaster(), ground = new T.Plane(new T.Vector3(0, 1, 0), 0);
+r.domElement.addEventListener('click', e => {
+  const q = r.domElement.getBoundingClientRect(); ray.setFromCamera(new T.Vector2((e.clientX - q.left) / q.width * 2 - 1, 1 - (e.clientY - q.top) / q.height * 2), cam);
+  if (!on) toggle();
+  const who = folk.filter(c => c.run && ray.ray.distanceToPoint(new T.Vector3(c.g.position.x, 1.4 + c.sit * .4, c.g.position.z)) < .65)[0];
+  if (who) { pop(who, 'heart', 1.6); if (who.anim == 'wait') act(who, 'wave'); send((function* () { say('Waving hello'); const p = me.g.position; me.ry = Math.atan2(who.g.position.x - p.x, who.g.position.z - p.z); act(me, 'wave'); yield* wait(1.4); act(me, 'idle'); if (who.anim == 'wave' && !who.leaving) act(who, 'wait'); })()); return; }
+  const h = ray.intersectObjects(hits.children)[0]; if (h) return visit(h.object.k);
+  const p = ray.ray.intersectPlane(ground, new T.Vector3());
+  if (p && p.x > 0 && p.z > 0 && p.x < 12 && p.z < 12) { const i = cell(p.x, p.z), x = (i % N + .5) * U, z = ((i / N | 0) + .5) * U; ring.position.set(x, .04, z); ring.t = 0; send((function* () { say('Taking a stroll'); yield* walk(me, x, z, PI / 4); yield* wait(1.2); })()); }
+});
+$('nav').innerHTML = ['till', 'espresso', 'blender', 'oven', 'pastry', 'sink', 'rack'].map(k => `<button data-k="${k}">${ST[k][0]}</button>`).join('');
+$('nav').onclick = e => { const k = e.target.dataset.k; if (k) { if (!on) toggle(); visit(k); } };
+$('zi').onclick = () => { zoom = Math.min(2.6, zoom * 1.3); if (!on) frame(1); }; $('zo').onclick = () => { zoom = Math.max(1, zoom / 1.3); if (!on) frame(1); };
+let on = !matchMedia('(prefers-reduced-motion:reduce)').matches;
+const label = () => { $('pause').textContent = on ? 'Pause' : 'Play'; $('pause').classList.toggle('on', !on); };
+function toggle() { on = !on; label(); } $('pause').onclick = toggle; label();
+
+for (let i = 0; i < 40; i++) step(1 / 30);      // open mid-scene
+$('load').remove(); size(); frame(1);
+let last = performance.now();
+r.setAnimationLoop(t => { const d = Math.min(.05, (t - last) / 1000); last = t; if (!on || d <= 0) return; step(d); const cur = busy; for (const b of $('nav').children) b.classList.toggle('on', b.dataset.k == cur); frame(); });
+window.cafe = {step, frame, me, folk, seats, line, visit, get info() { return r.info.render; }};
+</script></body></html>
