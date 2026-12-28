@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Cozy cafe game</title>
-<meta name="claude:search" content="A cozy isometric 3D cafe game. You play the barista: tap a customer's order bubble, or their line in the cafe notebook, to make the order, tap again to serve it, and clear tables to earn coins and tips. Works on phone and iPad, upright or sideways. Spend coins on machine upgrades that change how each machine looks, pick specialties and raise the cafe level. Soft pastel toy-like look; a relaxed cafe management and tycoon game with progress saved in the browser.">
+<meta name="claude:search" content="A cozy isometric 3D cafe game. You play the barista: tap a customer's order bubble, or their line in the cafe notebook, to make the order, tap again to serve it, and clear tables to earn coins and tips. Auto switches let the barista make, serve and clean by herself. Works on phone and iPad, upright or sideways. Spend coins on machine upgrades that change how each machine looks, pick specialties and raise the cafe level. Soft pastel toy-like look; a relaxed cafe management and tycoon game with progress saved in the browser.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&display=swap">
 <style>
@@ -25,11 +25,16 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 #pause{pointer-events:auto;flex:none;width:calc(46px*var(--k));height:calc(46px*var(--k));border-radius:50%;padding:0;display:grid;place-items:center}#pause svg{width:44%;fill:currentColor}
 #say{position:absolute;z-index:1;left:50%;bottom:calc(8px*var(--k));transform:translateX(-50%);width:max-content;max-width:92%;background:#5a3426e6;color:#fff;border-radius:99px;padding:calc(4px*var(--k)) calc(14px*var(--k));font-weight:600;font-size:calc(15px*var(--k));text-align:center;pointer-events:none}
 #load{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;font-size:18px}
-#book{display:grid;grid-template-rows:auto minmax(0,1fr);z-index:2}
+#book{display:grid;grid-template-rows:auto auto minmax(0,1fr);z-index:2}
 nav{display:flex;gap:6px;padding:0 calc(12px + var(--sr)) 0 calc(12px + var(--sl))}
 nav button{flex:1;position:relative;display:flex;align-items:center;justify-content:center;gap:7px;min-height:calc(48px*var(--k));padding:4px;border-radius:16px 16px 0 0;background:var(--sand);box-shadow:none;font-weight:700;font-size:calc(17px*var(--k))}nav button:active{transform:none;box-shadow:none}
 nav button[aria-pressed=true]{background:var(--page)}nav button:focus-visible{outline-offset:-4px}
 nav b{min-width:calc(24px*var(--k));height:calc(24px*var(--k));border-radius:99px;background:var(--terra);color:#fff;font-size:calc(14px*var(--k));line-height:calc(25px*var(--k));padding:0 6px}nav b:empty{display:none}
+#auto{display:flex;align-items:center;gap:7px;font-size:calc(17px*var(--k));background:var(--page);padding:calc(10px*var(--k)) calc(14px*var(--k) + var(--sr)) 4px calc(14px*var(--k) + var(--sl))}
+#auto button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:4px;min-height:calc(44px*var(--k));border-radius:99px;box-shadow:none;background:#f3e8d2;font-size:calc(15.5px*var(--k))}#auto button:active{transform:none}
+#auto i{flex:none;width:calc(34px*var(--k));height:calc(20px*var(--k));border-radius:99px;background:#a58d75;padding:3px;transition:background .2s}#auto i:before{content:'';display:block;height:100%;aspect-ratio:1;border-radius:50%;background:#fff;transition:translate .2s}
+#auto [aria-checked=true]{background:#dcebd3}#auto [aria-checked=true] i{background:#45803f}#auto [aria-checked=true] i:before{translate:calc(14px*var(--k)) 0}
+@media(orientation:landscape) and (max-height:500px){#auto{gap:5px}#auto button{gap:4px;padding:2px;font-size:13.5px;min-height:44px}#auto i{width:27px;height:17px}#auto [aria-checked=true] i:before{translate:10px 0}}
 #pages{position:relative;background:var(--page)}
 .page{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:calc(4px*var(--k)) calc(14px*var(--k) + var(--sr)) calc(14px + var(--sb)) calc(14px*var(--k) + var(--sl))}.page[hidden]{display:none}
 .ln,.row{display:flex;gap:calc(12px*var(--k));align-items:center;width:100%;text-align:left;background:none;box-shadow:none;border-radius:0;border-bottom:2px dashed var(--sand);padding:calc(8px*var(--k)) 0;font-weight:500;touch-action:manipulation}.ln:active,.row:active{box-shadow:none;transform:none;background:#fdf1dc}
@@ -63,7 +68,7 @@ small{display:block;font-size:15px}
 .num{display:grid;place-items:center;width:92px;height:92px;margin:6px auto 10px;border-radius:50%;background:var(--terra);color:#fff;font-size:50px;line-height:1}.news{background:#e3efdc;border-radius:16px;padding:10px;margin-top:12px;font-weight:600;font-size:17px;line-height:1.5}
 .conf i{position:absolute;top:-20px;width:9px;height:15px;border-radius:3px;animation:fall 2.6s linear infinite}@keyframes fall{to{transform:translateY(560px) rotate(500deg)}}.card>*:not(.conf){position:relative}
 @media(min-width:700px) and (min-height:600px){:root{--k:1.25}body{grid-template-rows:minmax(0,1fr) 40%}.sheet{margin:auto;border-radius:26px;width:min(90%,540px);max-height:92%}}
-@media(orientation:landscape){body{grid-template:minmax(0,1fr)/minmax(0,1fr) clamp(300px,36%,430px)}#book{padding-top:calc(8px + var(--st))}#book nav{padding-left:0}#pages{padding:0}.page{padding-left:calc(16px*var(--k))}#top{padding-right:14px}.sheet{margin:auto;border-radius:26px}.sheet{max-height:96%}}
+@media(orientation:landscape){body{grid-template:minmax(0,1fr)/minmax(0,1fr) clamp(300px,36%,430px)}#book{padding-top:calc(8px + var(--st))}#book nav{padding-left:0}#auto{padding-left:calc(16px*var(--k))}.page{padding-left:calc(16px*var(--k))}#top{padding-right:14px}.sheet{margin:auto;border-radius:26px}.sheet{max-height:96%}}
 @media(orientation:landscape) and (max-height:500px){:root{--k:.9}nav button{min-height:44px;font-size:15.5px}.ring{width:48px;height:48px}.ln{padding:6px 0}.go,.row em{height:44px}.sheet:has(.pair){width:min(94%,620px);padding-top:8px}.pair img,.pair .q{aspect-ratio:auto;height:112px;object-fit:contain;background:var(--sky)}.five{display:none}.stat{height:25px}.sheet .big{position:sticky;bottom:4px;min-height:48px;margin-top:8px;box-shadow:0 0 0 14px var(--paper)}.opt{margin-top:6px;padding:6px 12px}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}.fly{animation:none}.conf{display:none}}
 </style>
@@ -73,7 +78,7 @@ small{display:block;font-size:15px}
 <div id="stage"><main id="view"><p id="load">Setting the tables…</p></main>
 <header id="top"><span class="coins"><u></u><span id="cn">0</span></span><span class="lvl"><span id="lv">Level 1</span><i><i id="lb"></i></i></span><button id="pause">Pause</button></header>
 <p id="say" role="status">Opening up</p></div>
-<section id="book" aria-label="Cafe notebook"><nav id="nav"></nav><div id="pages"><div class="page" id="p-orders"><div id="olist"></div><p class="none" id="onone">No orders yet. The next customer is on the way.</p><div id="next"></div></div><div class="page" id="p-shop" hidden></div><div class="page" id="p-clean" hidden></div></div></section>
+<section id="book" aria-label="Cafe notebook"><nav id="nav"></nav><div id="auto" role="group" aria-label="Do it for me"></div><div id="pages"><div class="page" id="p-orders"><div id="olist"></div><p class="none" id="onone">No orders yet. The next customer is on the way.</p><div id="next"></div></div><div class="page" id="p-shop" hidden></div><div class="page" id="p-clean" hidden></div></div></section>
 <dialog id="box" aria-label="Cafe upgrades"></dialog>
 <script type="module">
 let T, RB, merge;
@@ -100,14 +105,16 @@ const SPEC = {
   oven: {turbo: ['Hot flame', 'Buns bake twice as fast. Adds pipes.'], tips: ['Butter glaze', 'Bun tips are doubled. Adds a heart sign.'], price: ['Family recipe', 'Buns sell for 3 more. Adds a crown.'], batch: ['Big trays', 'Make 2 more at once. Adds a side tray.']},
   pastry: {turbo: ['Quick tongs', 'Treats are ready twice as fast. Adds pipes.'], tips: ['Rainbow sprinkles', 'Treat tips are doubled. Adds a heart sign.'], price: ['Cream filling', 'Treats sell for 3 more. Adds a crown.'], batch: ['Party platter', 'Make 2 more at once. Adds a side tray.']}
 };
-const KEY = 'cozy-cafe-1', me$ = {coins: 0, lvl: 1, fill: 0, served: 0, shoes: 1, table: 0, lights: 0, cat: 0, m: {}};   // everything that is saved
+const KEY = 'cozy-cafe-1', me$ = {coins: 0, lvl: 1, fill: 0, served: 0, shoes: 1, table: 0, lights: 0, cat: 0, am: 0, as: 0, ac: 0, gift: 0, m: {}};   // everything that is saved
 for (const k in NAMES) me$.m[k] = {l: 1, n: 0, a: '', b: ''};
 try {
   const o = JSON.parse(localStorage.getItem(KEY) || '{}'), int = (v, lo, hi, d) => Number.isFinite(v) ? Math.max(lo, Math.min(hi, Math.floor(v))) : d;
-  me$.coins = int(o.coins, 0, 1e7, 0); me$.lvl = int(o.lvl, 1, 6, 1); me$.fill = int(o.fill, 0, 9, 0); me$.served = int(o.served, 0, 1e7, 0); me$.shoes = int(o.shoes, 1, 5, 1); for (const k of ['table', 'lights', 'cat']) me$[k] = o[k] ? 1 : 0;
+  me$.coins = int(o.coins, 0, 1e7, 0); me$.lvl = int(o.lvl, 1, 6, 1); me$.fill = int(o.fill, 0, 9, 0); me$.served = int(o.served, 0, 1e7, 0); me$.shoes = int(o.shoes, 1, 5, 1); for (const k of ['table', 'lights', 'cat', 'am', 'as', 'ac']) me$[k] = o[k] ? 1 : 0;
   for (const k in NAMES) { const q = o.m?.[k] || {}, m = me$.m[k]; m.l = int(q.l, 1, 5, 1); m.n = int(q.n, 0, 1e7, 0); m.a = ['turbo', 'tips'].includes(q.a) ? q.a : ''; m.b = ['price', 'batch'].includes(q.b) ? q.b : ''; }
+  me$.gift = o.gift ? 1 : 0;
 } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(me$)); } catch (e) {} };
+if (!me$.gift) { me$.gift = 1; me$.coins += 100000; save(); } // a one-time present
 const open = k => me$.lvl >= (ITEM[k].lvl || 1);
 const price = (k, l) => { const s = ITEM[k].st, m = me$.m[s]; l ??= m.l; return PRICE[s][l - 1] + (ITEM[k].plus || 0) + (l >= 5 && m.b == 'price' ? 3 : 0); };
 const speed = (s, l) => { const m = me$.m[s]; l ??= m.l; return SPEED[s][l - 1] * (l >= 3 && m.a == 'turbo' ? .5 : 1); };
@@ -596,6 +603,7 @@ function step(d) {
   dt = d; now += d;
   if (!job && todo.length) { const [k, ...a] = todo.shift(); job = JOBS[k](...a); jobKey = k == 'make' || k == 'clean' ? k + (a[0] ?? '') : k; }
   if (job) { if (job.next().done) { job = null; jobKey = ''; } } else say((noteT -= dt) > 0 ? note : hint());
+  autopilot();
   if (job && noteT > 0) { noteT -= dt; say(note); }
   next -= dt; if (next < 0) { if (line.length < 3) { const c = rnd(folk.filter(c => !c.run)); if (c) c.run = life(c); } next = (8.5 - me$.lvl * .55) * (me$.lights ? .8 : 1) * (.7 + Math.random() * .6); }
   for (const c of folk) if (c.run) { c.run.next(); if ((c.ready || c.taken) && !c.served) pop(c, c.want, .5); pose(c); }
@@ -718,6 +726,17 @@ function cleanPage() {
   const had = document.activeElement?.id; $('p-clean').innerHTML = list.map(t => { const n = seats.filter(s => s.t == t && s.dirty).length, s = state(t); return `<button class="ln" id="c-${t}"><span class="ring">${PLATE}</span><span><strong>Table ${t + 1}</strong><small>${n > 1 ? n + ' dishes' : 'One dish'} to clear</small></span><span class="go ${s == 'Clean' ? '' : 'w'}">${s}</span></button>`; }).join('') || '<p class="none">Every table is clean. Nice work!</p>';
   list.forEach(t => $('c-' + t).onclick = () => { ask('clean', t); badges(); }); if (had?.startsWith('c-')) $(had)?.focus();
 }
+const AUTO = {am: 'Make', as: 'Serve', ac: 'Clean'}; // switches: the barista does these without being asked
+$('auto').innerHTML = '<strong>Auto</strong>' + Object.keys(AUTO).map(k => `<button id="${k}" role="switch" aria-label="Auto ${AUTO[k].toLowerCase()}"><i></i>${AUTO[k]}</button>`).join('');
+const autoLook = () => { for (const k in AUTO) $(k).setAttribute('aria-checked', !!me$[k]); }; autoLook();
+for (const k in AUTO) $(k).onclick = () => { me$[k] = me$[k] ? 0 : 1; save(); autoLook(); if (me$[k] && !on) toggle(); };
+function autopilot() { // your own taps always go first
+  if (job || todo.length) return;
+  const waiting = me$.am && hands.length < 6 ? [...orders, ...line].filter(c => !c.made && (c.taken || c.ready)) : [], messy = seats.filter(s => s.dirty).length;
+  if (me$.as && hands.length && (!waiting.length || hands.length > 1)) return ask('serve');
+  if (me$.ac && messy && !hands.length && (!waiting.length || messy > 2)) return ask('clean');
+  if (waiting.length) { const c = waiting[0]; if (c.asked == 2) c.asked = 1; ask('order', c); }
+}
 function badges() { orderPage(); shopPage(); cleanPage(); for (const k in TABS) put($('t-' + k).lastChild, TABS[k][1]() || ''); }
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches; let on = !calm;
 const label = () => { $('pause').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${on ? 'M5 3h5v18H5zM14 3h5v18h-5z' : 'M6 3l15 9-15 9z'}"/></svg>`; $('pause').setAttribute('aria-label', on ? 'Pause' : 'Play'); $('pause').classList.toggle('on', !on); };
@@ -735,7 +754,7 @@ const canOnce = k => !me$[k] && me$.lvl >= ONCE[k][3] && me$.coins >= ONCE[k][2]
 const deals = () => K.filter(canMachine).length + (me$.shoes < 5 && me$.coins >= SHOES[me$.shoes - 1] ? 1 : 0) + Object.keys(ONCE).filter(canOnce).length;
 const pips = (n, m = 5) => `<span class="pips">${Array.from({length: m}, (_, i) => `<i class="${i < n ? 'y' : ''}"></i>`).join('')}</span>`;
 function openBox(html, name) { box.innerHTML = html; box.className = name; if (!box.open) box.showModal(); box.scrollTop = 0; frame(); }
-const purse = () => `<span class="purse">${coin}${me$.coins}</span>`;
+const purse = () => `<span class="purse">${coin}${me$.coins.toLocaleString('en')}</span>`;
 function shop() { if (show) return; if (owed()) return specialty(); turn('shop'); }
 let shopSig = '';
 function shopPage() { // redrawn only when something on it changes
@@ -788,11 +807,11 @@ box.addEventListener('click', e => { if (e.target == box && !box.classList.conta
 
 hud();
 for (let i = 0; i < 40; i++) step(1 / 30);      // open mid-scene
-$('load').remove(); size(); frame(1); badges(); $('cn').textContent = me$.coins; if (owed()) specialty();
+$('load').remove(); size(); frame(1); badges(); $('cn').textContent = me$.coins.toLocaleString('en'); if (owed()) specialty();
 let last = performance.now();
 r.setAnimationLoop(t => {
   const d = Math.min(.05, (t - last) / 1000); last = t; if (d <= 0) return;
-  if (shown != me$.coins) { shown += Math.sign(me$.coins - shown) * Math.max(1, Math.abs(me$.coins - shown) * .12); if (Math.abs(me$.coins - shown) < 1) shown = me$.coins; $('cn').textContent = Math.round(shown); }
+  if (shown != me$.coins) { shown += Math.sign(me$.coins - shown) * Math.max(1, Math.abs(me$.coins - shown) * .12); if (Math.abs(me$.coins - shown) < 1) shown = me$.coins; $('cn').textContent = Math.round(shown).toLocaleString('en'); }
   if (show) { show.run(d); badges(); frame(); return; }
   if (!on || box.open) return; step(d); badges(); frame();
 });
