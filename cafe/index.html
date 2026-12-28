@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Cozy cafe game</title>
-<meta name="claude:search" content="A cozy isometric 3D cafe game set on a cobbled city park square, with cream walls, tall arched windows, a fluted oak and marble counter and a walnut herringbone floor, square oak tables and woven cane chairs. Every staff member has their own spot with a name sign. You run the cafe and can hire up to five waiters and waitresses, a barista, a cashier and a cleaner who each do their own job: tap a customer's bubble to open their profile and current order, make and serve it, and clear tables to earn coins and tips. A game HUD shows the day, clock, weather, season, coins, diamonds, reputation and cafe status, with build mode, a menu of 43 dishes in eight categories with your own groups, a recipe book, inventory, staff, upgrades and daily goals. Duties let the barista make, serve and clean alone. Regular customers have names, favorites and moods: ordering, waiting, happy or impatient. Dress up your own character with hairstyles, tops, pants, shoes, hats and any color. Works on phone and iPad, upright or sideways. Spend coins on machine upgrades that change how each machine looks, pick specialties and raise the cafe level. Customers in sun hats and leaf sprouts wander in one by one each time it opens. Warm, sunny toy-like look; a relaxed cafe management and tycoon game with progress saved in the browser.">
+<meta name="claude:search" content="A cozy isometric 3D cafe game on a calm, plain mint-blue background, with cream walls, tall arched windows, a fluted oak and marble counter and a walnut herringbone floor, square oak tables and woven cane chairs. Every staff member has their own spot with a name sign. The cafe is large and L-shaped: a dining room, a lounge with a fireplace and corner sofa, a reading corner with bookcase, armchairs and a window desk, and a garden corner. Guests come in over a front porch, through an arched green double door that swings open. You run the cafe and can hire up to five waiters and waitresses, a barista, a cashier and a cleaner who each do their own job: tap a customer's bubble to open their profile and current order, make and serve it, and clear tables to earn coins and tips. A game HUD shows the day, clock, weather, season, coins, diamonds, reputation and cafe status, with build mode, a menu of 48 dishes with five matcha lattes in eight categories with your own groups, a recipe book, inventory, staff, upgrades and daily goals. Duties let the barista make, serve and clean alone. Regular customers have names, favorites and moods: ordering, waiting, happy or impatient. Dress up your own character with hairstyles, tops, pants, shoes, hats and any color. Works on phone and iPad, upright or sideways. Spend coins on machine upgrades that change how each machine looks, pick specialties and raise the cafe level. Customers in sun hats and leaf sprouts wander in one by one each time it opens. Warm, sunny toy-like look; a relaxed cafe management and tycoon game with progress saved in the browser.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&display=swap">
 <style>
-:root{color-scheme:light;--ink:#46382c;--paper:#fffaf1;--terra:#ae5536;--sand:#e3dcc6;--leaf:#5f9f5a;--sky:#dbe7d3;--page:#fdfbf2;--green:#33664f;--k:1;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+:root{color-scheme:light;--ink:#46382c;--paper:#fffaf1;--terra:#ae5536;--sand:#e3dcc6;--leaf:#5f9f5a;--sky:#d3f0ee;--page:#fdfbf2;--green:#33664f;--k:1;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;overscroll-behavior:none}
 body{margin:0;position:fixed;inset:0;background:var(--sky);color:var(--ink);font:500 16px/1.3 'Baloo 2','Trebuchet MS',sans-serif;display:grid;grid-template:minmax(0,1fr) 43%/minmax(0,1fr);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
@@ -180,7 +180,7 @@ const $ = i => document.getElementById(i), view = $('view'), PI = Math.PI, rnd =
 const CATS = { // the menu: each category, and the groups it starts with
   coffee: ['Coffee', [['Classic', 'espressoC cappu'], ['Milky', 'latte'], ['Sweet', 'caramel mocha']]],
   tea: ['Tea & Refreshments', [['Tea', 'tea earl'], ['Warm & cozy', 'chai cocoa'], ['Fresh', 'lemonade']]],
-  cold: ['Cold Drinks', [['Iced', 'icedlatte icedtea'], ['Smoothies & shakes', 'berry mango shake']]],
+  cold: ['Cold Drinks', [['Iced', 'icedlatte icedtea'], ['Matcha', 'matcha vanmatcha mangomatcha bluematcha passmatcha'], ['Smoothies & shakes', 'berry mango shake']]],
   bakery: ['Bakery & Pastries', [['Bread & buns', 'bun croissant'], ['Sweet pastries', 'donut cinnamon muffin']]],
   cakes: ['Cakes & Desserts', [['Cakes', 'cake cheesecake'], ['Small treats', 'brownie lemontart macarons']]],
   brunch: ['Breakfast & Brunch', [['Sweet', 'pancakes waffles granola'], ['Savory', 'eggs avo']]],
@@ -191,7 +191,8 @@ const CATS = { // the menu: each category, and the groups it starts with
 const DISH = {
   latte: ['Latte', 'espresso', 'Espresso, Warm milk, Milk foam'], espressoC: ['Espresso', 'espresso', 'Dark roast beans, Hot water', 1, -1], cappu: ['Cappuccino', 'espresso', 'Espresso, Warm milk, Thick foam, Cocoa powder', 1, 1], caramel: ['Caramel latte', 'espresso', 'Espresso, Warm milk, Caramel sauce, Whipped cream', 3, 4], mocha: ['Mocha', 'espresso', 'Espresso, Dark chocolate, Warm milk, Whipped cream', 2, 3],
   tea: ['Mint tea', 'espresso', 'Green tea, Fresh mint, Honey'], earl: ['Earl Grey', 'espresso', 'Black tea, Bergamot, Lemon'], chai: ['Chai latte', 'espresso', 'Black tea, Cinnamon, Cardamom, Warm milk', 2, 2], cocoa: ['Hot cocoa', 'espresso', 'Dark chocolate, Warm milk, Marshmallows', 2, 2], lemonade: ['Lemonade', 'blender', 'Lemons, Sugar, Ice, Fresh mint', 1, -1],
-  berry: ['Berry ice', 'blender', 'Strawberries, Milk, Crushed ice'], icedlatte: ['Iced latte', 'blender', 'Espresso, Cold milk, Ice', 1, 1], icedtea: ['Iced tea', 'blender', 'Black tea, Peach, Ice'], mango: ['Mango smoothie', 'blender', 'Mango, Yogurt, Orange juice', 3, 3], shake: ['Vanilla milkshake', 'blender', 'Vanilla ice cream, Milk, Whipped cream', 2, 2],
+  berry: ['Berry ice', 'blender', 'Strawberries, Milk, Crushed ice'], icedlatte: ['Iced latte', 'blender', 'Espresso, Cold milk, Ice', 1, 1], matcha: ['Matcha latte', 'blender', 'Matcha powder, Cold milk, Honey, Ice', 1, 2], vanmatcha: ['Vanilla matcha latte', 'blender', 'Matcha powder, Cold milk, Vanilla syrup, Vanilla cream', 1, 3], mangomatcha: ['Mango matcha latte', 'blender', 'Matcha powder, Cold milk, Mango puree, Ice', 2, 4],
+  bluematcha: ['Blueberry matcha latte', 'blender', 'Matcha powder, Cold milk, Blueberry jam, Ice', 3, 4], passmatcha: ['Passionfruit matcha latte', 'blender', 'Matcha powder, Cold milk, Passionfruit, Ice', 4, 5], icedtea: ['Iced tea', 'blender', 'Black tea, Peach, Ice'], mango: ['Mango smoothie', 'blender', 'Mango, Yogurt, Orange juice', 3, 3], shake: ['Vanilla milkshake', 'blender', 'Vanilla ice cream, Milk, Whipped cream', 2, 2],
   bun: ['Hot bun', 'oven', 'Flour, Butter, Honey'], donut: ['Donut', 'pastry', 'Sweet dough, Chocolate, Sprinkles'], croissant: ['Croissant', 'oven', 'Flour, Butter, Milk', 1, 1], cinnamon: ['Cinnamon roll', 'oven', 'Sweet dough, Cinnamon, Sugar icing', 2, 2], muffin: ['Blueberry muffin', 'oven', 'Flour, Blueberries, Butter', 2, 1],
   cake: ['Cake', 'pastry', 'Sponge cake, Fresh cream, Strawberries', 4, 3], cheesecake: ['Cheesecake', 'pastry', 'Cream cheese, Biscuit base, Berry sauce', 3, 3], brownie: ['Brownie', 'pastry', 'Dark chocolate, Butter, Walnuts', 2, 1], lemontart: ['Lemon tart', 'pastry', 'Short pastry, Lemon cream, Meringue', 4, 3], macarons: ['Macarons', 'pastry', 'Almond flour, Egg white, Buttercream', 5, 5],
   pancakes: ['Pancakes', 'stove', 'Flour, Eggs, Milk, Maple syrup', 2], waffles: ['Waffles', 'stove', 'Flour, Eggs, Butter, Strawberries', 3, 2], granola: ['Granola bowl', 'stove', 'Toasted oats, Yogurt, Berries, Honey', 3, 1], eggs: ['Eggs on toast', 'stove', 'Eggs, Sourdough bread, Chives', 2, 1], avo: ['Avocado toast', 'stove', 'Avocado, Sourdough bread, Tomato', 4, 3],
@@ -217,16 +218,17 @@ const SPEC = {
   pastry: {turbo: ['Quick tongs', 'Treats are ready twice as fast. Adds pipes.'], tips: ['Rainbow sprinkles', 'Treat tips are doubled. Adds a heart sign.'], price: ['Cream filling', 'Treats sell for 3 more. Adds a crown.'], batch: ['Party platter', 'Make 2 more at once. Adds a side tray.']},
   stove: {turbo: ['Big burners', 'Meals cook twice as fast. Adds pipes.'], tips: ['Fresh herbs', 'Meal tips are doubled. Adds a heart sign.'], price: ['Chef recipe', 'Meals sell for 3 more. Adds a crown.'], batch: ['Extra pans', 'Make 2 more at once. Adds a side tray.']}
 };
-const KEY = 'cozy-cafe-1', me$ = {coins: 0, lvl: 1, fill: 0, served: 0, shoes: 1, table: 0, table4: 0, table5: 0, lights: 0, cat: 0, stove: 0, grp: {}, am: 0, as: 0, ac: 0, gift: 0, v: Array(15).fill(0), day: 1, min: 480, rep: 4.2, gems: 500, s: {}, no: {}, sp: '', own: {}, dec: [], did: {}, got: [0, 0, 0], crew: {}, m: {}};   // everything that is saved
+let fresh = [];
+const KEY = 'cozy-cafe-1', me$ = {coins: 0, lvl: 1, fill: 0, served: 0, shoes: 1, table: 0, table4: 0, table5: 0, lights: 0, cat: 0, stove: 0, grp: {}, am: 0, as: 0, ac: 0, gift: 0, v: Array(20).fill(0), day: 1, min: 480, rep: 4.2, gems: 500, s: {}, no: {}, sp: '', own: {}, dec: [], did: {}, got: [0, 0, 0], crew: {}, m: {}};   // everything that is saved
 for (const k in NAMES) me$.m[k] = {l: 1, n: 0, a: '', b: ''};
 try {
   const o = JSON.parse(localStorage.getItem(KEY) || '{}'), int = (v, lo, hi, d) => Number.isFinite(v) ? Math.max(lo, Math.min(hi, Math.floor(v))) : d;
   me$.coins = int(o.coins, 0, 1e7, 0); me$.lvl = int(o.lvl, 1, 6, 1); me$.fill = int(o.fill, 0, 9, 0); me$.served = int(o.served, 0, 1e7, 0); me$.shoes = int(o.shoes, 1, 5, 1); for (const k of ['table', 'table4', 'table5', 'lights', 'cat', 'stove', 'am', 'as', 'ac']) me$[k] = o[k] ? 1 : 0; if (!me$.table) me$.table4 = 0; if (!me$.table4) me$.table5 = 0;
   for (const k in NAMES) { const q = o.m?.[k] || {}, m = me$.m[k]; m.l = int(q.l, 1, 5, 1); m.n = int(q.n, 0, 1e7, 0); m.a = ['turbo', 'tips'].includes(q.a) ? q.a : ''; m.b = ['price', 'batch'].includes(q.b) ? q.b : ''; }
-  me$.gift = o.gift ? 1 : 0; me$.look = o.look; me$.crew = o.crew; me$.grp = o.grp; me$.v = Array.from({length: 15}, (_, i) => int(o.v?.[i], 0, 1e6, 0));
+  me$.gift = o.gift ? 1 : 0; me$.look = o.look; me$.crew = o.crew; me$.grp = o.grp; fresh = Object.keys(ITEM).filter(k => !Object.hasOwn(o.s || {}, k)); me$.v = Array.from({length: 20}, (_, i) => int(o.v?.[i], 0, 1e6, 0));
   me$.day = int(o.day, 1, 1e6, 1); me$.min = int(o.min, 480, 1199, 480); me$.gems = int(o.gems, 0, 1e7, 500); if (Number.isFinite(o.rep)) me$.rep = Math.max(1, Math.min(5, o.rep));
   for (const k in ITEM) { me$.s[k] = int(o.s?.[k], 0, 1e7, 0); if (o.no?.[k]) me$.no[k] = 1; } if (typeof o.sp == 'string' && Object.hasOwn(ITEM, o.sp) && !me$.no[o.sp]) me$.sp = o.sp;
-  const DK = ['plant', 'palm', 'roses', 'lamp', 'books', 'rug']; for (const k of DK) me$.own[k] = int(o.own?.[k], 0, 99, 0); if (Array.isArray(o.dec)) me$.dec = o.dec.filter(d => Array.isArray(d) && DK.includes(d[0]) && [d[1], d[2]].every(v => Number.isFinite(v) && v > 0 && v < 18)).slice(0, 24);
+  const DK = ['plant', 'palm', 'roses', 'lamp', 'books', 'rug']; for (const k of DK) me$.own[k] = int(o.own?.[k], 0, 99, 0); if (Array.isArray(o.dec)) me$.dec = o.dec.filter(d => Array.isArray(d) && DK.includes(d[0]) && [d[1], d[2]].every(v => Number.isFinite(v) && v > 0 && v < 28)).slice(0, 40);
   for (const k of ['serve', 'earn', 'fast', 'clean', 'sell']) me$.did[k] = int(o.did?.[k], 0, 1e7, 0); me$.got = [0, 1, 2].map(i => o.got?.[i] ? 1 : 0);
 } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(me$)); } catch (e) {} };
@@ -241,7 +243,8 @@ if (!always().length) me$.no = {};
 // my own groups in each category; what is in no group is shown under Other
 const cleanName = s => String(s).replace(/\s+/g, ' ').trimStart().slice(0, 18), esc = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
 { const o = me$.grp, g = {}; for (const c of CK) { const used = new Set(), l = Array.isArray(o?.[c]) ? o[c] : CATS[c][1].map(([n, k]) => ({n, k: k.split(' ')}));
-    g[c] = l.filter(q => q && typeof q == 'object').slice(0, 6).map(q => ({n: typeof q.n == 'string' && cleanName(q.n).trim() || 'My group', k: (Array.isArray(q.k) ? q.k : []).filter(k => typeof k == 'string' && Object.hasOwn(ITEM, k) && ITEM[k].c == c && !used.has(k) && used.add(k))})); } me$.grp = g; }
+    g[c] = l.filter(q => q && typeof q == 'object').slice(0, 6).map(q => ({n: typeof q.n == 'string' && cleanName(q.n).trim() || 'My group', k: (Array.isArray(q.k) ? q.k : []).filter(k => typeof k == 'string' && Object.hasOwn(ITEM, k) && ITEM[k].c == c && !used.has(k) && used.add(k))})); } me$.grp = g;
+  if (o && fresh.length) for (const c of CK) for (const [n, l] of CATS[c][1]) { const k = l.split(' ').filter(k => fresh.includes(k) && !g[c].some(q => q.k.includes(k))); if (!k.length) continue; const q = g[c].find(q => q.n == n); if (q) q.k.push(...k); else if (k.length == l.split(' ').length && g[c].length < 6) g[c].push({n, k}); } }
 // what guests feel like at each time of day
 const CRAVE = {coffee: [3, 1.2, 2, 1], tea: [1.5, 1, 2, 2], cold: [.7, 1.5, 1.5, 1.2], bakery: [2, .8, 1.3, 1], cakes: [.5, .8, 3, 2], brunch: [3, .6, .2, .1], lunch: [.3, 4, .7, 2], season: [1, 1, 1, 1]};
 const partOfDay = () => me$.min < 660 ? 0 : me$.min < 870 ? 1 : me$.min < 1050 ? 2 : 3;
@@ -263,14 +266,14 @@ r.setPixelRatio(Math.min(devicePixelRatio, 2));
 r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = .92; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
 r.domElement.setAttribute('role', 'img'); r.domElement.setAttribute('aria-label', 'Isometric cafe with a barista and customers');
 view.append(r.domElement);
-const S = new T.Scene(); S.background = new T.Color('#a99f92');
+const S = new T.Scene(); S.background = new T.Color('#d3f0ee');
 const cam = new T.OrthographicCamera(-1, 1, 1, -1, 1, 240), eye = new T.Vector3(30, 27, 30), look = new T.Vector3(9, 3.7, 9);
 let zoom = 1;
 const hemi = new T.HemisphereLight('#e8f0ff', '#8a8a62', 1.15); S.add(hemi);
 const sun = new T.DirectionalLight('#ffe9c4', 3.7); // low afternoon sun from the left
-sun.position.set(-20, 35, 24); sun.target.position.set(9, 0, 9); sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = .05; sun.shadow.radius = 5;
-Object.assign(sun.shadow.camera, {left: -25, right: 25, top: 24, bottom: -24, near: 1, far: 95});
+sun.position.set(-16, 35, 27); sun.target.position.set(13, 0, 12); sun.castShadow = true;
+{ const q = matchMedia('(pointer:coarse)').matches ? 2048 : 3072; sun.shadow.mapSize.set(q, q); }; sun.shadow.normalBias = .05; sun.shadow.radius = 5;
+Object.assign(sun.shadow.camera, {left: -30, right: 30, top: 28, bottom: -28, near: 1, far: 110});
 S.add(sun, sun.target);
 
 /* ---------- building helpers: everything adds to the current parent P ---------- */
@@ -380,38 +383,37 @@ const caneChair = (x, z, tx, tz) => { G(x, 0, z, () => {
   const p = [[-.42, .74, -.39]]; for (let i = 0; i <= 12; i++) { const a = PI - i / 12 * PI; p.push([Math.cos(a) * .42, 1.614 + Math.sin(a) * .336, -.45]); } p.push([.42, .74, -.39]); add(new T.TubeGeometry(new T.CatmullRomCurve3(p.map(q => new T.Vector3(...q))), 30, .055, 8), OAK, 0, 0, 0);
   const s = new T.Shape(); s.moveTo(-.39, 0); s.lineTo(.39, 0); s.lineTo(.39, .42); s.absellipse(0, .42, .39, .32, 0, PI); add(new T.ShapeGeometry(s, 16), cane, 0, 1.12, -.45);
 }).rotation.y = Math.atan2(tx - x, tz - z); };
-const TABLES = [[14.6, 6.9, 1.15], [14.4, 14.3, 1.15]];
-const STOOLS = [[14.6, 5.2], [14.6, 8.6], [12.7, 14.3], [16.1, 14.3]];
+const TABLES = [[4.9, 11.4, 1.05], [12.9, 11.4, 1.05]];
+const STOOLS = [[3.25, 11.4], [6.55, 11.4], [11.25, 11.4], [14.55, 11.4]];
 const walls = new T.Group();
 tint = true;
 within(room, () => {
   // milky walnut floor in a calm herringbone, with a border
-  B(-.45, -.75, -.45, 18.75, .5, 18.75, '#f0dfc8', .12); B(0, -.3, 0, 18, .27, 18, '#8f6f55', .02);
+  B(-.45,-.75,-.45,18.75,.5,25.75,'#f0dfc8',.12);B(18,-.75,-.45,10.3,.5,20.75,'#f0dfc8',.12);B(0,-.3,0,18,.27,25,'#8f6f55',.02);B(17.9,-.3,0,10.1,.27,20,'#8f6f55',.02);
   {
     const cut = (P, nx, nz, d) => { const o = []; P.forEach((a, i) => { const b = P[(i + 1) % P.length], p = a[0] * nx + a[1] * nz - d, q = b[0] * nx + b[1] * nz - d; if (p <= 0) o.push(a); if (p * q < 0) { const t = p / (p - q); o.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } }); return o; };
-    const plank = (P, c, gap, e, m) => {
-      for (const [a, b, d] of [[-1, 0, -m], [1, 0, 18 - m], [0, -1, -m], [0, 1, 18 - m]]) P = cut(P, a, b, d); if (P.length < 3) return;
+    let R=[0,0,18,25];const plank = (P, c, gap, e, m) => {
+      for (const [a, b, d] of [[-1,0,-R[0]],[1,0,R[2]],[0,-1,-R[1]],[0,1,R[3]]]) P = cut(P, a, b, d); if (P.length < 3) return;
       let area = 0; P.forEach((a, i) => { const b = P[(i + 1) % P.length]; area += a[0] * b[1] - a[1] * b[0]; }); if (Math.abs(area) < .03) return; if (area < 0) P.reverse();
       const E = P.map((a, i) => { const b = P[(i + 1) % P.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, n = [(b[1] - a[1]) / l, (a[0] - b[0]) / l]; return [...n, a[0] * n[0] + a[1] * n[1] - gap]; }); for (const q of E) P = cut(P, ...q); if (P.length < 3) return;
       add(new T.ExtrudeGeometry(new T.Shape(P.map(p => new T.Vector2(...p))), {depth: .1, bevelSize: e, bevelThickness: e, bevelOffset: -e, bevelSegments: 1}).rotateX(PI / 2), c, 0, -e, 0);
     };
     const w = .46, L = w * 4, m = .62, K = 18 - m, tone = ['#bd9a7c', '#b59173', '#c4a386'], pick = (a, b) => { const h = Math.sin(a * 127.1 + b * 311.7) * 43758.5; return tone[Math.floor((h - Math.floor(h)) * 3)]; };
-    for (const P of [[[0, 0], [18, 0], [K, m], [m, m]], [[18, 0], [18, 18], [K, K], [K, m]], [[18, 18], [0, 18], [m, K], [K, K]], [[0, 18], [0, 0], [m, m], [m, K]]]) plank(P, tone[1], .008, .012, 0);
-    for (let a = -5; a < 50; a++) for (let b = -12; b < 13; b++) { const x = a * w + b * L, z = a * w - b * L; plank([[x, z], [x + L, z], [x + L, z + w], [x, z + w]], pick(a, b), .006, .01, m); plank([[x, z + w], [x + w, z + w], [x + w, z + w + L], [x, z + w + L]], pick(a + 50, b), .006, .01, m); }
+    for(const [R0,sd] of [[[.3,.3,18,24.7],0],[[18,.3,27.7,19.7],1]]){R=R0;for (let a = -5; a < 66; a++) for (let b = -16; b < 17; b++) { const x = a * w + b * L, z = a * w - b * L; plank([[x, z], [x + L, z], [x + L, z + w], [x, z + w]], pick(a, b), .006, .01, m); plank([[x, z + w], [x + w, z + w], [x + w, z + w + L], [x, z + w + L]], pick(a + 50, b), .006, .01, m); }}R=[0,0,28,25];const E=(x,z,w,d)=>B(x,-.12,z,w,.13,d,'#a8825f',.02);E(0,0,28,.3);E(0,0,.3,25);E(0,24.7,18,.3);E(17.7,20,.3,5);E(17.7,19.7,10.3,.3);E(27.7,0,.3,20);
   }
   within(walls, () => { // solid walls; u runs left to right along each wall, z towards the room
-    const U = z => 18 - z, gr = '#3f7560', cream = '#fbf1e0';
+    const U = z => 25 - z, gr = '#3f7560', cream = '#fbf1e0';
     const pane = new T.MeshStandardMaterial({color: '#c4ece4', transparent: true, opacity: .5, roughness: .06, side: 2, depthWrite: false});
-    const back = f => G(0, 0, 0, () => f(0)), left = f => { G(0, 0, 18, () => f(1)).rotation.y = PI / 2; }, both = f => { back(f); left(f); };
+    const back = f => G(0, 0, 0, () => f(0)), left = f => { G(0, 0, 25, () => f(1)).rotation.y = PI / 2; }, both = f => { back(f); left(f); };
     const arch = (c, y, w, h) => { const p = new T.Path(), r = w / 2; p.moveTo(c - r, y); p.lineTo(c + r, y); p.lineTo(c + r, y + h - r); p.absarc(c, y + h - r, r, 0, PI); p.lineTo(c - r, y); return p; };
-    const slab = (L, col, holes = [], y0 = -.3, y1 = 7, z = -.32, d = .28) => { const s = new T.Shape(), a = L ? U(18.2) : -.35, b = L ? U(-.35) : 18.2; s.moveTo(a, y0); if (L && y0 < 4.7) { s.lineTo(U(13.2), y0); s.lineTo(U(13.2), 4.75); s.lineTo(U(10.2), 4.75); s.lineTo(U(10.2), y0); } s.lineTo(b, y0); s.lineTo(b, y1); s.lineTo(a, y1); s.lineTo(a, y0); s.holes = holes; add(new T.ExtrudeGeometry(s, {depth: d, bevelEnabled: false, curveSegments: 20}), col, 0, 0, z); };
-    const runs = L => L ? [[U(18.2), U(13.2)], [U(10.2), 18]] : [[0, 18.2]]; // the parts of a wall beside the door
-    const cap = c => both(L => { const a = L ? U(18.25) : -.4; B(a, 6.95, -.4, 18.65, .22, .5, c, .06); });
+    const slab = (L, col, holes = [], y0 = -.3, y1 = 7, z = -.32, d = .28) => { const s = new T.Shape(), a = L ? U(25.2) : -.35, b = L ? U(-.35) : 28.2; s.moveTo(a, y0); if (false) { s.lineTo(U(13.2), y0); s.lineTo(U(13.2), 4.75); s.lineTo(U(10.2), 4.75); s.lineTo(U(10.2), y0); } s.lineTo(b, y0); s.lineTo(b, y1); s.lineTo(a, y1); s.lineTo(a, y0); s.holes = holes; add(new T.ExtrudeGeometry(s, {depth: d, bevelEnabled: false, curveSegments: 20}), col, 0, 0, z); };
+    const runs = L => L ? [[U(25.2), 25]] : [[0, 28.2]]; // the parts of a wall beside the door
+    const cap = c => both(L => { const a = L ? U(25.25) : -.4; B(a, 6.95, -.4, L?25.65:28.65, .22, .5, c, .06); });
     const skirt = (c, h = .35) => both(L => runs(L).forEach(([a, b]) => B(a, -.02, -.1, b - a, h, .14, c, .03)));
     const win = (c, y, w, h, m) => { const r = w / 2, ring = (R, t) => { const pts = [[c - R, y]]; for (let i = 0; i <= 16; i++) pts.push([c - Math.cos(i / 16 * PI) * R, y + h - r + Math.sin(i / 16 * PI) * R]); pts.push([c + R, y]); for (let i = 0; i < pts.length - 1; i++) { const [a, b] = pts[i], [d, e] = pts[i + 1], l = Math.hypot(d - a, e - b), o = B(0, 0, 0, l + t * .6, t, .22, m, .02); o.position.set((a + d) / 2, (b + e) / 2, -.06); o.rotation.z = Math.atan2(e - b, d - a); } };
       add(new T.ShapeGeometry(new T.Shape(arch(c, y, w, h).getPoints(20))), pane, 0, 0, -.2); ring(r, .15); B(c - .045, y, -.2, .09, h, .12, m, .02); for (let v = y + (h - r) / 2; v < y + h - r + .1; v += (h - r) / 2) B(c - r, v - .045, -.2, w, .09, .12, m, .02); B(c - r - .15, y - .14, -.12, w + .3, .16, .34, m, .04); };
     { // creamy plaster with tall arched windows
-      const W = [[9.75, 2.1, 1.9, 4.3], [12.15, 2.1, 1.9, 4.3], [14.55, 2.1, 1.9, 4.3], [16.95, 2.1, 1.7, 4.3]], V = [[U(8.2), 2.1, 1.9, 4.3], [U(14.6), 2.1, 1.9, 4.3], [U(16.8), 2.1, 1.7, 4.3]];
+      const W = [[9.75, 2.1, 1.9, 4.3], [12.15, 2.1, 1.9, 4.3], [14.55, 2.1, 1.9, 4.3], [16.95, 2.1, 1.7, 4.3],[22.9,2.1,1.9,4.3],[25.4,2.1,1.9,4.3]], V = [[U(8.2), 2.1, 1.9, 4.3],[U(11.4), 2.1, 1.9, 4.3], [U(14.6), 2.1, 1.9, 4.3], [U(16.8), 2.1, 1.7, 4.3],[U(23.8),2.1,1.7,4.3]];
       back(() => { slab(0, cream, W.map(w => arch(...w))); W.forEach(w => win(...w, gr)); }); left(() => { slab(1, cream, V.map(w => arch(...w))); V.forEach(w => win(...w, gr)); }); skirt('#e6d3b4', .5); cap(gr);
     }
   });
@@ -421,7 +423,6 @@ within(room, () => {
   B(0, 4.6, 1.8, .18, .15, 4.1, terra); B(0, 5.6, 1.55, .32, .28, 4.6, terra); B(0, 2.4, 1.55, .5, .24, 4.6, terra);
   for (let i = 0; i < 8; i++) { const q = B(0, 0, 0, .85, .1, .575, i % 2 ? white : pink, .04); q.position.set(.43, 5.75, 1.84 + i * .575); q.rotation.z = -.5; }
   // door frame, mat
-  B(-.05, 0, 10.2, .25, 4.75, .2, terra); B(-.05, 0, 13, .25, 4.75, .2, terra); B(-.05, 4.6, 10.2, .25, .2, 3, terra); B(.5, .005, 10.55, 1.6, .05, 2.3, '#86a9a0', .02);
   // counters
   { // counters: fluted oak with a marble top
     const long = [[.05, .05, 8.35, 1.35], [.05, 1.4, 1.35, 6], [1.4, 6.05, 4.6, 1.35]], low = [6.05, 6, 1.9, 1.45];
@@ -459,14 +460,73 @@ within(room, () => {
 bake(room); S.add(walls); bake(walls); walls.children.forEach(o => { o.castShadow = false; }); // the sun still reaches the room
 
 // moving parts of the room
-let door, sign, bigPlant;
+const dice2=(a,b)=>{const h=Math.sin(a*127.1+b*311.7)*43758.5;return h-Math.floor(h)};
+// ---------- the new corners of the larger cafe ----------
+const zones = new T.Group(); S.add(zones);
+within(zones, () => {
+  const half = (x, z, w, d, h = 1.55) => { B(x, -.02, z, w, h, d, '#f6ead6', .05); B(x - .06, h - .04, z - .06, w + .12, .14, d + .12, '#3f7560', .05); B(x - .02, 0, z - .02, w + .04, .3, d + .04, '#e6d3b4', .03); };
+  const rugR = (x, z, w, d, a, b) => { B(x, .005, z, w, .05, d, a, .1); B(x + .25, .03, z + .25, w - .5, .035, d - .5, b, .08); };
+  const cushion = (x, y, z, c, ry = 0, rx = 0) => { const o = B(-.42, -.4, -.14, .84, .8, .28, c, .13); o.position.set(x, y, z); o.rotation.set(rx, ry, 0); };
+  const cup = (x, y, z, c) => { C(x, y, z, .24, .2, .04, '#fffaf0'); C(x, y + .04, z, .14, .1, .2, c); C(x, y + .22, z, .11, .11, .02, '#8a5a3a'); };
+  const arm = (x, z, ry, c, c2) => { G(x, 0, z, () => { for (const [a, b] of CORNERS) C(a * .6, 0, b * .55, .07, .05, .3, OAK2); B(-.85, .28, -.75, 1.7, .5, 1.5, c, .18); B(-.6, .7, -.5, 1.2, .24, 1.2, c2, .11); B(-.85, .4, -.95, 1.7, 1.5, .5, c, .22); for (const s of [-1, .68]) B(s, .4, -.8, .34, .85, 1.5, c, .15); cushion(0, 1.25, -.32, '#f3c98a', 0, -.2); }).rotation.y = ry; };
+  // 1 the lounge: fireplace on the left wall, corner sofa, rug
+  rugR(3.1, 17.6, 9.2, 6.3, '#dccfae', '#f1e7cf');
+  B(0, 0, 18.7, 1, 6.6, 3.6, '#f3e6cd', .06); B(0, 2.55, 18.45, 1.35, .24, 4.1, OAK2, .06); B(.9, .1, 19.3, .22, 2.2, 2.4, '#e9dcc2', .05); B(1.02, .25, 19.6, .13, 1.65, 1.8, '#4a3428', .05); B(0, 0, 18.4, 1.9, .16, 4.2, '#cbbfa8', .05);
+  for (let i = 0; i < 3; i++) C(1.24, .4 + i % 2 * .16, 20.05 + i * .45, .1, .1, .5, '#8a5a3a').rotation.x = PI / 2; for (const [z, h, c] of [[20.1, .9, '#ff9a3c'], [20.5, 1.2, '#ffb84a'], [20.9, .8, '#ff9a3c']]) { O(1.2, .72 + h * .22, z, .23, M(c, .9), h * 1.55); O(1.32, .66 + h * .12, z, .13, M('#ffe08a', .9), h * 1.4); }
+  add(new T.TorusGeometry(.72, .09, 10, 40), OAK2, 1.05, 4.6, 20.5).rotation.y = PI / 2; add(new T.CylinderGeometry(.68, .68, .05, 36), '#dff0ea', 1.02, 4.6, 20.5).rotation.z = PI / 2; O(1.08, 4.35, 20.75, .3, '#7fae7a', .7); O(1.08, 4.4, 20.3, .24, '#5f9f5a', .8);
+  C(.75, 2.79, 19, .13, .1, .34, blue); C(.75, 2.79, 21.9, .1, .1, .5, '#fff6e2'); O(.75, 3.36, 21.9, .06, M('#ffcf5a', .9)); C(.75, 2.79, 21.5, .1, .1, .34, '#fff6e2'); O(.75, 3.2, 21.5, .06, M('#ffcf5a', .9));
+  { const s = '#5d8a72', s2 = '#78a68b'; // sofa: open towards the fire
+    B(9.7, .2, 17.9, 1.95, .6, 6, s, .2); B(11.1, .3, 17.9, .62, 1.55, 6, s, .25); B(4.4, .2, 22.3, 7.3, .6, 1.95, s, .2); B(4.4, .3, 23.75, 7.32, 1.55, .62, s, .25); B(4.1, .3, 22.3, .6, 1.1, 2.05, s, .22); B(9.7, .3, 17.6, 2.05, 1.1, .6, s, .22);
+    for (let i = 0; i < 2; i++) B(9.65, .72, 18.2 + i * 2.05, 1.5, .28, 2, s2, .13); for (let i = 0; i < 3; i++) B(4.75 + i * 2.12, .72, 22.25, 2.08, .28, 1.5, s2, .13);
+    cushion(10.9, 1.35, 18.8, '#f3c98a', PI / 2); cushion(10.9, 1.35, 21, '#d98a63', PI / 2); cushion(5.4, 1.35, 23.6, '#fff3dc'); cushion(8.9, 1.35, 23.6, '#d98a63'); }
+  C(7, 0, 20.1, .16, .3, .75, OAK2); C(7, .75, 20.1, 1.05, 1.05, .14, OAK); C(7, .89, 20.1, .14, .1, .22, terra); O(7, 1.25, 20.1, .22, leaf); O(7.1, 1.38, 20.2, .08, '#ef9aa8');
+  arm(4.7, 17.9, .1, '#d98a63', '#eba985');
+  // 2 the reading corner: bookcase, long window desk, armchairs
+  half(18.1, 0, .32, 5.6); rugR(19.7, 3.1, 7, 5.4, '#c98f6e', '#f4e6cd');
+  G(18.75, 0, .08, () => { B(0, 0, 0, 2.6, 4.9, .12, '#b98a5b', .02); for (const x of [0, 2.5]) B(x, 0, 0, .12, 5, .85, OAK, .03); for (let j = 0; j < 6; j++) { B(0, j * .97, 0, 2.6, .12, .85, OAK, .03); if (j < 5) for (let i = 0, x = .18; x < 2.25; i++) { const w = .13 + dice2(i, j) * .1; if (dice2(i + 9, j) > .14) B(x, j * .97 + .12, .16, w, .5 + dice2(i, j + 5) * .24, .5, ['#c4574a', '#6f98c9', '#f3c84f', '#7fae7a', '#f3ead6', '#8f76b0'][(i * 5 + j * 2) % 6], .02); x += w + .03; } } });
+  B(21.8, 1.55, .1, 6, .16, 1.35, OAK, .05); for (const x of [21.95, 24.7, 27.45]) B(x, 0, .2, .16, 1.55, 1.1, OAK2, .03); 
+  for (const x of [23.3, 26]) { B(x - .45, 1.71, .55, .9, .05, .6, '#cfd6d8', .03); const l = B(-.45, 0, -.02, .9, .6, .05, '#cfd6d8', .03); l.position.set(x, 2.03, .5); l.rotation.x = -.18; const q = B(0, 0, 0, .78, .48, .02, M('#bfe6df', .55), .02); q.position.set(x, 2.03, .54); q.rotation.x = -.18; caneChair(x, 2.35, x, 0); }
+  C(27.2, 1.71, .5, .16, .18, .05, '#33503f'); C(27.2, 1.75, .5, .03, .03, .6, '#d9a94a'); C(27.2, 2.3, .5, .14, .3, .3, M('#fff0c4', .6));
+  arm(21.2, 5.2, PI / 2, '#6f98c9', '#93b4db'); arm(25.4, 5.6, -PI / 2, '#d9a94a', '#eec878'); C(23.3, 0, 5.5, .12, .28, .7, OAK2); C(23.3, .7, 5.5, .8, .8, .12, OAK); B(22.85, .82, 5.1, .55, .09, .4, '#c4574a', .02); B(22.9, .91, 5.13, .5, .08, .36, '#f3ead6', .02);
+  // 3 the garden corner: little tables between the plants
+  half(18.1, 11, .32, 3.4); half(18.1, 17.6, .32, 2.3);
+  for (const [x, z] of [[23.1, 11.4], [23.1, 14.9], [23.1, 18.4]]) { oakTable(x, z, 1.05); for (const q of [-1.65, 1.65]) caneChair(x + q, z, x, z); }
+  for (const [x, z] of [[4.9, 11.4], [12.9, 11.4], [23.1, 11.4], [23.1, 14.9], [23.1, 18.4]]) { C(x, 1.4, z, .14, .1, .22, blue); O(x, 1.74, z, .2, leaf); O(x + .1, 1.86, z + .1, .08, '#ef9aa8'); }
+  for (const [z0, n] of [[11.4, 4], [17.9, 3]]) for (let i = 0; i < n; i++) { O(18.26, 1.86, z0 + i * .8, .34, i % 2 ? leaf : leaf2, .8); O(18.36, 2.1, z0 + .15 + i * .8, .1, ['#ef9aa8', '#fff4ec', '#f3cf55'][i % 3]); }
+  // more dining tables in the middle and by the lounge
+  for (const a of [[1.1, 0, 24, 2.3], [12.6, 0, 24.1, 1.9], [27.1, 0, 9.4, 2.2], [27.3, 0, 19.3, 1.7], [19.1, 0, 19.2, 1.7]]) plant(...a);
+  G(3.2, 0, 24.1, () => { C(0, 0, 0, .4, .42, .1, '#33503f'); C(0, .05, 0, .05, .05, 3.3, '#d9a94a'); C(0, 3.1, 0, .34, .66, .75, M('#fff0c4', .6)); });
+  G(27.3, 0, 3.6, () => { C(0, 0, 0, .4, .42, .1, '#33503f'); C(0, .05, 0, .05, .05, 3.1, '#d9a94a'); C(0, 2.9, 0, .32, .62, .7, M('#fff0c4', .6)); });
+});
+bake(zones);
+// ---------- the new entrance in the front corner ----------
+const entry = new T.Group(), swing = new T.Group(), leaves2 = []; S.add(entry, swing);
+within(swing, () => { const gr = '#3f7560', glass = new T.MeshStandardMaterial({color: '#c4ece4', transparent: true, opacity: .5, roughness: .06, side: 2, depthWrite: false});
+  // two glass doors, open inwards
+  for (const s of [1, -1]) { const d = leaves2[s > 0 ? 0 : 1] = G(17.9, 0, 22.51 - s * 1.44, () => { for (const z of [.02, 1.22]) B(-.07, .04, s > 0 ? z : -z - .18, .14, 3.2, .18, gr, .03); for (const [y, h] of [[.04, .75], [1.75, .12], [3.06, .18]]) B(-.07, y, s > 0 ? .1 : -1.3, .14, h, 1.2, gr, .03); B(-.02, .7, s > 0 ? .15 : -1.3, .04, 2.4, 1.15, glass, .01); O(.13, 1.55, s * 1.28, .09, '#e9bd57'); }); }
+});
+leaves2.forEach(l => bake(l));
+within(entry, () => {
+  const gr = '#3f7560', st = ['#c8bca6', '#b9ad98', '#d3c8b4'], glass = new T.MeshStandardMaterial({color: '#c4ece4', transparent: true, opacity: .5, roughness: .06, side: 2, depthWrite: false});
+  // porch with two wide steps
+  for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) B(18.95 + i * .96, -.95, 20.95 + j * .9, .93, .5, .87, st[(i * 2 + j) % 3], .04);
+  for (let j = 0; j < 4; j++) B(18.3, -.95, 20.95 + j * .8, .95, .76, .77, st[(j + 1) % 3], .04);
+  B(16.2, .01, 21.1, 1.6, .05, 2.8, '#86a9a0', .02); B(16.35, .03, 21.25, 1.3, .05, 2.5, '#a9c6bd', .02);
+  // arched frame
+  for (const z of [20.75, 23.95]) { B(17.72, -.02, z, .4, 3.5, .32, gr, .05); B(17.66, -.02, z - .06, .52, .4, .44, '#33664f', .04); }
+  B(17.76, 3.28, 21, .32, .2, 3, gr, .04); { const o = add(new T.TorusGeometry(1.6, .17, 10, 36, PI), gr, 17.92, 3.42, 22.51); o.rotation.y = PI / 2; const f = add(new T.CircleGeometry(1.5, 32, 0, PI), glass, 17.92, 3.42, 22.51); f.rotation.y = PI / 2; for (const a of [PI / 4, PI / 2, PI * .75]) { const q = B(-.05, 0, -.04, .1, 1.5, .08, gr, .02); q.position.set(17.92, 3.42 + Math.sin(a) * .77, 22.51 + Math.cos(a) * .77); q.rotation.x = PI / 2 - a; } }
+  // round welcome sign, lanterns, little trees and a menu stand
+  { const c = document.createElement('canvas'); c.width = 768; c.height = 200; const g = c.getContext('2d'); g.fillStyle = '#33664f'; g.beginPath(); g.roundRect(0, 0, 768, 200, 60); g.fill(); g.strokeStyle = g.fillStyle = '#fff6e2'; g.lineWidth = 9; g.beginPath(); g.roundRect(15, 15, 738, 170, 48); g.stroke(); g.font = "700 124px 'Baloo 2'"; g.textAlign = 'center'; g.fillText('Welcome', 384, 142); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; const o = new T.Mesh(new T.PlaneGeometry(2.9, .755), new T.MeshBasicMaterial({map: t, transparent: true, toneMapped: false})); o.position.set(18.3, 5.05, 22.51); o.rotation.y = PI / 2; S.add(o); B(18.12, 4.75, 21.35, .12, .62, 2.32, '#33664f', .05); }
+  for (const z of [20.9, 24.12]) { B(18.1, 2.95, z - .04, .42, .08, .08, '#33503f', .02); B(18.38, 2.4, z - .17, .34, .46, .34, M('#ffe3a0', .7), .04); B(18.34, 2.84, z - .21, .42, .1, .42, '#33503f', .03); B(18.34, 2.33, z - .21, .42, .08, .42, '#33503f', .03); }
+  for (const [x, z] of [[23.1, 21.45]]) { C(x, -.45, z, .5, .36, .75, terra); C(x, .3, z, .06, .07, .7, '#8a5a3a'); O(x, 1.25, z, .62, '#5f9f5a'); O(x, 2.02, z, .42, '#7fae7a'); for (let i = 0; i < 9; i++) { const a = i * 2.4; O(x + Math.cos(a) * .55, 1.05 + i % 3 * .24, z + Math.sin(a) * .55, .1, ['#ef9aa8', '#fff4ec', '#f3cf55'][i % 3]); } }
+  G(20.1, -.45, 24.75, () => { for (const s of [1, -1]) { const q = B(-.55, 0, -.04, 1.1, 1.7, .08, OAK, .04); q.position.set(0, .82, s * .28); q.rotation.x = -s * .3; } const b = B(-.45, 0, 0, .9, 1.3, .03, '#33503f', .03); b.position.set(0, .86, .33); b.rotation.x = -.3; for (let i = 0; i < 4; i++) { const l = B(0, 0, 0, i ? .6 : .42, .06, .02, '#fff3dc', .01); l.position.set(0, 1.3 - i * .24, .235 + i * .07); l.rotation.x = -.3; } }).rotation.y = .6;
+});
+bake(entry);
+
+let bigPlant;
 within(live, () => {
-  for (const a of [[.27, 2.64, 5.1, .7, blue], [.5, Y, 6.8, 1.05], [7.65, 4.49, .3, .95], [9.7, 3.83, .6, 1.1], [11, 3.83, .6, 1.2, blue], [14.6, 1.4, 6.9, .8, blue], [14.4, 1.4, 14.3, .8, blue], [17, 0, 1.1, 2.5]]) plant(...a);
+  for (const a of [[.27, 2.64, 5.1, .7, blue], [.5, Y, 6.8, 1.05], [7.65, 4.49, .3, .95], [9.7, 3.83, .6, 1.1], [11, 3.83, .6, 1.2, blue], [17, 0, 1.1, 2.5]]) plant(...a);
   bigPlant = G(0, 0, 0, () => { plant(1, 0, 17, 2.3); });
-  door = G(.05, 0, 10.4, () => { B(-.08, .02, 0, .18, 4.55, 2.6, terra); for (const x of [.08, -.12]) { B(x, .25, .25, .06, 1.5, 2.1, '#d98461', .03); B(x, 2, .3, .06, 2.2, 2, M('#fff3cf', .55), .03); } O(.2, 1.9, 2.35, .12, '#e9bd57'); });
-  bake(door);
-  sign = within(door, () => G(.17, 3.75, 1.3, () => { B(0, -.75, -.4, .06, .5, .8, blue, .03); B(.04, -.68, -.33, .04, .36, .66, white, .02); for (const s of [-1, 1]) { const q = B(0, 0, 0, .03, .42, .03, dark, .01); q.position.set(.03, -.13, s * .13); q.rotation.x = -s * .75; } }));
-  bake(sign);
 });
 tint = false;
 // menu board: one category at a time
@@ -478,7 +538,7 @@ const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; 
   let boardN = 0; turnBoard = () => { boardN++; draw(); };
   const draw = () => {
     g.fillStyle = '#4d6152'; g.fillRect(0, 0, 1024, 760); g.fillStyle = '#fff6e2'; g.textAlign = 'center'; g.font = '700 110px ' + F; g.fillText('Today’s menu', 512, 135); g.fillRect(180, 165, 664, 6);
-    const cs = CK.filter(c => inCat(c).some(onMenu)), c0 = cs[boardN % (cs.length || 1)]; if (c0) { g.font = '700 74px ' + F; g.fillStyle = '#ffd98a'; g.fillText(CATS[c0][0], 512, 258, 900); const l = inCat(c0).filter(onMenu), st = Math.min(96, 430 / l.length), y0 = 372 + (430 - st * l.length) / 2 - 8; g.font = '600 66px ' + F;
+    const cs = CK.flatMap(c => { const l = inCat(c).filter(onMenu), n = Math.ceil(l.length / 6), z = Math.ceil(l.length / (n || 1)); return Array.from({length: n}, (_, i) => [c, l.slice(i * z, i * z + z)]); }), [c0, l] = cs[boardN % (cs.length || 1)] || []; if (c0) { g.font = '700 74px ' + F; g.fillStyle = '#ffd98a'; g.fillText(CATS[c0][0], 512, 258, 900); const st = Math.min(96, 430 / l.length), y0 = 372 + (430 - st * l.length) / 2 - 8; g.font = '600 66px ' + F;
       l.forEach((k, i) => { const y = y0 + i * st; g.textAlign = 'left'; g.fillStyle = me$.sp == k ? '#ffb4a8' : '#fff6e2'; g.fillText(ITEM[k].n, 110, y, 640); g.textAlign = 'right'; g.fillStyle = '#ffd98a'; g.fillText(price(k), 914, y); }); }
     t.needsUpdate = true;
   };
@@ -515,9 +575,9 @@ function pic(k, l, a, b) {
 
 // things you buy once
 const extras = {};
-const MORE = {table: [2, 6.2, 15.2, 1, 0], table4: [3, 9.8, 15, 0, 1], table5: [4, 15, 11.3, 1, 0]}; // number, place, and which way the chairs stand
-for (const k in MORE) extras[k] = () => { const [, x, z, a, b] = MORE[k]; return G(0, 0, 0, () => { oakTable(x, z, .85); for (const q of [-1.35, 1.35]) caneChair(x + a * q, z + b * q, x, z); C(x, 1.4, z, .09, .07, .22, blue); O(x, 1.72, z, .11, k == 'table4' ? '#f3c84f' : pink); O(x + .02, 1.62, z + .06, .06, leaf); }); };
-extras.lights = () => G(0, 0, 0, () => { const c = [M('#ffd97a', .9), M('#f7a1a8', .8), M('#9fe0c8', .7)]; for (let i = 0; i < 35; i++) { const u = (i % 5.75) / 5.75, y = 6.55 - Math.sin(u * PI) * .3; O(.45 + i * .5, y - .1, .16, .085, c[i % 3], 1.3); O(.16, y - .1, .45 + i * .5, .085, c[(i + 1) % 3], 1.3); B(.2 + i * .5, y, .12, .52, .03, .03, dark, .01); B(.12, y, .2 + i * .5, .03, .03, .52, dark, .01); } });
+const MORE = {table: [2, 4.9, 14.9, 1, 0], table4: [3, 12.9, 14.9, 1, 0], table5: [4, 12.9, 7.9, 1, 0]}; // number, place, and which way the chairs stand
+for (const k in MORE) extras[k] = () => { const [, x, z, a, b] = MORE[k]; return G(0, 0, 0, () => { oakTable(x, z, 1.05); for (const q of [-1.65, 1.65]) caneChair(x + a * q, z + b * q, x, z); C(x, 1.4, z, .14, .1, .22, blue); O(x, 1.74, z, .2, leaf); O(x + .1, 1.86, z + .1, .08, '#ef9aa8'); }); };
+extras.lights = () => G(0, 0, 0, () => { const c = [M('#ffd97a', .9), M('#f7a1a8', .8), M('#9fe0c8', .7)]; for (let i = 0; i < 55; i++) { const u = (i % 5.75) / 5.75, y = 6.55 - Math.sin(u * PI) * .3; O(.45 + i * .5, y - .1, .16, .085, c[i % 3], 1.3); if(i<49)O(.16, y - .1, .45 + i * .5, .085, c[(i + 1) % 3], 1.3); B(.2 + i * .5, y, .12, .52, .03, .03, dark, .01); if(i<49)B(.12, y, .2 + i * .5, .03, .03, .52, dark, .01); } });
 let cat;
 extras.cat = () => { const f = '#e9a864', l = '#fbe6c8'; cat = {g: new T.Group(), ph: 0, speed: 0, ry: 0, nap: 0}; cat.b = new T.Group(); cat.g.add(cat.b); cat.g.position.set(9.4, 0, 8.6);
   within(cat.b, () => { G(0, 0, 0, () => { const b = O(0, .34, 0, .27, f); b.scale.set(.85, .85, 1.35); O(0, .3, .14, .2, l); }); }); bake(cat.b);
@@ -534,7 +594,7 @@ const puff = (x, y, z, k = 1) => { const s = puffs.find(p => p.t > 1); if (s) { 
 const motes = Array.from({length: 14}, () => { const s = new T.Sprite(new T.SpriteMaterial({map: soft, color: '#fff2b8', transparent: true, opacity: .5, depthWrite: false})); s.scale.setScalar(.09); s.p = Math.random() * 9; s.b = [1.5 + Math.random() * 3.5, 2.6 + Math.random() * 2.6, 1.6 + Math.random() * 5]; S.add(s); return s; });
 const shade = new T.MeshBasicMaterial({map: soft, color: '#8a5a34', transparent: true, opacity: .38, depthWrite: false}), flat = new T.PlaneGeometry(1, 1).rotateX(-PI / 2);
 const blob = (p, x, z, s, y = .02) => { const o = new T.Mesh(flat, shade); o.position.set(x, y, z); o.scale.set(s, 1, s); p.add(o); };
-for (const [x, z] of TABLES) blob(S, x, z, 2.4); for (const [x, z] of STOOLS) blob(S, x, z, 1.5); blob(S, 17, 1.1, 1.7); blob(bigPlant, 1, 17, 1.6);
+for (const [x, z] of [...TABLES, [7, 20.1], ...[11.4, 14.9, 18.4].map(z => [23.1, z])]) blob(S, x, z, 2.4); for (const [x, z] of STOOLS) blob(S, x, z, 1.5); blob(S, 17, 1.1, 1.7); blob(bigPlant, 1, 17, 1.6);
 
 const cup = '#fff6e2';
 
@@ -547,6 +607,9 @@ const strawberry = (x, y, z, s) => { O(x, y, z, s, straw, 1.1); for (let i = 0; 
 const mint2 = (x, y, z, s, r) => { const l = O(x, y, z, s, leaf, .35); l.scale.z = .55; l.rotation.y = r; };
 const strawT = (m, x, hi) => { const s = add(new T.CylinderGeometry(.04, .04, hi ? .8 : 1.55, 10), m, x, hi ? 1.15 : .85, -.08); s.rotation.z = -x * .5; };
 const tumbler = (m, t) => { C(0, 0, 0, .3, .28, .08, '#eaf5f2'); C(0, .07, 0, .37, .29, .78, m); C(0, .82, 0, .355, .36, .06, t); add(new T.TorusGeometry(.37, .025, 8, 28), white, 0, .87, 0).rotation.x = PI / 2; };
+const matchaCup = (low, mix, straw, ice = 1) => { // fruit or milk at the bottom, then milk, then matcha
+  C(0, 0, 0, .315, .27, .32, low); C(0, .29, 0, .335, .31, .2, mix); C(0, .46, 0, .35, .33, .14, '#dbe6b0'); C(0, .57, 0, .37, .345, .3, '#8fb84e'); C(0, .85, 0, .385, .37, .05, '#a9cc68');
+  if (ice) for (const [x, y, z] of [[-.13, .85, .08], [.1, .86, -.12], [.13, .84, .13]].slice(0, ice)) cube(x, y, z); for (let i = 0; i < 10; i++) O(Math.cos(i * 2.4) * (.05 + i * .026), .905, Math.sin(i * 2.4) * (.05 + i * .026), .018, '#5f8a2e', .5); strawT(straw, .22); };
 const cube = (x, y, z) => { const b = B(0, 0, 0, .17, .15, .17, '#eefaf8', .03); b.position.set(x, y + .04, z); b.rotation.set(.3, x * 9 + z * 5, .2); };
 const lemon = (x, y, z) => G(x, y, z, () => { for (const [r, m, d] of [[.2, '#ffd23c', .06], [.17, '#fffbe0', .066], [.14, '#ffe667', .072]]) add(new T.CylinderGeometry(r, r, d, 24), m, 0, 0, 0).rotation.x = PI / 2; }).rotation.y = .4;
 const bowl = (m, band) => { plate(white, .66); C(0, .05, 0, .54, .28, .42, m); add(new T.TorusGeometry(.52, .03, 8, 30), band || m, 0, .465, 0).rotation.x = PI / 2; };
@@ -564,6 +627,11 @@ const wares = { // the food, modelled large and shrunk when it is served
   chai() { saucer(wood); mugB('#e6b071', '#d9a06a', '#fff4e0'); O(0, .6, 0, .33, '#f3d3a4', .18); for (const [x, z, r] of [[.02, .02, .5], [.02, .02, 2.1]]) { const s = C(x, .67, z, .035, .035, .5, '#8a4f2c'); s.rotation.set(PI / 2, 0, r); s.position.set(x - Math.sin(-r) * -.2, .69, z - Math.cos(r) * .2); } for (let i = 0; i < 5; i++) O(.2 * Math.cos(i * 1.26) - .05, .66, .2 * Math.sin(i * 1.26), .03, '#7a4a2c'); },
   lemonade() { tumbler('#ffe680', '#fff3b8'); lemon(.33, .98, .1); cube(-.12, .86, .06); cube(.1, .84, -.12); mint2(-.12, 1, .12, .15, .5); mint2(.04, 1.02, .16, .13, -.6); strawT('#ec8f98', -.12); },
   icedlatte() { C(0, 0, 0, .32, .27, .45, '#f7e6cf'); C(0, .42, 0, .35, .32, .22, '#dcb084'); C(0, .62, 0, .37, .35, .24, '#a86a44'); C(0, .85, 0, .385, .37, .05, white); cube(-.12, .84, .1); cube(.12, .85, -.04); cube(-.05, .84, -.16); strawT('#33664f', .22); },
+  matcha() { matchaCup('#fdf6e6', '#fdf6e6', '#ec8f98', 3); },
+  vanmatcha() { matchaCup('#ffe9ad', '#fff6dc', white, 0); whip(.92, .27, '#fff3d0', 2); for (let i = 0; i < 9; i++) O(Math.cos(i * 2.4) * (.07 + i * .02), 1.12 - i * .009, Math.sin(i * 2.4) * (.07 + i * .02), .018, '#7fa83e'); G(-.02, 1.14, .13, () => { for (let i = 0; i < 5; i++) O(Math.cos(i * 1.257) * .075, 0, Math.sin(i * 1.257) * .075, .055, white, .5); O(0, .025, 0, .035, '#ffd23c'); }).rotation.x = .7; },
+  mangomatcha() { matchaCup('#ffac26', '#ffd98c', '#f39a3d', 1); for (const [x, z] of [[.1, .16], [.17, -.02], [.02, .02]]) B(x - .075, .89, z - .075, .15, .14, .15, '#ffa62b', .03).rotation.y = x * 6; mint2(-.02, 1.04, -.1, .13, .4); },
+  bluematcha() { matchaCup('#5a5fa8', '#b9b4dc', '#6f74bd', 1); for (const [x, y, z] of [[.06, .95, .17], [.2, .95, .04], [.06, .95, -.02], [.11, 1.06, .07]]) { O(x, y, z, .085, '#4a5f9c'); O(x, y + .075, z, .032, '#36467a', .5); } mint2(-.06, .96, -.16, .13, .7); },
+  passmatcha() { matchaCup('#f7b51e', '#fbdd86', '#8b4f8f', 2); for (let i = 0; i < 7; i++) { const a = i * .3 + .35; O(Math.cos(a) * (.272 + i % 3 * .011), .09 + i % 3 * .08, Math.sin(a) * (.272 + i % 3 * .011), .026, '#3a2a26'); } G(.17, 1.0, .15, () => { const h = (R, m, y) => add(new T.CylinderGeometry(R, R, .09, 26), m, 0, y, 0); add(new T.SphereGeometry(.205, 24, 12, 0, PI * 2, PI / 2, PI / 2), '#7a3d78', 0, .03, 0); h(.205, '#7a3d78', -.01); h(.18, '#fbe6ee', .0); h(.145, '#ffc22e', .008); for (let i = 0; i < 8; i++) O(Math.cos(i * 2.4) * (.025 + i * .012), .057, Math.sin(i * 2.4) * (.02 + i * .012), .02, '#3a2a26', .7); }).rotation.set(.6, 0, .12); },
   icedtea() { tumbler('#d9843c', '#eba45c'); cube(-.13, .85, .05); cube(.08, .86, -.13); const p = O(.16, .92, .15, .15, '#ffb35c', .5); p.rotation.x = .6; O(-.1, .93, .2, .11, '#f58f52', .5); strawT(white, -.1); mint2(.3, 1, 0, .15, .2); },
   mango() { C(0, 0, 0, .15, .32, .07, white); C(0, .05, 0, .06, .1, .18, white); C(0, .2, 0, .42, .2, .72, '#ffb52e'); C(0, .9, 0, .4, .41, .07, '#ffd36b'); for (const [x, z] of [[-.13, .1], [.06, .17], [.02, -.05]]) B(x - .07, .94, z - .07, .15, .13, .15, '#ff9a2e', .03).rotation.y = x * 5; mint2(-.17, 1.08, -.06, .15, .8); strawT('#5f9f5a', .2, 1); },
   shake() { C(0, 0, 0, .15, .34, .07, white); C(0, .05, 0, .07, .12, .16, white); C(0, .18, 0, .42, .24, .74, '#fff0cc'); C(0, .5, 0, .37, .34, .08, '#f7b6bd'); whip(.94, .3, white, 2); O(0, 1.3, .02, .11, '#d9364a'); const s = add(new T.TorusGeometry(.1, .015, 6, 12, 2), '#6fae6a', .08, 1.4, 0); s.rotation.z = 1; strawT(pink, .2, 1); for (let i = 0; i < 8; i++) O(Math.cos(i * 2.4) * .2, 1.06 + i % 2 * .05, Math.sin(i * 2.4) * .2, .025, [pink, blue, butter][i % 3]); },
@@ -592,6 +660,12 @@ const wares = { // the food, modelled large and shrunk when it is served
   applepie() { plate(); C(0, .07, 0, .54, .42, .24, '#d99a52'); C(0, .29, 0, .47, .47, .05, '#c4702c'); for (let i = -2; i <= 2; i++) { const L = 2 * Math.sqrt(.23 - i * i * .032); B(-L / 2, .33, i * .18 - .045, L, .05, .09, '#f0c07a', .02); B(i * .18 - .045, .355, -L / 2, .09, .05, L, '#eab266', .02); } const e = add(new T.TorusGeometry(.5, .06, 8, 30), '#e6ab5e', 0, .34, 0); e.rotation.x = PI / 2; O(.0, .47, 0, .15, white, .8); },
   peppermint() { saucer(white); mugB('#d9445a', '#5a3222', white); whip(.68, .27, white, 2); for (let i = 0; i < 7; i++) O(Math.cos(i * 2.4) * (.08 + i * .025), .89 - i * .014, Math.sin(i * 2.4) * (.08 + i * .025), .035, i % 2 ? '#e2455c' : '#ffb9c2'); G(.2, .62, -.12, () => { for (let i = 0; i < 9; i++) C(0, i * .065, 0, .038, .038, .065, i % 2 ? white : '#e2455c'); for (let i = 0; i < 6; i++) O(-.1 + Math.cos(i * .6) * .1, .59 + Math.sin(i * .6) * .1, 0, .04, i % 2 ? '#e2455c' : white); }).rotation.z = -.18; },
   ginger() { plate('#e3efdc'); G(0, .14, .02, () => { const m = '#b8733a'; G(0, 0, 0, () => { O(0, .02, -.3, .23, m, .3); O(0, .02, .06, .25, m, .3); for (const s of [-1, 1]) { const a = O(s * .29, .02, -.04, .13, m, .5); a.scale.x = 1.7; a.rotation.y = s * .35; const l = O(s * .15, .02, .34, .14, m, .5); l.scale.z = 1.5; O(s * .08, .09, -.33, .03, dark, .6); O(s * .37, .09, -.01, .035, white, .6); O(s * .17, .09, .47, .035, white, .6); } for (const z of [-.04, .09]) O(0, .1, z, .04, '#e2455c', .7); for (let i = -2; i <= 2; i++) O(i * .045, .09, -.235 - Math.abs(i) * .018 + .03, .02, white, .6); }).rotation.x = .0; }).rotation.set(.32, .25, 0); },
+  i_mango() { const o = O(0, .5, 0, .46, '#ffae2b', .86); o.scale.x = 1.15; o.rotation.z = .25; O(.2, .62, .2, .3, '#f0793c', .7); O(.44, .8, 0, .05, wd); mint2(.6, .9, .05, .2, .4); },
+  i_milk() { C(0, 0, 0, .3, .3, .75, '#fffdf6'); C(0, .73, 0, .15, .3, .28, '#fffdf6'); C(0, 1, 0, .17, .17, .12, blue); C(0, .25, 0, .31, .31, .28, '#a9c3df'); },
+  i_oat() { C(0, 0, 0, .3, .3, .75, '#f0dfbd'); C(0, .73, 0, .15, .3, .28, '#f0dfbd'); C(0, 1, 0, .17, .17, .12, wood); C(0, .25, 0, .31, .31, .28, '#d9b06c'); },
+  i_matcha() { C(0, 0, 0, .56, .32, .42, '#4d6152'); O(0, .4, 0, .5, '#8fb84e', .42); O(.08, .55, .05, .2, '#a5cc62', .6); const s = C(.3, .5, -.1, .04, .04, .75, wood); s.rotation.z = -.6; },
+  i_ice() { for (const [x, y, z, r] of [[-.25, 0, .1, .3], [.25, 0, .12, -.4], [0, 0, -.28, .1], [0, .36, .02, .7]]) B(x - .19, y, z - .19, .38, .36, .38, '#d6f1f3', .07).rotation.y = r * .3; },
+  i_cream() { C(0, 0, 0, .5, .3, .36, '#ec8f98'); whip(.36, .46, '#fffaf0', 3); },
   togo() { C(0, 0, 0, .36, .27, .85, caramel); C(0, .28, 0, .335, .305, .26, creme); C(0, .8, 0, .4, .4, .12, choc); C(0, .9, 0, .3, .33, .07, choc); },
   cocoa() { saucer(white); mugB(white, '#7a4a35', pink); for (const [x, z, r, m] of [[-.15, .06, .2, white], [.13, .13, .6, '#f9c3c9'], [.03, -.15, 1, white]]) B(x - .1, .6, z - .1, .2, .17, .2, m, .05).rotation.y = r; },
   berry() { C(0, 0, 0, .36, .25, .95, '#f28fa0'); C(0, .42, 0, .325, .295, .2, white); C(0, .88, 0, .4, .38, .1, white); whip(.97, .24, white, 2); strawberry(-.02, 1.27, .06, .11); const s = add(new T.CylinderGeometry(.04, .04, 1.6, 10), white, .24, .9, 0); s.rotation.z = -.13; },
@@ -712,21 +786,23 @@ function pose(c) {
   c.head.rotation.x = damp(c.head.rotation.x, nod, 8); c.head.rotation.y = damp(c.head.rotation.y, turn, 6); c.head.rotation.z = w * -s * .04;
   c.blink -= dt; c.eyes.material = c.blink < .12 ? c.deep ? deepShut : faceShut : c.deep ? deepOpen : faceOpen; if (c.blink < 0) c.blink = 1.5 + Math.random() * 3.5;
   let d = (c.ry - c.g.rotation.y) % (2 * PI); if (d > PI) d -= 2 * PI; if (d < -PI) d += 2 * PI; c.g.rotation.y += d * (1 - Math.exp(-11 * dt));
-  c.g.position.y = c.sit * .43;
+  c.g.position.y = c.sit * .43 + (c.g.position.z > 20.3 ? stepY(c.g.position.x) : 0);
   c.bubT = (c.bubT || 0) - dt; const b = damp(c.bub.scale.x, c.bubT > 0 ? c.mood == 'happy' ? bubW * .84 : bubW : 0, 12); c.bub.scale.set(b, b * BH / BW, 1); c.bub.visible = b > .02;
   c.over.visible = c.bub.visible && c.mood == 'waiting'; if (c.over.visible) { c.over.scale.copy(c.bub.scale); c.over.material = c.made ? checkMat : ringMat[Math.round(Math.min(1, c.prog || 0) * 24)]; }
   c.speed = 0;
 }
 
 /* ---------- finding a path around furniture ---------- */
-const rects = [[0, 0, 8.45, 1.45], [0, 0, 1.45, 7.45], [1.4, 5.95, 8.05, 7.45], [9.2, 0, 11.6, 1.1]], rounds = [...TABLES.map(([x, z, q]) => [x, z, q + .1]), ...STOOLS.map(t => [...t, .5]), [17, 1.1, .5]], pad = .36, N = 72, U = .25;
-const wall = (x, z) => x < .4 || z < .4 || x > 17.75 || z > 17.75 || rects.some(q => x > q[0] - pad && x < q[2] + pad && z > q[1] - pad && z < q[3] + pad) || rounds.some(q => Math.hypot(x - q[0], z - q[1]) < q[2] + pad);
-let grid; const survey = () => grid = Array.from({length: N * N}, (_, i) => wall((i % N + .5) * U, ((i / N | 0) + .5) * U)); survey();
-const cell = (x, z) => { let b = 0, m = 1e9; for (let i = 0; i < N * N; i++) if (!grid[i]) { const d = Math.hypot((i % N + .5) * U - x, ((i / N | 0) + .5) * U - z); if (d < m) { m = d; b = i; } } return b; };
+const rects = [[0, 0, 8.45, 1.45], [0, 0, 1.45, 7.45], [1.4, 5.95, 8.05, 7.45], [9.2, 0, 11.6, 1.1], [0, 18.4, 1.9, 22.6], [9.7, 17.6, 11.75, 24.4], [4.1, 22.3, 11.75, 24.4], [18.1, 0, 18.42, 5.6], [18.1, 11, 18.42, 14.4], [18.1, 17.6, 18.42, 19.9], [18.75, 0, 21.4, .95], [21.8, 0, 27.8, 1.45]], rounds = [[7, 20.1, 1.05], [4.7, 17.9, .9], [3.2, 24.1, .4], [27.3, 3.6, .4], [21.2, 5.2, .9], [25.4, 5.6, .9], [23.3, 5.5, .8], [23.3, 2.35, .5], [26, 2.35, .5], ...[[1.1, 24, .5], [12.6, 24.1, .45], [27.1, 9.4, .5], [27.3, 19.3, .4], [19.1, 19.2, .4]], ...[11.4, 14.9, 18.4].flatMap(z => [[23.1, z, 1.15], [21.45, z, .5], [24.75, z, .5]]), ...TABLES.map(([x, z, q]) => [x, z, q + .1]), ...STOOLS.map(t => [...t, .5]), [17, 1.1, .5]], pad = .36, N = 112, NZ = 100, U = .25;
+const INSIDE = [15.7, 22], BYE = [15.4, 23], PORCH = [22.3, 22.6];
+const stepY = x => x < 18 ? 0 : -.19 * Math.min(1, (x - 18) / .4) - .26 * Math.min(1, Math.max(0, (x - 19) / .5)); // down to the porch
+const wall = (x, z) => x < .4 || z < .4 || x > 27.6 || z > 24.6 || (x > 17.6 && z > 19.6) || rects.some(q => x > q[0] - pad && x < q[2] + pad && z > q[1] - pad && z < q[3] + pad) || rounds.some(q => Math.hypot(x - q[0], z - q[1]) < q[2] + pad);
+let grid; const survey = () => grid = Array.from({length: N * NZ}, (_, i) => wall((i % N + .5) * U, ((i / N | 0) + .5) * U)); survey();
+const cell = (x, z) => { let b = 0, m = 1e9; for (let i = 0; i < N * NZ; i++) if (!grid[i]) { const d = Math.hypot((i % N + .5) * U - x, ((i / N | 0) + .5) * U - z); if (d < m) { m = d; b = i; } } return b; };
 const clear = (a, b) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / .1); for (let i = 1; i < n; i++) if (wall(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n)) return false; return true; };
 function route(x, z, X, Z) {
-  const s = cell(x, z), e = cell(X, Z), D = new Float32Array(N * N).fill(1e9), F = new Int32Array(N * N).fill(-1); let open = [s]; D[s] = 0;
-  while (open.length) { const nx = []; for (const i of open) for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const p = i % N + a, q = (i / N | 0) + b, j = q * N + p; if (p < 0 || q < 0 || p >= N || q >= N || grid[j] || (a && b && (grid[i + a] || grid[j - a]))) continue; const d = D[i] + Math.hypot(a, b); if (d < D[j] - 1e-4) { D[j] = d; F[j] = i; nx.push(j); } } open = nx; }
+  const s = cell(x, z), e = cell(X, Z), D = new Float32Array(N * NZ).fill(1e9), F = new Int32Array(N * NZ).fill(-1); let open = [s]; D[s] = 0;
+  while (open.length) { const nx = []; for (const i of open) for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const p = i % N + a, q = (i / N | 0) + b, j = q * N + p; if (p < 0 || q < 0 || p >= N || q >= NZ || grid[j] || (a && b && (grid[i + a] || grid[j - a]))) continue; const d = D[i] + Math.hypot(a, b); if (d < D[j] - 1e-4) { D[j] = d; F[j] = i; nx.push(j); } } open = nx; }
   if (F[e] < 0 && e != s) return [[x, z]];
   const pts = []; for (let i = e; i != s && i >= 0; i = F[i]) pts.unshift([(i % N + .5) * U, (i / N | 0) * U + U / 2]);
   if (!wall(X, Z)) pts.push([X, Z]);
@@ -736,7 +812,7 @@ function route(x, z, X, Z) {
 /* ---------- behaviours: generators that run one frame per yield ---------- */
 function* wait(t) { while (t > 0) { t -= dt; yield; } }
 function* go(c, pts, sp = 2.3) { for (const [x, z] of pts) for (;;) { const p = c.g.position, a = x - p.x, b = z - p.z, d = Math.hypot(a, b), m = sp * dt; if (d <= m || d < .01) { p.x = x; p.z = z; break; } c.ry = Math.atan2(a, b); c.speed = sp; p.x += a / d * m; p.z += b / d * m; yield; } }
-function* walk(c, x, z, ry) { yield* go(c, route(c.g.position.x, c.g.position.z, x, z), c == me ? pace() : c.k ? 3 + me$.shoes * .3 : 2.8); if (ry != null) c.ry = ry; }
+function* walk(c, x, z, ry) { yield* go(c, route(c.g.position.x, c.g.position.z, x, z), c == me ? pace() : c.k ? 4.1 + me$.shoes * .35 : 3.2); if (ry != null) c.ry = ry; }
 const act = (c, a) => { if (c.anim != a) { c.anim = a; c.t = 0; } };
 
 const ST = { // station: name, where to stand, facing, animation, tap box
@@ -748,11 +824,17 @@ const ST = { // station: name, where to stand, facing, animation, tap box
   stove: ['Stove', 2.4, 2.05, PI, 'make', [2.12, 2.4, .68, 1.3, 1.6, 1.2]],
   sink: ['Clean', 2.05, 3.75, -PI / 2, 'wash', [.7, 1.9, 3.9, 1, .8, 1]],
   pickup: ['Pickup', 5.1, 5.35, 0, 'give', [5.1, 1.9, 6.75, 1.3, .6, .9]],
-  t0: ['Table', 12.9, 6.9, PI / 2, 'give', [14.6, 1, 6.9, 2.2, 1.2, 2.2]],
-  t1: ['Table', 14.4, 12.65, 0, 'give', [14.4, 1, 14.3, 2.2, 1.2, 2.2]],
-  t2: ['Table', 6.2, 13.8, 0, 'give', [6.2, 1, 15.2, 1.7, 1.2, 1.7]],
-  t3: ['Table', 11.15, 15, -PI / 2, 'give', [9.8, 1, 15, 1.7, 1.2, 1.7]],
-  t4: ['Table', 15, 9.9, 0, 'give', [15, 1, 11.3, 1.7, 1.2, 1.7]]
+  t0: ['Table', 4.9, 9.8, 0, 'give', [4.9, 1, 11.4, 2.2, 1.2, 2.2]],
+  t1: ['Table', 12.9, 9.8, 0, 'give', [12.9, 1, 11.4, 2.2, 1.2, 2.2]],
+  t2: ['Table', 4.9, 13.3, 0, 'give', [4.9, 1, 14.9, 2.2, 1.2, 2.2]],
+  t3: ['Table', 12.9, 13.3, 0, 'give', [12.9, 1, 14.9, 2.2, 1.2, 2.2]],
+  t4: ['Table', 12.9, 6.3, 0, 'give', [12.9, 1, 7.9, 2.2, 1.2, 2.2]],
+  t5: ['Table', 23.1, 9.8, 0, 'give', [23.1, 1, 11.4, 2.2, 1.2, 2.2]],
+  t6: ['Table', 23.1, 13.3, 0, 'give', [23.1, 1, 14.9, 2.2, 1.2, 2.2]],
+  t7: ['Table', 23.1, 16.8, 0, 'give', [23.1, 1, 18.4, 2.2, 1.2, 2.2]],
+  t8: ['Table', 5.1, 20.6, PI / 2, 'give', [7, .7, 20.1, 2.1, .7, 2.1]],
+  t9: ['Table', 23.3, 7.1, PI, 'give', [23.3, .7, 5.5, 1.6, .7, 1.6]],
+  t10: ['Table', 24.68, 2.5, PI, 'give', [24.65, 1.6, .8, 1.6, .6, 1.2]]
 };
 for (const [k, v] of [['pass', ['Counter', 3.95, 5.35, 0, 'give']], ['passOut', ['Counter', 3.95, 8, PI, 'give']]]) Object.defineProperty(ST, k, {value: v}); // finished orders wait here
 const say = t => { if ($('say').textContent != t) $('say').textContent = t; };
@@ -868,10 +950,16 @@ const me = person({look: me$.look, s: 1.1});
 me.g.position.set(5.2, 0, 3.8); me.ry = .4;
 let busy = '', job = null, jobKey = ''; const todo = [], hands = [], line = [], orders = [];
 const seats = [];
-function addSeats(t) { STOOLS.slice(t * 2, t * 2 + 2).forEach(([x, z]) => { const [a, b, R] = TABLES[t], d = Math.hypot(a - x, b - z), g = new T.Group(), o = R * .54; g.position.set(a - (a - x) / d * o, 1.4, b - (b - z) / d * o); S.add(g); seats.push({x, z, t, ry: Math.atan2(a - x, b - z), dish: g}); }); }
-addSeats(0); addSeats(1);
-const PICK = [[6, 8.3], [7.5, 8.4], [6.6, 9.9], [8.7, 9.7]], picks = [];
-const Q = [[2.75, 8.3], [4.9, 8.9], [3.4, 10.5]];
+const COZY = { // places without a dining table: where to sit, which way to look, where to step in, where the plate goes
+  8: [[10.35, 19.2, -PI / 2, 9.1, 18.9, 7.75, .89, 19.8], [10.35, 21, -PI / 2, 9.1, 20.9, 7.75, .89, 20.5], [5.8, 22.95, PI, 5.3, 21.75, 6.6, .89, 20.8], [7.9, 22.95, PI, 7.9, 21.75, 7.4, .89, 20.8], [4.7, 18.1, .1, 4.85, 19.6, 6.35, .89, 19.7]],
+  9: [[21.4, 5.2, PI / 2, 21.3, 6.8, 22.85, .82, 5.45], [25.2, 5.6, -PI / 2, 25.3, 7.2, 23.75, .82, 5.6]],
+  10: [[23.3, 2.35, PI, 24.4, 2.4, 24.1, 1.71, .9], [26, 2.35, PI, 24.95, 2.4, 25.2, 1.71, .9]]};
+const nameT = t => t == 8 ? 'the lounge' : t == 9 ? 'the reading corner' : t == 10 ? 'the window desk' : 'table ' + (t + 1), dish0 = (x, y, z) => { const g = new T.Group(); g.position.set(x, y, z); S.add(g); return g; };
+function addSeats(t) { if (COZY[t]) return COZY[t].forEach(([x, z, ry, a, b, u, y, v]) => seats.push({x, z, t, ry, step: [a, b], dish: dish0(u, y, v)})); [-1.65, 1.65].map(q => [TABLES[t][0] + q, TABLES[t][1]]).forEach(([x, z]) => { const [a, b, R] = TABLES[t], d = Math.hypot(a - x, b - z), g = new T.Group(), o = R * .54; g.position.set(a - (a - x) / d * o, 1.4, b - (b - z) / d * o); S.add(g); seats.push({x, z, t, ry: Math.atan2(a - x, b - z), dish: g}); }); }
+TABLES[8] = [7, 20.1, 1.05]; TABLES[9] = [23.3, 5.5, .8]; TABLES[10] = [24.65, .9, .5]; [11.4, 14.9, 18.4].forEach((z, i) => TABLES[5 + i] = [23.1, z, 1.05]);
+for (const t of [0, 1, 5, 6, 7, 8, 9, 10]) addSeats(t);
+const PICK = [[6.1, 8.3], [7.6, 8.3], [6.9, 9.5], [9, 9]], picks = [];
+const Q = [[2.75, 8.3], [4.3, 8.7], [2.6, 9.6]];
 const showHands = () => hold(me, ...hands.map(c => c.kind));
 const unmade = k => orders.filter(c => !c.made && (!c.by || c.by == me) && ITEM[c.want].st == k);
 function* at(k, t, words, anim, tick) { const s = ST[k]; say(words); act(me, 'idle'); yield* grab(k, me); yield* walk(me, s[1], s[2], s[3]); act(me, anim || s[4]); busy = k; for (let u = 0; u < t; u += dt) { tick?.(u / t); yield; } busy = ''; act(me, 'idle'); drop(k, me); }
@@ -980,8 +1068,10 @@ const onPass = f => pass.filter(c => c && !c.by && f(c));
 function putPass(c) { const i = Math.max(0, pass.indexOf(null)), w = ware(c.kind); w.position.set(i % 4 * .3, 0, (i / 4 | 0) * .46); pass[i] = c; c.by = null; c.plate = w; passG.add(w); }
 function takePass(c) { const i = pass.indexOf(c); if (i >= 0) pass[i] = null; if (c.plate) passG.remove(c.plate); c.plate = null; }
 const wantsToOrder = c => c.run && !c.taken && !c.leaving && (line.includes(c) || !!c.table);
+const nW = () => WAIT.filter(helps).length, askers = () => folk.filter(c => c.run && c.table && !c.taken && !c.by).length;
+const freeSeat = () => { const l = seats.filter(s => !s.who && !s.dirty), d = s => Math.hypot(ST['t' + s.t][1] - 5, ST['t' + s.t][2] - 8); return l.length ? rnd(l.sort((a, b) => d(a) - d(b)).slice(0, 4 + nW() * 5)) : null; }; // with a small team, guests sit closer to the counter
 function ringUp(c) { // the order is in, from the till or from a table
-  if (!c.table) { c.seat = c.wantSeat && seats.find(s => !s.who && !s.dirty) || null; if (c.seat) c.seat.who = c; line.splice(line.indexOf(c), 1); }
+  if (!c.table) { c.seat = c.wantSeat && freeSeat(); if (c.seat) c.seat.who = c; line.splice(line.indexOf(c), 1); }
   c.kind = ['latte', 'cappu', 'chai'].includes(c.want) && !c.seat ? 'togo' : c.want; c.t0 = now; c.taken = true; c.by = null; if (!c.asked) c.asked = 1; orders.push(c);
 }
 function handOver(c) { const w = ware(c.kind); if (c.seat) c.seat.dish.add(w); else { w.position.set(-.45 + picks.indexOf(c) * .3, 0, 0); tray.add(c.pack = w); } c.served = true; c.by = null; orders.splice(orders.indexOf(c), 1); pay(c); }
@@ -1007,12 +1097,12 @@ const messyTable = () => { const s = seats.find(s => s.dirty && !s.by); return s
 const DRINKS = c => ['espresso', 'blender'].includes(ITEM[c.want].st);
 const WORK = {
   waiter(w) {
-    const food = onPass(c => c.seat).slice(0, Math.ceil(4 / WAIT.filter(working).length)); // shared out when there are more of them
+    const slow = folk.some(c => c.run && c.table && c.ready && !c.taken && !c.by && now - c.since > 22), food = slow && !w.lastAsk ? [] : onPass(c => c.seat).slice(0, Math.ceil(4 / WAIT.filter(working).length)); // shared out when there are more of them
      if (food.length) return (function* () {
-      food.forEach(c => c.by = w); if (!w.tray) { yield* walk(w, 13.7, 2.05, PI); act(w, 'give'); yield* wait(.35); act(w, 'idle'); w.tray = 1; hold(w); } yield* there(w, 'passOut', .3, 'give'); food.forEach(takePass); let left = food; hold(w, ...left.map(c => c.kind));
-      while (left.length) { const t = left[0].seat.t; yield* there(w, 't' + t, .35, 'give'); for (const c of left.filter(c => c.seat.t == t)) { while (!c.seated) yield; left = left.filter(q => q != c); hold(w, ...left.map(q => q.kind)); handOver(c); yield* wait(.25); } }
+      w.lastAsk = 0; food.forEach(c => c.by = w); if (!w.tray) { yield* walk(w, 13.7, 2.05, PI); act(w, 'give'); yield* wait(.35); act(w, 'idle'); w.tray = 1; hold(w); } yield* there(w, 'passOut', .3, 'give'); food.forEach(takePass); let left = food; hold(w, ...left.map(c => c.kind));
+      while (left.length) { const far = c => Math.hypot(ST['t' + c.seat.t][1] - w.g.position.x, ST['t' + c.seat.t][2] - w.g.position.z); left.sort((a, b) => far(a) - far(b)); const t = left[0].seat.t; yield* there(w, 't' + t, .35, 'give'); for (const c of left.filter(c => c.seat.t == t)) { while (!c.seated) yield; left = left.filter(q => q != c); hold(w, ...left.map(q => q.kind)); handOver(c); yield* wait(.25); } }
     })();
-    const c = folk.filter(c => c.run && c.table && c.ready && !c.taken && !c.by).sort((a, b) => a.since - b.since)[0]; if (c) return (function* () { c.by = w; yield* there(w, 't' + c.seat.t, 1, 'note', u => c.prog = .1 + u * .25); ringUp(c); })();
+    const c = folk.filter(c => c.run && c.table && c.ready && !c.taken && !c.by).sort((a, b) => { const k = c => Math.hypot(c.g.position.x - w.g.position.x, c.g.position.z - w.g.position.z) - (now - c.since) * .6; return k(a) - k(b); })[0]; if (c) return (function* () { w.lastAsk = 1; c.by = w; yield* there(w, 't' + c.seat.t, 1, 'note', u => c.prog = .1 + u * .25); ringUp(c); })();
     const m = messyTable(); if (m) return plates(w, m);
     return rest(w);
   },
@@ -1038,7 +1128,7 @@ const WORK = {
     if (w.bag) return (function* () { yield* walk(w, ...BIN, -2.1); act(w, 'give'); yield* wait(.6); act(w, 'idle'); w.bag = 0; })(); // litter goes in the bin
     if (now < (w.pause || 0)) return rest(w);
     return (function* () { // nothing to pick up, so a stretch of floor gets mopped
-      const free = []; for (let i = 0; i < 30 && free.length < 1; i++) { const x = 3 + Math.random() * 13.5, z = 8.8 + Math.random() * 7.8; if (walkOK(x, z)) free.push([x, z]); } if (!free[0]) return yield* wait(1);
+      const free = []; for (let i = 0; i < 30 && free.length < 1; i++) { const x = 2 + Math.random() * 24, z = 8.8 + Math.random() * 10.5; if (walkOK(x, z)) free.push([x, z]); } if (!free[0]) return yield* wait(1);
       yield* walk(w, ...free[0], Math.random() * 6); act(w, 'wipe'); for (let u = 0; u < 3 && !litter.some(l => !l.by) && helps('cleaner'); u += dt) yield; act(w, 'idle'); w.pause = now + 11;
     })();
   }
@@ -1046,10 +1136,15 @@ const WORK = {
 function* rest(w) { // stroll back to their own spot, one step at a time so new work never has to wait
   const [x, z, ry] = HOME[w.k], p = w.g.position; w.going = 1; if (Math.hypot(p.x - x, p.z - z) > .4 && !w.home) { w.way ??= walk(w, x, z); if (!w.way.next().done) { act(w, 'idle'); yield; return; } } w.way = null; w.home = 1; w.tray = 0; w.ry = ry; act(w, 'idle'); yield;
 }
+function* enter(c) { // up the steps from the porch; the doors open first
+  const p = c.g.position; p.set(PORCH[0], 0, PORCH[1] + Math.random() * .8 - .4); c.ry = c.g.rotation.y = -PI / 2; act(c, 'idle'); c.g.visible = true;
+  for (let u = 0; u < 1; u += dt * 3) { c.g.scale.setScalar(Math.max(.05, u)); yield; } c.g.scale.setScalar(1); c.door = 1; yield* go(c, [[20, INSIDE[1]]], 2.2); while (doorA < .8) yield; yield* go(c, [INSIDE], 2.4); c.door = 0;
+}
+function* leave(c) { c.door = 1; while (doorA < .8) yield; yield* go(c, [[17, BYE[1]], [20, BYE[1]]], 2.4); c.door = 0; yield* go(c, [[22.2, BYE[1] + .5]], 2.4); for (let u = 1; u > 0; u -= dt * 3) { c.g.scale.setScalar(Math.max(.05, u)); yield; } c.g.scale.setScalar(1); c.g.visible = false; }
 function* shift(w) { // come in, work, and leave when the switch goes off
-  if (!w.g.visible) { w.g.visible = true; w.g.position.set(-.85, 0, 11.7); w.ry = w.g.rotation.y = PI / 2; w.door = 1; while (doorA < .75) yield; yield* go(w, [[1.2, 11.7]], 2.6); w.door = 0; act(w, 'wave'); w.ry = PI / 3; yield* wait(.8); act(w, 'idle'); }
+  if (!w.g.visible) { w.g.visible = true; yield* enter(w); act(w, 'wave'); w.ry = PI / 3; yield* wait(.8); act(w, 'idle'); }
   while (working(w.k)) { const j = WORK[w.role](w); w.going = 0; w.resting = j.next(); if (!w.going) w.way = null; if (!w.resting.done) { yield; yield* j; } else yield; if (Math.hypot(w.g.position.x - w.lx, w.g.position.z - w.lz) > .3) w.home = 0; w.lx = w.g.position.x; w.lz = w.g.position.z; }
-  hold(w); yield* walk(w, 2.6, 12); act(w, 'wave'); w.ry = PI / 3; w.door = 1; yield* wait(.8); act(w, 'idle'); while (doorA < .75) yield; yield* go(w, [[1, 11.8], [-.95, 11.7]], 2.6); w.door = 0; w.g.visible = false; w.run = null;
+  hold(w); yield* walk(w, ...BYE); act(w, 'wave'); w.ry = -PI / 2; w.door = 1; yield* wait(.8); act(w, 'idle'); yield* leave(w); w.run = null;
 }
 function mopFor(w) { const g = new T.Group(); within(g, () => { C(0, .75, 0, .03, .03, 1.5, '#b98a63'); C(0, .06, 0, .17, .2, .12, '#fff6e6'); for (let i = 0; i < 9; i++) O(Math.cos(i * .7) * .19, .05, Math.sin(i * .7) * .19, .075, '#fff6e6', .7); C(0, .15, 0, .1, .12, .09, '#6f98c9'); }); bake(g); w.mop = g; w.g.add(g); }
 /* ---------- a spot in the cafe for everyone who works here ---------- */
@@ -1083,7 +1178,7 @@ function paintSign(k) { // name and job; on a small screen just the name, as lar
 function hangSign(k) { const c = document.createElement('canvas'); c.width = 512; c.height = 256; const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; const o = new T.Mesh(new T.PlaneGeometry(1.5, .75), new T.MeshBasicMaterial({map: t, transparent: true, toneMapped: false})); o.position.set(...SPOTS[k].at); o.rotation.y = PI / 4; S.add(o); signs[k] = {g: c.getContext('2d'), t, o}; paintSign(k); }
 function sizeSigns(unit) { // unit: how many pixels one floor tile takes
   const big = unit < 24, s = big ? 1.65 : Math.min(1.35, Math.max(1, 40 / unit)), many = waiters().length > 1; if (big != signBig) { signBig = big; for (const k in signs) paintSign(k); }
-  for (const k in signs) { const o = signs[k].o, i = WAIT.indexOf(k); o.scale.setScalar(i < 0 ? s : many ? big ? 1.12 : .83 : s); if (i >= 0) o.position.y = 2.75 + (many && big && i && i < 3 ? .95 : 0); } // several waiters hang in two rows on a small screen
+  for (const k in signs) { const o = signs[k].o, i = WAIT.indexOf(k); o.scale.setScalar(i < 0 ? s : many ? big ? 1.12 : .83 : s); if (i >= 0) o.position.y = 2.75 + (many && big && i && i < 3 ? 1.4 : 0); } // several waiters hang in two rows on a small screen
 }
 function setSpot(k) { // furnish the spot of someone who just joined
   if (spotG[k]) return; const q = SPOTS[k], g = spotG[k] = new T.Group(); within(g, q.build); S.add(bake(g)); hangSign(k); if (roleOf(k) == 'waiter') layMat(); if (q.rects) rects.push(...q.rects); if (q.rounds) rounds.push(...q.rounds);
@@ -1106,13 +1201,14 @@ const tray = new T.Group(); tray.position.set(5.1, Y + .07, 6.8); S.add(tray);
 const LOOKS = [ // sun hats and leaf sprouts take turns
   ['#e6b84f', '#a86f4c', '#33251f', 'plaits'], ['#8fae8a', '#ffe0c8', '#d08a4a'], ['#d98a7a', '#8f5b3e', '#2b2020'], ['#8fa9c4', '#eebb92', '#5a3426', 'plaits', 'specs'], ['#f0d8b0', '#f6cfae', '#b06a4a'],
   ['#c49ac0', '#7d4f36', '#2b2020'], ['#e6a07a', '#ffe0c8', '#8a5a3a', 'plaits'], ['#7fae9a', '#c98d63', '#3a2a24'], ['#a9b8dc', '#f3c7a4', '#4a3a34', 'plaits'], ['#e79bb0', '#ffe0c8', '#e0b060', 'specs'],
-  ['#d9b45c', '#c98d63', '#4a3026'], ['#8fb59b', '#a86f4c', '#2b2020', 'plaits'], ['#e08f7f', '#f6cfae', '#6b3d2c', 'specs'], ['#7f9fc9', '#7d4f36', '#33251f'], ['#b9a3d6', '#ffe0c8', '#c9824a', 'plaits']
+  ['#d9b45c', '#c98d63', '#4a3026'], ['#8fb59b', '#a86f4c', '#2b2020', 'plaits'], ['#e08f7f', '#f6cfae', '#6b3d2c', 'specs'], ['#7f9fc9', '#7d4f36', '#33251f'], ['#b9a3d6', '#ffe0c8', '#c9824a', 'plaits'], ['#8fc0b0', '#7d4f36', '#2b2020', 'specs'], ['#f0c46c', '#f6cfae', '#5a3426'], ['#c98a8a', '#c98d63', '#33251f', 'plaits'], ['#7f9f7a', '#ffe0c8', '#d08a4a', 'specs'], ['#d3a0b8', '#a86f4c', '#2b2020']
 ].map(([top, skin, hair, ...x], i) => ({top, skin, hair, legs: '#efe2cc', trim: white, scarf: i % 2 ? '#fff3dc' : 0, sun: i % 2 == 0, plaits: x.includes('plaits'), specs: x.includes('specs')}));
 const folk = LOOKS.map(o => { const c = person(o); c.g.visible = false; return c; });
 const WHO = [ // the regulars: name, favorite, a line about them
   ['Robin', 'latte', 'Waters every plant in the square'], ['Sage', 'berry', 'Paints the park on sunny days'], ['Juni', 'donut', 'Always picks the sprinkles first'], ['Remy', 'cocoa', 'Never without a good book'], ['Sunny', 'bun', 'Sells flowers by the lamp post'],
   ['Wren', 'cake', 'Hums a tune while waiting'], ['Kit', 'donut', 'Knows every pigeon by name'], ['Ash', 'latte', 'Fixes bikes around the corner'], ['Skye', 'berry', 'Flies kites after lunch'], ['Pip', 'cake', 'Is writing a very long story'],
-  ['Olive', 'tea', 'Presses leaves between pages'], ['Theo', 'bun', 'Walks three dogs every morning'], ['Hazel', 'caramel', 'Plays violin under the trees'], ['Milo', 'cocoa', 'Collects old postcards'], ['Ivy', 'tea', 'Knits a scarf for everyone']
+  ['Olive', 'tea', 'Presses leaves between pages'], ['Theo', 'bun', 'Walks three dogs every morning'], ['Hazel', 'caramel', 'Plays violin under the trees'], ['Milo', 'cocoa', 'Collects old postcards'], ['Ivy', 'tea', 'Knits a scarf for everyone'],
+  ['Lou', 'matcha', 'Studies by the window all day'], ['Bay', 'mangomatcha', 'Swims in the lake before breakfast'], ['Nova', 'vanmatcha', 'Counts stars from the roof'], ['Moss', 'bluematcha', 'Grows mushrooms in a cellar'], ['Fern', 'passmatcha', 'Reads by the fireplace']
 ];
 const PATIENCE = 30; // seconds; the same clock that makes tips smaller
 function feel(c) { // which bubble someone shows: order, waiting, happy or impatient
@@ -1123,18 +1219,18 @@ function feel(c) { // which bubble someone shows: order, waiting, happy or impat
   if (c.mood) pop(c, c.heartT > now ? 'heart' : c.mood == 'waiting' ? c.want : c.mood, .3);
 }
 function* sitDown(c) {
-  const s = c.seat, [tx, tz] = TABLES[s.t], d = Math.hypot(s.x - tx, s.z - tz), nx = (s.x - tx) / d, nz = (s.z - tz) / d;
+  const s = c.seat; if (s.step) { c.side = s.step; yield* walk(c, ...s.step); yield* hop(c, s.x, s.z, 1, s.ry); c.seated = 1; return act(c, 'wait'); } const [tx, tz] = TABLES[s.t], d = Math.hypot(s.x - tx, s.z - tz), nx = (s.x - tx) / d, nz = (s.z - tz) / d;
       const side = [[s.x + nz * .9, s.z + nx * .9], [s.x - nz * .9, s.z - nx * .9]].filter(p => !wall(...p))[0] || [s.x + nx * .9, s.z + nz * .9];
       c.side = side; yield* walk(c, ...side); yield* hop(c, s.x, s.z, 1, s.ry); c.seated = 1; act(c, 'wait');
 }
 function* life(c, seat) {
   { const i = folk.indexOf(c); me$.v[i]++; Object.assign(c, {since: now, took: 0, workT: -9, p0: 0, mood: '', heartT: 0}); }
-  c.g.visible = true; Object.assign(c, {taken: 0, served: 0, ready: 0, seated: 0, made: 0, asked: 0, prog: 0, atPick: 0, table: 0, tap: 0, by: null, plate: null, seat: null, sit: 0, pack: null}); hold(c);
+  c.door = 0; c.g.scale.setScalar(1); Object.assign(c, {taken: 0, served: 0, ready: 0, seated: 0, made: 0, asked: 0, prog: 0, atPick: 0, table: 0, tap: 0, by: null, plate: null, seat: null, sit: 0, pack: null}); hold(c);
   if (seat) { c.seat = seat; seat.who = c; c.want = c.kind = 'latte'; c.g.position.set(seat.x, 0, seat.z); c.ry = c.g.rotation.y = seat.ry; c.sit = c.seated = 1; seat.dish.add(ware('latte')); }
   else {
     { const f = WHO[folk.indexOf(c)][1]; c.want = choose(f); } c.wantSeat = Math.random() < .7;
-    { const s = helps('waiter') && Math.random() < .75 && seats.find(s => !s.who && !s.dirty); if (s) { c.table = 1; c.seat = s; s.who = c; } else line.push(c); } // with a waiter around, some guests sit down first
-    c.g.position.set(-.85, 0, 11.7); c.ry = c.g.rotation.y = PI / 2; act(c, 'idle'); while (doorA < .75) yield; yield* go(c, [[1, 11.7]], 2.4);
+    { const s = helps('waiter') && askers() < 1 + nW() * .8 && Math.random() < .3 + nW() * .1 && freeSeat(); if (s) { c.table = 1; c.seat = s; s.who = c; } else line.push(c); } // with a waiter around, some guests sit down first
+    yield* enter(c);
     if (c.table) { yield* sitDown(c); c.ready = 1; }
     while (!c.taken) { if (c.table) { yield; continue; } const i = line.indexOf(c); yield* walk(c, ...Q[i], PI); if (c.taken) break; act(c, 'wait'); c.ready = 1; yield; }
     pop(c, c.want, 2.5); act(c, 'idle');
@@ -1151,21 +1247,21 @@ function* life(c, seat) {
     s.dirty = k; act(c, 'idle'); const i = cell(s.x, s.z), q = c.side || [(i % N + .5) * U, ((i / N | 0) + .5) * U]; yield* hop(c, ...q, 0); s.who = null; c.side = null; c.seated = 0;
   }
   if (Math.random() < .28) litterAt(c.g.position.x + Math.random() * .8 - .4, c.g.position.z + Math.random() * .8 - .4);
-  yield* walk(c, 2.6, 12); c.leaving = 1; act(c, 'wave'); c.ry = PI / 3; yield* wait(1); act(c, 'idle'); while (doorA < .75) yield; yield* go(c, [[1, 11.8], [-.95, 11.7]], 2.4); c.leaving = 0; c.g.visible = false; c.run = null; hold(c);
+  yield* walk(c, ...BYE); c.leaving = 1; act(c, 'wave'); c.ry = -PI / 2; c.door = 1; yield* wait(.8); act(c, 'idle'); yield* leave(c); c.leaving = 0; c.run = null; hold(c);
 }
 function* hop(c, x, z, sit, ry) { const a = c.g.position.x, b = c.g.position.z, s0 = c.sit; for (let u = 0; u < 1;) { u = Math.min(1, u + dt * 2.6); c.g.position.x = a + (x - a) * u; c.g.position.z = b + (z - b) * u; c.sit = s0 + (sit - s0) * u + Math.sin(u * PI) * .35; if (ry != null) c.ry = ry; yield; } c.sit = sit; }
 
 /* ---------- extras in the room ---------- */
-function* catLife() { const spots = [[9.4, 8.6], [10.6, 9.2], [3.6, 13.4], [9.6, 15.8], [9.3, 2.6], [16, 11]]; for (;;) { cat.nap = 1; yield* wait(6 + Math.random() * 9); cat.nap = 0; yield* wait(.5); const [x, z] = rnd(spots); yield* go(cat, route(cat.g.position.x, cat.g.position.z, x, z), 1.5); } }
+function* catLife() { const spots = [[9.4, 8.6], [10.6, 9.2], [8.9, 13.2], [9, 16.4], [9.3, 2.6], [16.3, 11], [3, 20.6], [21, 8.9], [16.2, 16]]; for (;;) { cat.nap = 1; yield* wait(6 + Math.random() * 9); cat.nap = 0; yield* wait(.5); const [x, z] = rnd(spots); yield* go(cat, route(cat.g.position.x, cat.g.position.z, x, z), 1.5); } }
 let catRun;
 function place(k) { // put a one-time purchase in the room
   if (k == 'stove') { jars.visible = false; install(k); hits.add(hitBox(k)); return rig.stove; }
   const g = extras[k](); if (k != 'cat') { bake(g); if (k == 'lights') g.traverse(o => { o.castShadow = false; }); } else { blob(cat.g, 0, 0, .9); catRun = catLife(); }
-  if (MORE[k]) { const [n, x, z, a, b] = MORE[k]; TABLES.push([x, z, .85]); rounds.push([x, z, .95]); for (const q of [-1.35, 1.35]) { STOOLS.push([x + a * q, z + b * q]); rounds.push([x + a * q, z + b * q, .5]); } survey(); addSeats(n); hits.add(hitBox('t' + n)); }
+  if (MORE[k]) { const [n, x, z, a, b] = MORE[k]; TABLES[n] = [x, z, 1.05]; rounds.push([x, z, 1.15]); for (const q of [-1.65, 1.65]) { STOOLS.push([x + a * q, z + b * q]); rounds.push([x + a * q, z + b * q, .5]); } survey(); addSeats(n); hits.add(hitBox('t' + n)); }
   return g;
 }
 const hits = new T.Group(), hitBox = k => { const [x, y, z, w, h, d] = ST[k][5], o = new T.Mesh(new T.BoxGeometry(w, h, d)); o.position.set(x, y, z); o.k = k; o.updateMatrixWorld(true); return o; };
-for (const k in ST) if (!/t[2-4]|stove/.test(k)) hits.add(hitBox(k));
+for (const k in ST) if (!/^t[2-4]$|stove/.test(k)) hits.add(hitBox(k));
 for (const k of ['table', 'table4', 'table5', 'lights', 'cat', 'stove']) if (me$[k]) place(k);
 
 let doorA = 0, doorV = 0, doorHold = 0, next = 1.8;
@@ -1179,15 +1275,15 @@ function step(d) {
   if (job) { if (job.next().done) { job = null; jobKey = ''; } } else say((noteT -= dt) > 0 ? note : hint());
   autopilot(); me.free = job || hands.length || todo.length ? 0 : (me.free || 0) + dt; if (me.free > 7) { me.free = 0; if (Math.hypot(me.g.position.x - HOME.me[0], me.g.position.z - HOME.me[1]) > .5) { job = JOBS.home(); jobKey = 'stroll'; } }
   if (job && noteT > 0) { noteT -= dt; say(note); }
-  next -= dt; if (next < 0) { if (line.length < 3 && folk.filter(c => wantsToOrder(c)).length < 3 + me$.table4 + me$.table5 + 2 && me$.min < LAST) { const c = rnd(folk.slice(0, 10 + 3 * me$.table4 + 2 * me$.table5).filter(c => !c.run)); if (c) c.run = life(c); } next = (8.5 - me$.lvl * .55) * (1 - .17 * (me$.table4 + me$.table5)) * (me$.lights ? .8 : 1) * (1.4 - me$.rep * .1) * (.7 + Math.random() * .6) * (1 + Math.max(0, 1 - now / 60)); }
+  next -= dt; if (next < 0) { if (line.length < 3 && folk.filter(c => wantsToOrder(c)).length < 6 + me$.table4 + me$.table5 && me$.min < LAST) { const c = rnd(folk.slice(0, 14 + 3 * me$.table4 + 3 * me$.table5).filter(c => !c.run)); if (c) c.run = life(c); } next = (7.8 - me$.lvl * .52) * (1 - .17 * (me$.table4 + me$.table5)) * (me$.lights ? .8 : 1) * (1.4 - me$.rep * .1) * (.7 + Math.random() * .6) * (1 + Math.max(0, 1 - now / 60)); }
   for (const c of folk) if (c.run) { c.run.next(); feel(c); pose(c); }
   bubMat.angry.rotation = calm ? 0 : Math.sin(now * 9) * .07 * Math.max(0, Math.sin(now * 2.2)); // a small huff now and then
   pose(me); teamStep();
   if (cat) { catRun.next(); const w = cat.speed > 0; cat.ph += dt * (w ? 13 : 2); const s = Math.sin(cat.ph); cat.legs.forEach((l, i) => { l.rotation.x = w ? (i % 3 ? s : -s) * .6 : 0; l.visible = !cat.nap; }); cat.b.position.y = damp(cat.b.position.y, cat.nap ? -.13 : w ? Math.abs(s) * .04 : 0, 8); cat.b.scale.set(cat.nap ? 1.2 : 1, 1 + (cat.nap ? s * .03 : 0), cat.nap ? .82 : 1); cat.head.position.y = damp(cat.head.position.y, cat.nap ? .4 : .56, 6); cat.head.rotation.x = damp(cat.head.rotation.x, cat.nap ? .35 : 0, 6); cat.tail.rotation.z = s * .3; cat.tail.rotation.x = damp(cat.tail.rotation.x, cat.nap ? -1.2 : 0, 5); let d = (cat.ry - cat.g.rotation.y) % (2 * PI); if (d > PI) d -= 2 * PI; if (d < -PI) d += 2 * PI; cat.g.rotation.y += d * (1 - Math.exp(-9 * dt)); cat.speed = 0; }
-  const near = folk.some(c => c.run && c.g.visible && (c.leaving || (c.g.position.x < 2.6 && !c.taken && c.g.position.z > 11))) || team().some(w => w.door);
-  doorHold = near ? .5 : doorHold - dt; // stays open a moment, then swings shut
+  const near = folk.some(c => c.run && c.door) || team().some(w => w.door);
+  doorHold = near ? 1.2 : doorHold - dt; // stays open a moment, then swings shut
   { const open = doorHold > 0 ? 1 : 0, k = open ? 4.6 : 2.8, n = Math.ceil(dt * 60), h = dt / n; for (let i = 0; i < n; i++) { doorV += (k * k * (open - doorA) - 2 * k * doorV) * h; doorA += doorV * h; } } // speeds up and slows down gently
-  door.rotation.y = doorA * 1.45; sign.rotation.x = Math.sin(now * 2.2) * .05 + Math.sin(now * 5) * .05 * Math.min(1, Math.abs(doorV));
+  leaves2[0].rotation.y = -doorA * 1.5; leaves2[1].rotation.y = doorA * 1.5;
   sway.forEach((l, i) => { l.rotation.z = Math.sin(now * 1.3 + i) * .06; l.rotation.x = Math.cos(now * 1.1 + i * 2) * .05; });
   for (const k in rig) { const b = using(k); rig[k].rotation.z = b ? Math.sin(now * 50) * (k == 'blender' ? .03 : k == 'pastry' ? 0 : .008) : 0; }
   if ((sT -= dt) < 0) { const hot = inUse('espresso') || inUse('oven') || inUse('sink') || inUse('stove'); sT = hot ? .1 : .5; if (inUse('oven')) puff(1.2, 2.9, 2.3); else if (inUse('stove')) puff(2.12, 2.9, .75); else if (inUse('sink')) puff(.75, 1.85, 3.9, .7); else puff(3.9 + (Math.random() > .5 ? .7 : 0), 2.15, 1, inUse('espresso') ? 1.3 : .7); for (const s of seats) if (s.who?.served && s.dish.children.length && (ITEM[s.who.want].st == 'espresso' || s.who.want == 'soup')) puff(s.dish.position.x, 1.75, s.dish.position.z, .45); }
@@ -1225,34 +1321,35 @@ function spread(snap) { // lift bubbles that would hide behind each other
     done.push([x, y]); const to = 2.6 + (y - at(c)) / up, now = c.bub.position.y; c.bub.position.y = c.over.position.y = snap ? to : now + (to - now) * .15;
   }
 }
-let dressing = false, panel = '', building = false;
+const CENTER = [13.6, 1.6, 12]; let dressing = false, panel = '', building = false;
 const focus = new T.Vector3(), fingers = new Map(), pan = {x: 0, y: 0}, RIGHT = new T.Vector3(1, 0, -1).normalize(), UP = eye.clone().normalize().cross(RIGHT).normalize(); let zv = 1;
 function frame(snap) {
   if (dressing) return drawDoll();
   const w = view.clientWidth || 1, h = view.clientHeight || 1, z = show ? Math.max(2.4, zoom) : zoom;
-  if (show) focus.copy(show.focus); else focus.set(9, 3.7, 9).addScaledVector(RIGHT, pan.x).addScaledVector(UP, pan.y);
+  if (show) focus.copy(show.focus); else focus.set(...CENTER).addScaledVector(RIGHT, pan.x).addScaledVector(UP, pan.y);
   if (snap) { look.copy(focus); zv = z; } else { const q = fingers.size ? .5 : .12; look.lerp(focus, q); zv += (z - zv) * q; }
   const side = w > h * 1.15, a = $('top').offsetHeight * (side ? .6 : .95), pw = side && panel ? $('book').offsetWidth + 14 : 0, b = side ? h * .13 : panel ? $('book').offsetHeight + 100 : 110, room = Math.max(120, h - a - b); // keep the cafe clear of the readouts and the tools
-  const v = Math.max(11.9 * h / room, 13.7 * h / (w - pw)) / zv, sh = show ? 0 : (a - b) / h * v; cam.top = v + sh; cam.bottom = -v + sh; { const q = v * w / h, sx = pw / h * v; cam.left = sx - q; cam.right = sx + q; }
+  const v = Math.max(14.6 * h / room, 19.6 * h / (w - pw)) / zv, sh = show ? 0 : (a - b) / h * v; cam.top = v + sh; cam.bottom = -v + sh; { const q = v * w / h, sx = pw / h * v; cam.left = sx - q; cam.right = sx + q; }
   sizeSigns(h / (2 * v)); bubW = Math.min(2.3, Math.max(1.4, 50 * 2 * v / h));
   spread(snap); cam.position.copy(look).addScaledVector(eye, 2.6); cam.lookAt(look); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); r.render(S, cam);
 }
 const size = () => { r.setSize(view.clientWidth || 1, view.clientHeight || 1, false); frame(); };
+{ const w = view.clientWidth, h = view.clientHeight; if (h > w * 1.4) { zoom = 19.6 * h / w / 19; pan.x = -1.84; pan.y = .5; } else if (h > w) { zoom = 1.25; } look.set(...CENTER); zv = zoom; }
 const ro = new ResizeObserver(size); ro.observe(view);
 
 /* ---------- controls ---------- */
 const ray = new T.Raycaster(), ground = new T.Plane(new T.Vector3(0, 1, 0), 0);
 function tapStation(k) {
   if (k == 'till') return ask('till'); if (k == 'sink') return ask('clean'); if (rig[k]) return ask('make', k); if (k == 'pickup') return ask('serve');
-  const t = +k[1]; if (hands.some(c => c.seat?.t == t)) return ask('serve', k); if (seats.some(s => s.t == t && s.dirty)) return ask('clean', t); if (onPass(c => c.seat?.t == t).length) return ask('serve', k); ask('serve');
+  const t = +k.slice(1); if (hands.some(c => c.seat?.t == t)) return ask('serve', k); if (seats.some(s => s.t == t && s.dirty)) return ask('clean', t); if (onPass(c => c.seat?.t == t).length) return ask('serve', k); ask('serve');
 }
 /* drag to look around, pinch or scroll to zoom; pinch all the way out to see everything */
 let dragged = false;
 const lens = (z, x, y) => { // zoom while keeping the spot under the fingers still
   const q = r.domElement.getBoundingClientRect(), px = (cam.top - cam.bottom) / q.height, dx = (x - q.left - q.width / 2) * px, dy = (q.top + q.height / 2 - y) * px, old = zoom;
-  zoom = Math.min(3.6, Math.max(1, z)); const k = 1 - old / zoom; pan.x += dx * k; pan.y += dy * k; tidy();
+  zoom = Math.min(5, Math.max(1, z)); const k = 1 - old / zoom; pan.x += dx * k; pan.y += dy * k; tidy();
 };
-function tidy() { const s = 1 - 1 / zoom, X = 4 + 9 * s, Yy = 3 + 8 * s; pan.x = Math.min(X, Math.max(-X, pan.x)); pan.y = Math.min(Yy, Math.max(-Yy, pan.y)); if (!on) frame(1); }
+function tidy() { const s = 1 - 1 / zoom, X = 4 + 15 * s, Yy = 3 + 11 * s; pan.x = Math.min(X, Math.max(-X, pan.x)); pan.y = Math.min(Yy, Math.max(-Yy, pan.y)); if (!on) frame(1); }
 {
   const el = r.domElement, mid = () => { const p = [...fingers.values()]; return p.length > 1 ? [(p[0].x + p[1].x) / 2, (p[0].y + p[1].y) / 2, Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y)] : [p[0].x, p[0].y, 0]; };
   let from = null, was = null;
@@ -1277,7 +1374,7 @@ r.domElement.addEventListener('click', e => {
   { const l = litter.find(l => ray.ray.distanceToPoint(new T.Vector3(l.x, .1, l.z)) < .55); if (l) return ask('litter', l); }
   const h = ray.intersectObjects(hits.children)[0]; if (h) return tapStation(h.object.k);
   const p = ray.ray.intersectPlane(ground, new T.Vector3());
-  if (p && p.x > 0 && p.z > 0 && p.x < 18 && p.z < 18) { const i = cell(p.x, p.z), x = (i % N + .5) * U, z = ((i / N | 0) + .5) * U; if (!job || jobKey == 'stroll') { ring.position.set(x, .04, z); ring.t = 0; } ask('stroll', x, z); }
+  if (p && p.x > 0 && p.z > 0 && p.x < 28 && p.z < 25 && (p.x < 18 || p.z < 20)) { const i = cell(p.x, p.z), x = (i % N + .5) * U, z = ((i / N | 0) + .5) * U; if (!job || jobKey == 'stroll') { ring.position.set(x, .04, z); ring.t = 0; } ask('stroll', x, z); }
 });
 const bubbleAt = c => { const w = view.clientWidth, h = view.clientHeight, v = new T.Vector3(c.g.position.x, c.g.position.y + c.bub.position.y, c.g.position.z).project(cam), px = h / (cam.top - cam.bottom), R = c.bub.scale.x * px / 2; return [(v.x + 1) / 2 * w, (1 - v.y) / 2 * h - c.bub.scale.y * px + R, R]; };
 /* the notebook: orders, upgrades and cleaning */
@@ -1296,7 +1393,7 @@ function orderPage() { // one line per customer; tapping it is the same as tappi
   for (const [c, b] of tix) if (!now.includes(c)) { b.remove(); tix.delete(c); }
   for (const c of now) {
     let b = tix.get(c); if (!b) { b = document.createElement('button'); b.className = 'ln'; b.innerHTML = `<span class="ring"><img alt="" src="${foodPic[c.want]}"></span><span><strong>${ITEM[c.want].n}</strong><small></small></span><span class="go"></span>`; b.onclick = () => { tapFolk(c); badges(); }; tix.set(c, b); $('olist').append(b); }
-    const place = c.seat ? 'table ' + (c.seat.t + 1) : 'the counter', busyNow = c.prog > 0 && !c.made; let [act, text] = c.made ? ['Serve', 'Ready for ' + place] : busyNow ? ['Making', c.prog > .75 ? 'Nearly done' : c.taken ? 'For ' + place : 'Taking the order'] : c.asked ? ['Next', 'Coming up soon'] : ['Make', c.table ? 'Sitting at ' + place : c.ready ? 'Waiting at the till' : 'Just came in']; const go = b.lastChild;
+    const place = c.seat ? nameT(c.seat.t) : 'the counter', busyNow = c.prog > 0 && !c.made; let [act, text] = c.made ? ['Serve', 'Ready for ' + place] : busyNow ? ['Making', c.prog > .75 ? 'Nearly done' : c.taken ? 'For ' + place : 'Taking the order'] : c.asked ? ['Next', 'Coming up soon'] : ['Make', c.table ? 'Sitting at ' + place : c.ready ? 'Waiting at the till' : 'Just came in']; const go = b.lastChild;
     if (c.mood == 'angry') text = 'Getting impatient'; put(go, act); go.className = 'go' + (c.made ? ' g' : c.asked || c.prog ? ' w' : ''); put(b.children[1].lastChild, text); b.firstChild.style.setProperty('--p', c.made ? 100 : Math.round((c.prog || 0) * 100));
   }
   $('onone').hidden = tix.size > 0;
@@ -1305,7 +1402,7 @@ const PLATE = '<svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="
 let cleanSig = '';
 function cleanPage() {
   const list = dirty(), state = t => jobKey == 'clean' + t ? 'Cleaning' : todo.some(q => q[0] == 'clean' && q[1] == t) ? 'Next' : 'Clean', sig = list.map(t => t + state(t) + seats.filter(s => s.t == t && s.dirty).length).join() + TABLES.length; if (sig == cleanSig) return; cleanSig = sig;
-  const had = document.activeElement?.id; $('p-clean').innerHTML = list.map(t => { const n = seats.filter(s => s.t == t && s.dirty).length, s = state(t); return `<button class="ln" id="c-${t}"><span class="ring">${PLATE}</span><span><strong>Table ${t + 1}</strong><small>${n > 1 ? n + ' dishes' : 'One dish'} to clear</small></span><span class="go ${s == 'Clean' ? '' : 'w'}">${s}</span></button>`; }).join('') || '<p class="none">Every table is clean. Nice work!</p>';
+  const had = document.activeElement?.id; $('p-clean').innerHTML = list.map(t => { const n = seats.filter(s => s.t == t && s.dirty).length, s = state(t); return `<button class="ln" id="c-${t}"><span class="ring">${PLATE}</span><span><strong>${nameT(t).replace(/^./, a => a.toUpperCase())}</strong><small>${n > 1 ? n + ' dishes' : 'One dish'} to clear</small></span><span class="go ${s == 'Clean' ? '' : 'w'}">${s}</span></button>`; }).join('') || '<p class="none">Every table is clean. Nice work!</p>';
   list.forEach(t => $('c-' + t).onclick = () => { ask('clean', t); badges(); }); if (had?.startsWith('c-')) $(had)?.focus();
 }
 const AUTO = {am: 1, as: 1, ac: 1}; // switches: the barista does these without being asked
@@ -1322,7 +1419,7 @@ function autopilot() { // your own taps always go first
   const l = me$.ac && !helps('cleaner') && !hands.length && litter.find(l => !l.by); if (l && (!waiting.length || (litter.length > 2 && waiting.length < 3))) return ask('litter', l);
   if (waiting.length) { const c = waiting[0]; if (c.asked == 2) c.asked = 1; return ask('order', c); }
 }
-const myOrders = () => [...orders, ...[...line, ...folk.filter(c => c.table && wantsToOrder(c))].filter(c => c.ready && !helps(c.table ? 'waiter' : 'cashier')).sort((a, b) => a.since - b.since)].filter(c => !c.made && !c.by && (!c.taken || !(helps('barista') && DRINKS(c))));
+const myOrders = () => [...orders, ...[...line, ...folk.filter(c => c.table && wantsToOrder(c))].filter(c => c.ready && (!helps(c.table ? 'waiter' : 'cashier') || now - c.since > 18)).sort((a, b) => a.since - b.since)].filter(c => !c.made && !c.by && (!c.taken || !(helps('barista') && DRINKS(c))));
 const needsMe = () => myOrders().length || onPass(c => !helps(c.seat ? 'waiter' : 'cashier')).length || (!helps('waiter') && !helps('cleaner') && seats.some(s => s.dirty)) || (!helps('cleaner') && litter.length);
 function badges() { orderPage(); shopPage(); cleanPage(); DRAW[panel]?.(); put($('t-orders').lastChild, tix.size || ''); put($('t-clean').lastChild, dirty().length || ''); put($('k-shop').lastChild, deals() || ''); put($('k-goals').lastChild, claimable() || ''); document.body.classList.toggle('showing', !!show); vitals(); }
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches; let on = !calm;
@@ -1359,7 +1456,7 @@ function shopPage() { // redrawn only when something on it changes
   if (had && /^[mon]-|^reset/.test(had)) $(had)?.focus(); if (!on) frame(1);
   K.forEach(k => $('m-' + k).onclick = () => detail(k));
   $('o-shoes').onclick = () => { if (!show && me$.shoes < 5 && me$.coins >= SHOES[me$.shoes - 1]) { me$.coins -= SHOES[me$.shoes - 1]; me$.shoes++; const up = bump(); arrive(null, me.g.position.clone().setY(.8), () => {}, () => up && levelUp()); } };
-  Object.keys(ONCE).forEach(k => $('o-' + k).onclick = () => { if (show || !canOnce(k)) return; me$.coins -= ONCE[k][2]; me$[k] = 1; const up = bump(); const at = {table: [6.2, 1, 15.2], table4: [9.8, 1, 15], table5: [15, 1, 11.1], lights: [3, 5, 1], cat: [9.4, .5, 8.6], stove: [2.1, 2.2, .7]}[k]; if (k == 'stove') { gotStove(); drawMenu(); } arrive(null, new T.Vector3(...at), () => MORE[k] ? restage(() => place(k)) : place(k), () => up && levelUp()); });
+  Object.keys(ONCE).forEach(k => $('o-' + k).onclick = () => { if (show || !canOnce(k)) return; me$.coins -= ONCE[k][2]; me$[k] = 1; const up = bump(); const at = {table: [4.9, 1, 14.9], table4: [12.9, 1, 14.9], table5: [12.9, 1, 7.9], lights: [3, 5, 1], cat: [9.4, .5, 8.6], stove: [2.1, 2.2, .7]}[k]; if (k == 'stove') { gotStove(); drawMenu(); } arrive(null, new T.Vector3(...at), () => MORE[k] ? restage(() => place(k)) : place(k), () => up && levelUp()); });
   $('reset').onclick = () => { const b = $('reset'); if (b.dataset.sure) { try { localStorage.removeItem(KEY); } catch (e) {} wiped = true; location.reload(); } else { b.dataset.sure = 1; b.textContent = 'Tap again to lose all coins and upgrades'; } };
 }
 function detail(k) {
@@ -1394,7 +1491,7 @@ function shut() { seen = null; if (box.open) box.close(); badges(); if (!on) fra
 box.addEventListener('cancel', e => { if (box.classList.contains('must')) e.preventDefault(); });
 box.addEventListener('click', e => { if (e.target == box && !box.classList.contains('must')) { const q = box.getBoundingClientRect(); if (e.clientY < q.top || e.clientX < q.left || e.clientX > q.right || e.clientY > q.bottom) shut(); } });
 
-/* ---------- City Park Square: everything outside the glasshouse ---------- */
+/* ---------- outside: one calm color, all around the cafe ---------- */
 let leafM; const small = matchMedia('(pointer:coarse)').matches; // phones and tablets get fewer, larger leaves
 {
   let seed = 5; const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647, rr = (a, b) => a + (b - a) * rand(), any = a => a[rand() * a.length | 0], col = c => new T.Color(c), GY = -.68;
@@ -1407,14 +1504,6 @@ let leafM; const small = matchMedia('(pointer:coarse)').matches; // phones and t
   { // soft daylight for reflections
     const [c, g] = cv(256, 128), q = g.createLinearGradient(0, 0, 0, 128); ['#6fa8dc', '#cfe4f2', '#fff6e4', '#8fa070', '#4f6138'].forEach((k, i) => q.addColorStop(i / 4, k)); g.fillStyle = q; g.fillRect(0, 0, 256, 128); g.fillStyle = '#fff'; g.fillRect(35, 17, 30, 25); g.fillRect(150, 25, 45, 17);
     const e = tex(c); e.mapping = T.EquirectangularReflectionMapping; const pm = new T.PMREMGenerator(r); S.environment = pm.fromEquirectangular(e).texture; S.environmentIntensity = .7; pm.dispose();
-  }
-  { // cobblestones: one painted tile with real bumps, repeated
-    const N = 512, K = 16, s = N / K, H = new Float32Array(N * N), [c, g] = cv(N, N), im = g.createImageData(N, N), [d, e] = cv(N, N), nm = e.createImageData(N, N), pal = ['#a89d8f', '#9d9387', '#b1a595', '#a2968b'].map(k => { const n = parseInt(k.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; });
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const j = y / s | 0, X = x + (j & 1) * s / 2, i = (X / s | 0) % K, a = (X % s) / s * 2 - 1, b = (y % s) / s * 2 - 1, f = Math.pow(Math.pow(Math.abs(a), 5) + Math.pow(Math.abs(b), 5), .2), h = f > .95 ? 0 : Math.pow(1 - Math.pow(f / .95, 6), .6), o = (y * N + x) * 4, k = pal[h2(i + 3, j + 7) * 4 | 0], v = (.66 + .34 * Math.min(1, h * 1.8)) * (.9 + h2(i, j) * .13 + h2(x, y) * .05); H[y * N + x] = h; im.data[o] = k[0] * v; im.data[o + 1] = k[1] * v; im.data[o + 2] = k[2] * v; im.data[o + 3] = 255; }
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const o = (y * N + x) * 4, h = H[y * N + x]; nm.data[o] = 128 + (h - H[y * N + (x + 2) % N]) * 85; nm.data[o + 1] = 128 - (h - H[(y + 2) % N * N + x]) * 85; nm.data[o + 2] = nm.data[o + 3] = 255; }
-    g.putImageData(im, 0, 0); e.putImageData(nm, 0, 0); const size = 163.84, a = tex(c), b = tex(d, 0); for (const t of [a, b]) t.repeat.set(size / (K * .64), size / (K * .64));
-    const geo = new T.PlaneGeometry(size, size, 80, 80).rotateX(-PI / 2), p = geo.attributes.position, l = []; for (let i = 0; i < p.count; i++) { const v = 1 + fbm(p.getX(i) * .25 + 40, p.getZ(i) * .25 + 40) * .3; l.push(v, v, v); } geo.setAttribute('color', new T.Float32BufferAttribute(l, 3));
-    const o = new T.Mesh(geo, std({map: a, normalMap: b, vertexColors: true, roughness: .8})); o.position.set(8, GY, 8); o.receiveShadow = true; S.add(o);
   }
   const speck = c => { const [a, g] = cv(128, 128); g.fillStyle = c; g.fillRect(0, 0, 128, 128); for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${rand() > .5 ? '255,250,240' : '70,58,44'},${rr(.03, .16)})`; g.fillRect(rand() * 128, rand() * 128, rr(1, 4), rr(1, 4)); } return std({map: tex(a)}); };
   const stone = [speck('#c8bca6'), speck('#b9ad98'), speck('#d3c8b4')], clay = speck('#b8714c'), plank = speck('#9a6b45'), trim = speck('#eee6d8'), iron = std({color: '#26332d', roughness: .45, metalness: .4}), bark = (() => { const [a, g] = cv(64, 128); g.fillStyle = '#6b5240'; g.fillRect(0, 0, 64, 128); for (let i = 0; i < 160; i++) { g.fillStyle = `rgba(${rand() > .5 ? '255,235,210' : '30,18,8'},${rr(.05, .24)})`; g.fillRect(rand() * 64, rand() * 128, rr(1, 3), rr(6, 34)); } return std({map: tex(a)}); })();
@@ -1433,23 +1522,12 @@ let leafM; const small = matchMedia('(pointer:coarse)').matches; // phones and t
   const brick = (a, b) => { const [c, g] = cv(256, 256); g.fillStyle = b; g.fillRect(0, 0, 256, 256); for (let j = 0; j < 16; j++) for (let i = -1; i < 8; i++) { g.fillStyle = '#' + col(a).multiplyScalar(rr(.8, 1.12)).getHexString(); g.fillRect(i * 32 + (j & 1) * 16 + 1.5, j * 16 + 1.5, 29, 13); } const t = tex(c); t.repeat.set(3, 5); return std({map: t}); };
   const pane = std({color: '#3d5560', roughness: .1, metalness: .4});
   within(W, () => {
-    for (let i = 0; i < 20; i++) { const a = -.85 + i * .98, m = k => stone[(i + k) % 3]; B(18.36, -.95, a, .55, .52, .95, m(1), .035); B(a, -.95, 18.36, .95, .52, .55, m(0), .035); B(-.95, -.95, a, .5, .5, .95, m(2), .035); B(a, -.95, -.95, .95, .5, .5, m(1), .035); }
-    for (const i of [0, 1, 2]) B(-1.75, -.9, 10.1 + i * 1.05, .95, .4, 1, stone[i], .035); // doorstep
-    for (const [u, w, H, R, c] of [[-18.2, 17.4, 8.2, 2.8, G1], [18.2, 16.8, 8, 2.8, G3], [-20, 1.6, 9, 3, G1], [20, 1.2, 9, 3, G3]]) { bed(u, w, 1.25); tree(u, w, H, R, c); }
-    for (const [u, w, c] of [[-10.6, -6.4, G3], [10.6, -6.4, G1]]) { bed(u, w, 1.1); tree(u, w, 8.4, 2.7, c); }
-    bed(-9.4, 31, 1.2); bed(9.8, 30.6, 1.2); for (const [u, w] of [[-11.4, 24], [11.4, 24], [-24, 9], [24, 9], [-22, 32], [22, 32]]) lamp(u, w);
-    bench(-4.6, 36, PI / 4 + PI); bench(5, 36.4, PI / 4 + PI); bench(-20.6, 25, PI / 4 + .8); bench(20.6, 25, PI / 4 - .8);
-    pot(-14.4, 4.8, .95, 1); pot(14.2, 6.6, .95, 1); pot(-13.4, 14.4, .85); pot(4.6, 26.2, .85); pot(-4.8, 26, .85); pot(15.2, 15, .85);
-    [['#b08a72', '#cdbba6', 10.8], ['#a5604a', '#c9b8a4', 11], ['#c9b092', '#dccdb6', 9.6], ['#8f5545', '#c0ad98', 12], ['#d8ccb8', '#e6dccb', 10.4], ['#ad6e52', '#cdbba6', 11.4], ['#b8a48a', '#d6c8b2', 9.8], ['#99594a', '#c4b29e', 11.6], ['#cdbb9e', '#e2d5c0', 10.2]].forEach(([a, b, H], i) => { const w = 7.4, m = brick(a, b), [x0, z0] = at((i - 4) * 7.5, -16); G(x0, GY, z0, () => {
-      box(-w / 2, 0, -5, w, H, 5, m); box(-w / 2 - .1, H, -5, w + .2, .35, 5.35, trim); box(-w / 2, 3.1, 0, w, .22, .25, trim);
-      for (let f = 0; f < 3; f++) for (const x of [-2.4, 0, 2.4]) { if (!f) { if (x) { box(x - .95, .5, -.02, 1.9, 2.2, .1, pane); box(x - 1.05, .38, 0, 2.1, .14, .3, trim); } else box(-.6, 0, -.02, 1.2, 2.7, .12, ['#3f6b57', '#7a3d34', '#34506b'][i % 3]); continue; } const y = 1 + f * 2.8; box(x - .55, y, -.02, 1.1, 1.8, .1, pane); box(x - .7, y - .16, 0, 1.4, .15, .28, trim); box(x - .68, y + 1.8, 0, 1.36, .2, .16, trim); box(x - .03, y, .05, .06, 1.8, .08, trim); box(x - .55, y + .9, .05, 1.1, .06, .08, trim); }
-      if (i % 2) for (let k = 0; k < 8; k++) add(new T.BoxGeometry(.93, .05, 1.5), k % 2 ? '#f4ead6' : i % 4 > 1 ? '#b5564a' : '#4f7d62', -3.25 + k * .93, 3, .68).rotation.x = .42;
-    }).rotation.y = PI / 4; });
+    { let n=0;const rx=(x0,x1,z)=>{const k=Math.round((x1-x0)/.98),w=(x1-x0)/k;for(let i=0;i<k;i++)B(x0+i*w,-.95,z,w-.03,.52,.55,stone[n++%3],.035)},rz=(z0,z1,x)=>{const k=Math.round((z1-z0)/.98),w=(z1-z0)/k;for(let i=0;i<k;i++)B(x,-.95,z0+i*w,.55,.52,w-.03,stone[n++%3],.035)};rx(-.95,18.9,25.36);rz(20.9,25.36,18.36);rx(18.36,28.9,20.36);rz(-.95,20.36,28.36);rx(-.95,28.9,-.95);rz(-.95,25.9,-.95);}
   });
   // vines hanging inside the glass
   const V = ['#5f8f55', '#7aa868', '#96bd7c'], vine = (x, z, n, k, sx, sz) => { for (let i = 0; i < n; i++) leaves.push([x + rr(-.3, .3) * sx, 6.6 - i * k, z + rr(-.3, .3) * sz, rand() * 3, rand() * 7, 0, .42, .42, col(any(V)).multiplyScalar(1.1)]); };
-  for (let i = 0; i < 15; i++) { const x = .5 + i * 1.25; if (x < .8 || x > 5.2) vine(x, .14, 18, .11 * (1 + i % 3 * .4), 1, .4); } for (let i = 0; i < 10; i++) vine(.14, .8 + i * 1.75, 15, .12 * (1 + i % 2 * .5), .4, 1);
-  const many = (geo, mat, list) => { const m = new T.InstancedMesh(geo, mat, list.length), o = new T.Object3D(); list.forEach(([x, y, z, a, b, c, s, sy, k], i) => { o.position.set(x, y, z); o.rotation.set(a, b, c); o.scale.set(s, sy, s); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, k); }); m.receiveShadow = true; S.add(m); };
+  for (let i = 0; i < 23; i++) { const x = .5 + i * 1.25; if (x < .8 || x > 5.2) vine(x, .14, 18, .11 * (1 + i % 3 * .4), 1, .4); } for (let i = 0; i < 14; i++) if(i!=11&&i!=12) vine(.14, .8 + i * 1.75, 15, .12 * (1 + i % 2 * .5), .4, 1);
+  const many = (geo, mat, list) => { if (!list.length) return; const m = new T.InstancedMesh(geo, mat, list.length), o = new T.Object3D(); list.forEach(([x, y, z, a, b, c, s, sy, k], i) => { o.position.set(x, y, z); o.rotation.set(a, b, c); o.scale.set(s, sy, s); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, k); }); m.receiveShadow = true; S.add(m); };
   const tri = v => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); g.computeVertexNormals(); return g; };
   many(tri([0, 0, -.5, .24, .07, 0, 0, 0, .5, 0, 0, -.5, 0, 0, .5, -.24, .07, 0]), leafM = std({side: 2, roughness: .6}), leaves);
   { const v = []; for (let i = 0; i < 7; i++) { const a = i / 7 * PI * 2, b = a + .38, c = a - .38; v.push(0, 0, 0, Math.cos(b) * .75, .12, Math.sin(b) * .75, Math.cos(a), .06, Math.sin(a), 0, 0, 0, Math.cos(a), .06, Math.sin(a), Math.cos(c) * .75, .12, Math.sin(c) * .75); } many(tri(v), std({side: 2, roughness: .7}), petals); }
@@ -1468,9 +1546,9 @@ const treat = () => ['latte', 'berry', 'bun', 'donut'][dice(me$.day, 9) * 4 | 0]
 const goals = () => { const rest = ['earn', 'fast', 'clean', 'sell'], a = rest.splice(dice(me$.day, 1) * 4 | 0, 1)[0], b = rest[dice(me$.day, 2) * 3 | 0]; return ['serve', a, b].map((k, i) => ({k, n: {serve: 15, earn: 100 + me$.lvl * 25, fast: 8, clean: 8, sell: 4}[k], gift: [40, 60, 60][i]})); };
 const count = (k, n = 1) => { me$.did[k] = (me$.did[k] || 0) + n; };
 const claimable = () => goals().filter((g, i) => (me$.did[g.k] || 0) >= g.n && !me$.got[i]).length;
-const sky = new T.Group(), rainM = new T.LineBasicMaterial({color: '#f4faff', transparent: true, opacity: .85}), snowM = new T.PointsMaterial({color: '#fff', size: small ? 5 : 4, sizeAttenuation: false}), drops = []; S.add(sky);
+const sky = new T.Group(), rainM = new T.LineBasicMaterial({color: '#8fbfc9', transparent: true, opacity: .85}), snowM = new T.PointsMaterial({color: '#fff', size: small ? 5 : 4, sizeAttenuation: false}), drops = []; S.add(sky);
 { // drops fall around the cafe, never inside it
-  while (drops.length < 420) { const x = -20 + Math.random() * 56, z = -20 + Math.random() * 56, e = Math.max(x - 17, z - 17); if (x > -1 && z > -1 && e < 1) continue; drops.push([x, Math.random(), z, x > -1 && z > -1 ? Math.min(13, e / 1.11) : 13]); }
+  while (drops.length < 420) { const x = -20 + Math.random() * 56, z = -20 + Math.random() * 56, e = Math.max(x - 27, z - 24); if (x > -1 && z > -1 && e < 1) continue; drops.push([x, Math.random(), z, x > -1 && z > -1 ? Math.min(13, e / 1.11) : 13]); }
   const g = n => { const q = new T.BufferGeometry(); q.setAttribute('position', new T.BufferAttribute(new Float32Array(420 * 3 * n), 3)); return q; }; const a = new T.LineSegments(g(2), rainM), b = new T.Points(g(1), snowM); a.frustumCulled = b.frustumCulled = false; sky.add(a, b);
 }
 const day0 = sun.color.clone(), dusk = new T.Color('#ff9f62'), grey = new T.Color('#e4e9f0'), LEAF = [[1, 1, 1], [1, 1.02, .85], [2.3, .92, .5], [.8, .85, .9]], FROST = new T.Color('#8c9ba3'), NONE = new T.Color('#000');
@@ -1497,23 +1575,26 @@ const DECOR = { // name, price, room it needs (0 lies flat), how to build it
   books: ['Little bookcase', 90, .6, () => { B(-.6, 0, -.28, 1.2, 1.5, .08, '#c99a6b', .02); for (const x of [-.62, .54]) B(x, 0, -.28, .08, 1.52, .56, '#dfb88c', .02); for (let j = 0; j < 4; j++) { B(-.6, j * .48, -.28, 1.2, .07, .56, '#dfb88c', .02); if (j < 3) for (let i = 0; i < 7; i++) B(-.5 + i * .145, j * .48 + .07, -.12, .12, .25 + dice(i, j) * .1, .3, ['#c4574a', '#6f98c9', '#f3c84f', '#7fae7a', '#f3ead6'][(i + j * 2) % 5], .015); } }],
   rug: ['Round rug', 50, 0, () => { C(0, .005, 0, 1.25, 1.25, .025, '#f6ead2'); C(0, .012, 0, 1.05, 1.05, .025, '#8fb59b'); C(0, .019, 0, .78, .78, .025, '#f6ead2'); C(0, .026, 0, .3, .3, .025, '#e7a592'); }]
 };
-const placed = [], walkOK = (x, z) => x > 0 && z > 0 && x < 18 && z < 18 && !grid[(z / U | 0) * N + (x / U | 0)];
+const placed = [], walkOK = (x, z) => x > 0 && z > 0 && x < 28 && z < 25 && !grid[(z / U | 0) * N + (x / U | 0)];
 function reach() { // everywhere the barista and the customers can still walk to from the door
-  const seen = new Uint8Array(N * N), q = [cell(1, 11.7)]; seen[q[0]] = 1; while (q.length) { const i = q.pop(), x = i % N; for (const [j, k] of [[i - 1, x > 0], [i + 1, x < N - 1], [i - N, i >= N], [i + N, i < N * (N - 1)]]) if (k && !grid[j] && !seen[j]) { seen[j] = 1; q.push(j); } } return (x, z) => walkOK(x, z) && seen[(z / U | 0) * N + (x / U | 0)];
+  const seen = new Uint8Array(N * NZ), q = [cell(...INSIDE)]; seen[q[0]] = 1; while (q.length) { const i = q.pop(), x = i % N; for (const [j, k] of [[i - 1, x > 0], [i + 1, x < N - 1], [i - N, i >= N], [i + N, i < N * (NZ - 1)]]) if (k && !grid[j] && !seen[j]) { seen[j] = 1; q.push(j); } } return (x, z) => walkOK(x, z) && seen[(z / U | 0) * N + (x / U | 0)];
 }
-const spots = () => [[[1, 11.7]], [[2.6, 12]], ...[...WAIT, 'cleaner'].filter(k => spotG[k]).flatMap(k => k == 'cleaner' ? [[HOME[k]], [BIN]] : [[HOME[k]]]), [[3.95, 8]], [[3.95, 5.35]], ...Object.keys(ST).filter(k => !/^t\d$/.test(k) || TABLES[k[1]]).map(k => [[ST[k][1], ST[k][2]]]), ...PICK.map(p => [p]), ...Q.map(p => [p]), ...seats.map(s => { const [a, b] = TABLES[s.t], d = Math.hypot(s.x - a, s.z - b), x = (s.x - a) / d, z = (s.z - b) / d; return [[s.x + z * .9, s.z + x * .9], [s.x - z * .9, s.z - x * .9]]; })];
+const spots = () => [[INSIDE], [BYE], ...[...WAIT, 'cleaner'].filter(k => spotG[k]).flatMap(k => k == 'cleaner' ? [[HOME[k]], [BIN]] : [[HOME[k]]]), [[3.95, 8]], [[3.95, 5.35]], ...Object.keys(ST).filter(k => !/^t\d+$/.test(k) || TABLES[k.slice(1)]).map(k => [[ST[k][1], ST[k][2]]]), ...PICK.map(p => [p]), ...Q.map(p => [p]), ...seats.map(s => { if (s.step) return [s.step]; const [a, b] = TABLES[s.t], d = Math.hypot(s.x - a, s.z - b), x = (s.x - a) / d, z = (s.z - b) / d; return [[s.x + z * .9, s.z + x * .9], [s.x - z * .9, s.z - x * .9]]; })];
 function setDown(k, x, z) { const g = new T.Group(); g.position.set(x, 0, z); within(g, DECOR[k][3]); bake(g); S.add(g); const p = {k, x, z, g, r: DECOR[k][2] ? [x, z, DECOR[k][2]] : null}; if (p.r) { rounds.push(p.r); survey(); } placed.push(p); return p; }
 function pickUp(p) { S.remove(p.g); p.g.traverse(o => o.geometry?.dispose()); placed.splice(placed.indexOf(p), 1); if (p.r) { rounds.splice(rounds.indexOf(p.r), 1); survey(); } }
 function putDecor(k, x, z, people = 1) { // returns why not, or nothing when it worked
-  const solid = DECOR[k][2]; if (placed.length > 23) return 'Your cafe is full. Pick something up first';
-  if (solid ? !walkOK(x, z) : x < 1.3 || z < 1.3 || x > 16.7 || z > 16.7) return 'There is no room there';
+  const solid = DECOR[k][2]; if (placed.length > 39) return 'Your cafe is full. Pick something up first';
+  if (x > 14.6 && z > 20.4) return 'Keep the entrance free'; if (solid ? !walkOK(x, z) : x < 1.3 || z < 1.3 || x > 26.7 || z > 23.7 || (x > 16.7 && z > 18.7)) return 'There is no room there';
   if (placed.some(p => !!p.r == !!solid && Math.hypot(p.x - x, p.z - z) < (solid ? .9 : 1.6))) return 'Something is already there';
   if (solid && people && [me, ...team().filter(w => w.g.visible), ...folk.filter(c => c.run)].some(c => Math.hypot(c.g.position.x - x, c.g.position.z - z) < 1)) return 'Someone is standing there';
   const had = spots().map(l => l.filter(p => walkOK(...p))), p = setDown(k, x, z); if (!solid) return; const can = reach();
   if (had.some(l => l.length && !l.some(q => can(...q)))) { pickUp(p); return 'That would block the way'; }
 }
-function restage(f) { const l = placed.map(p => [p.k, p.x, p.z]); [...placed].forEach(pickUp); f(); let n = 0; for (const [k, x, z] of l) if (putDecor(k, x, z, 0)) { me$.own[k] = (me$.own[k] || 0) + 1; n++; } me$.dec = placed.map(p => [p.k, p.x, p.z]); if (n) save(); }
-for (const [k, x, z] of me$.dec) if (putDecor(k, x, z, 0)) me$.own[k] = (me$.own[k] || 0) + 1; // anything that no longer fits goes back to storage
+function moveIn(k, x, z) { // the closest free spot, or nothing if there is none
+  if (!putDecor(k, x, z, 0)) return 1; const l = []; for (let a = .5; a < 28; a++) for (let b = .5; b < 25; b++) { const d = Math.hypot(a - x, b - z); if (d < 9) l.push([d, a, b]); } l.sort((p, q) => p[0] - q[0]); for (const [, a, b] of l.slice(0, 90)) if (!putDecor(k, a, b, 0)) return 1; return 0;
+}
+function restage(f) { const l = placed.map(p => [p.k, p.x, p.z]); [...placed].forEach(pickUp); f(); let n = 0; for (const [k, x, z] of l) if (!moveIn(k, x, z)) { me$.own[k] = (me$.own[k] || 0) + 1; n++; } me$.dec = placed.map(p => [p.k, p.x, p.z]); if (n) save(); }
+for (const [k, x, z] of me$.dec) if (!moveIn(k, x, z)) me$.own[k] = (me$.own[k] || 0) + 1; // anything that no longer fits goes back to storage
 const keep = () => { me$.dec = placed.map(p => [p.k, p.x, p.z]); save(); };
 
 me$.dec = placed.map(p => [p.k, p.x, p.z]);
@@ -1596,7 +1677,7 @@ function drawProfile() {
   if (sig != seenSig) { const first = !seenSig; seenSig = sig;
     const html = `<header><img class="face" alt="" src="${portrait(c)}"><div><h2>${w[0]}</h2><p>${w[2]}</p></div><button id="back" aria-label="Close">Close</button></header>
     <p class="mood ${m}"><img alt="" src="${moodPic[m]}"><span><strong>${MOOD[m][0]}</strong>${c.made && !c.served ? 'The order is ready to serve' : MOOD[m][1]}</span></p>
-    <h3>Current order</h3><div class="ord"><img alt="" src="${foodPic[c.want]}"><span><strong>${it.n}</strong><small>${c.taken ? c.seat ? 'For table ' + (c.seat.t + 1) : 'To go' : c.table ? 'At table ' + (c.seat.t + 1) : 'Standing at the till'}</small></span><b class="purse">${coin}${price(c.want)}</b></div>
+    <h3>Current order</h3><div class="ord"><img alt="" src="${foodPic[c.want]}"><span><strong>${it.n}</strong><small>${c.taken ? c.seat ? 'For ' + nameT(c.seat.t) : 'To go' : c.table ? 'At ' + nameT(c.seat.t) : 'Standing at the till'}</small></span><b class="purse">${coin}${price(c.want)}</b></div>
     <ol class="steps">${['Ordering', 'Making', 'Ready', 'Eating'].map((t, i) => `<li class="${i + 1 < stage ? 'ok' : i + 1 == stage ? 'now' : ''}">${t}</li>`).join('')}</ol>
     ${c.served ? '' : '<div class="stat"><span>Patience</span><i><b class="o" id="pat"></b></i><strong id="ptip"></strong></div>'}
     <dl><div><dt>Favorite</dt><dd><img alt="" src="${foodPic[w[1]]}">${ITEM[w[1]].n}</dd></div><div><dt>Visits</dt><dd>${visits}</dd></div></dl>
@@ -1736,7 +1817,7 @@ function hireCard(k, v) {
 $('nick').oninput = () => { if (W != me$) { W.name = goodName($('nick').value, CREW[Object.keys(me$.crew).find(k => me$.crew[k] == W)].pick[W.v].name); save(); const k = Object.keys(me$.crew).find(k => me$.crew[k] == W); if (signs[k]) paintSign(k); } };
 
 /* build mode: the cafe waits while you decorate */
-const gridM = new T.GridHelper(16, 16, '#ffffff', '#ffffff'); gridM.position.set(9, .035, 9); gridM.material.transparent = true; gridM.material.opacity = .5; gridM.material.depthWrite = false; gridM.visible = false; S.add(gridM);
+const gridM = new T.LineSegments(new T.BufferGeometry(), new T.LineBasicMaterial({color: '#ffffff'})); { const p = []; for (let x = 1; x < 28; x++) p.push(x, 0, 1, x, 0, x > 17 ? 19 : 24); for (let z = 1; z < 25; z++) p.push(1, 0, z, z > 19 ? 17 : 27, 0, z); gridM.geometry.setAttribute('position', new T.Float32BufferAttribute(p, 3)); } gridM.position.y = .035; gridM.material.transparent = true; gridM.material.opacity = .5; gridM.material.depthWrite = false; gridM.visible = false; S.add(gridM);
 function buildMode(y) {
   if (y && panel) closePanel(); building = y; gridM.visible = y; document.body.classList.toggle('build', y); lit(); hideTip(); if (y) { tray$(); say(howto()); } else { keep(); say(hint()); } frame(1); vitals();
 }
@@ -1791,5 +1872,5 @@ r.setAnimationLoop(t => {
   if (show) { show.run(d); badges(); frame(); return; }
   if (!on || building || (box.open && !seen)) return; step(d); badges(); drawProfile(); frame();
 });
-window.cafe = {ITEM, CATS, foodPic, foodCut, choose, open, onMenu, turnBoard, get ware() { return ware; }, gotStove, WAIT, TABLES, shut, place(k) { me$[k] = 1; restage(() => place(k)); }, signs, HOME, bigPlant, hireNow(k, v = 0) { if (!me$.crew[k]) { me$.crew[k] = {v, name: CREW[k].pick[v].name, on: 1, look: goodLook(CREW[k].pick[v].look)}; join(k, 1); } }, staff, helps, pass, litter, litterAt, held, needsMe, crewPage, hireCard, facePic, tool, buildMode, buildTap, putDecor, placed, goals, weather, season, heavens, vitals, reach, spots, set brush(k) { brush = k; }, get panel() { return panel; }, get building() { return building; }, get tris() { return r.info.render.triangles; }, cam, profile, drawProfile, WHO, bubMat, ringMat, checkMat, dollYaw(a) { spin = a; }, dressUp, putOn, WEAR, lookPage, dollStep, tuck, get tiles() { return tiles.length; }, get tris() { return r.info.render.triangles; }, set part(k) { part = k; lookPage(1); }, deals, turn, pan, get zoom() { return zoom; }, tapFolk, bubbleAt, step, frame, me, folk, seats, line, orders, hands, todo, ask, state: me$, shop, detail, shut, box, get now() { return now; }, get free() { return grid.filter(c => !c).length * U * U; }, get cam() { return cam; }, get job() { return jobKey; }, get show() { return show; }, get info() { return r.info.render; }, badges, hud};
+window.cafe = {ITEM, CATS, foodPic, foodCut, choose, open, onMenu, turnBoard, get ware() { return ware; }, gotStove, WAIT, TABLES, shut, place(k) { me$[k] = 1; restage(() => place(k)); }, signs, HOME, bigPlant, hireNow(k, v = 0) { if (!me$.crew[k]) { me$.crew[k] = {v, name: CREW[k].pick[v].name, on: 1, look: goodLook(CREW[k].pick[v].look)}; join(k, 1); } }, staff, helps, pass, litter, litterAt, held, needsMe, crewPage, hireCard, facePic, tool, buildMode, buildTap, putDecor, placed, goals, weather, season, heavens, vitals, reach, spots, set brush(k) { brush = k; }, get panel() { return panel; }, get building() { return building; }, get tris() { return r.info.render.triangles; }, cam, profile, drawProfile, WHO, bubMat, ringMat, checkMat, dollYaw(a) { spin = a; }, dressUp, putOn, WEAR, lookPage, dollStep, tuck, get tiles() { return tiles.length; }, get tris() { return r.info.render.triangles; }, set part(k) { part = k; lookPage(1); }, deals, turn, pan, get zoom() { return zoom; }, set zoom(z) { zoom = z; }, get doorA() { return doorA; }, INSIDE, wall, route, nameT, tapFolk, bubbleAt, step, frame, me, folk, seats, line, orders, hands, todo, ask, state: me$, shop, detail, shut, box, get now() { return now; }, get free() { return grid.filter(c => !c).length * U * U; }, get cam() { return cam; }, get job() { return jobKey; }, get show() { return show; }, get info() { return r.info.render; }, badges, hud};
 </script></body></html>
