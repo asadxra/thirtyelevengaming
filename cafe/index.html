@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Cozy cafe game</title>
-<meta name="claude:search" content="A cozy isometric 3D cafe game set on a cobbled city park square, with cream walls, tall arched windows, a fluted oak and marble counter and a walnut herringbone floor, square oak tables and woven cane chairs. Every staff member has their own spot with a name sign. You run the cafe and can hire up to five waiters and waitresses, a barista, a cashier and a cleaner who each do their own job: tap a customer's bubble to open their profile and current order, make and serve it, and clear tables to earn coins and tips. A game HUD shows the day, clock, weather, season, coins, diamonds, reputation and cafe status, with build mode, menu, recipes, inventory, staff, upgrades and daily goals. Duties let the barista make, serve and clean alone. Regular customers have names, favorites and moods: ordering, waiting, happy or impatient. Dress up your own character with hairstyles, tops, pants, shoes, hats and any color. Works on phone and iPad, upright or sideways. Spend coins on machine upgrades that change how each machine looks, pick specialties and raise the cafe level. Customers in sun hats and leaf sprouts wander in one by one each time it opens. Warm, sunny toy-like look; a relaxed cafe management and tycoon game with progress saved in the browser.">
+<meta name="claude:search" content="A cozy isometric 3D cafe game set on a cobbled city park square, with cream walls, tall arched windows, a fluted oak and marble counter and a walnut herringbone floor, square oak tables and woven cane chairs. Every staff member has their own spot with a name sign. You run the cafe and can hire up to five waiters and waitresses, a barista, a cashier and a cleaner who each do their own job: tap a customer's bubble to open their profile and current order, make and serve it, and clear tables to earn coins and tips. A game HUD shows the day, clock, weather, season, coins, diamonds, reputation and cafe status, with build mode, a menu of 43 dishes in eight categories with your own groups, a recipe book, inventory, staff, upgrades and daily goals. Duties let the barista make, serve and clean alone. Regular customers have names, favorites and moods: ordering, waiting, happy or impatient. Dress up your own character with hairstyles, tops, pants, shoes, hats and any color. Works on phone and iPad, upright or sideways. Spend coins on machine upgrades that change how each machine looks, pick specialties and raise the cafe level. Customers in sun hats and leaf sprouts wander in one by one each time it opens. Warm, sunny toy-like look; a relaxed cafe management and tycoon game with progress saved in the browser.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&display=swap">
 <style>
@@ -149,6 +149,13 @@ body:not(.dress){grid-template:minmax(0,1fr)/minmax(0,1fr)}
 .dress #toast{display:none}
 .of{float:right;opacity:.75}.two.many{grid-template-columns:repeat(3,1fr);gap:8px}.two.many img{height:min(118px,14vh);width:100%;object-fit:contain}.two.many button{padding:7px 5px}
 @media(orientation:landscape) and (max-height:500px){.two.many{grid-template-columns:repeat(5,1fr)}.two.many img{height:52px}}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:6px 0 12px}.page .cat{display:grid;gap:3px;justify-items:start;align-content:start;text-align:left;background:#fff;color:var(--ink);border:3px solid #e6dcc4;border-radius:18px;box-shadow:none;padding:9px 11px;font-size:17.5px;line-height:1.15;position:relative}.cat img{width:72px;height:72px;border-radius:13px}.cat small{font-size:15px;font-weight:500}.cat em{position:absolute;right:9px;top:10px;font:600 14px 'Baloo 2',sans-serif;background:#f3b9c8;color:#4a2230;border-radius:99px;padding:2px 9px}.page .cat.dim2{background:#f3ecdc}.cat.dim2 em{background:#d9cdb2;color:#4a3a2a}
+.chips{display:flex;flex-wrap:wrap;gap:7px;padding:2px 0 4px}.chips button,.crumb button,.edit button{font-size:15.5px;min-width:44px;min-height:44px;padding:4px 13px;box-shadow:none;background:#efe5cf;color:var(--ink)}.chips button{border-radius:99px}.chips [aria-pressed=true]{background:#33664f;color:#fff}.edit button:disabled{opacity:.4}
+.crumb{display:flex;align-items:center;gap:10px;padding:2px 0 6px;font-size:20px;font-weight:700;line-height:1.1}.crumb span{flex:1}.gh{display:flex;align-items:center;gap:8px;margin-top:10px}.page .gh h3{flex:1;margin:0}.gh small{font-size:15px}
+.edit{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:2px dashed var(--sand);font-size:18px;font-weight:700}.edit span{flex:1;line-height:1.15;min-width:0;overflow-wrap:anywhere}.edit small{display:block;font-size:15px;font-weight:500}
+.nm{display:grid;gap:3px;font-size:16px;font-weight:600}.nm input{height:48px;border:3px solid #e6dcc4;border-radius:14px;background:#fff;color:var(--ink);font:600 18px 'Baloo 2',sans-serif;padding:0 12px;width:100%;user-select:text;-webkit-user-select:text}
+.page .pickd{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:none;box-shadow:none;border-radius:0;border-bottom:2px dashed var(--sand);color:var(--ink);padding:7px 0;font-size:18px;line-height:1.15}.pickd img{width:50px;height:50px;border-radius:12px}.pickd span{flex:1}.pickd small{display:block;font-size:15px;font-weight:500}.pickd i{width:30px;height:30px;border-radius:9px;border:3px solid #b9ab8c;background:#fff;display:grid;place-items:center}.pickd[aria-pressed=true] i{background:#45803f;border-color:#45803f}.pickd[aria-pressed=true] i:after{content:'';width:7px;height:13px;border:solid #fff;border-width:0 3.5px 3.5px 0;rotate:42deg;translate:0 -2px}
+.page .wide{width:100%;margin:10px 0 12px}.page .plain2{background:#efe5cf;color:#8a2f22;box-shadow:none;min-height:46px;font-size:16px}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head><body>
@@ -170,37 +177,79 @@ try {
 const $ = i => document.getElementById(i), view = $('view'), PI = Math.PI, rnd = a => a[Math.random() * a.length | 0];
 
 /* ---------- the rules: what things cost, earn and unlock ---------- */
-const ITEM = {latte: {n: 'Latte', st: 'espresso'}, berry: {n: 'Berry ice', st: 'blender'}, bun: {n: 'Hot bun', st: 'oven'}, donut: {n: 'Donut', st: 'pastry'}, tea: {n: 'Mint tea', st: 'espresso'}, cocoa: {n: 'Hot cocoa', st: 'espresso', lvl: 2, plus: 2}, caramel: {n: 'Caramel latte', st: 'espresso', lvl: 3, plus: 4}, cake: {n: 'Cake', st: 'pastry', lvl: 4, plus: 3}};
-const NAMES = {espresso: 'Espresso machine', blender: 'Blender', oven: 'Oven', pastry: 'Pastry case'}, NOUN = {espresso: 'hot drinks', blender: 'berry ices', oven: 'buns', pastry: 'treats'};
-const LOOKS5 = {espresso: ['Little brewer', 'Pink compact', 'Double shot', 'Mint deluxe', 'Royal copper'], blender: ['Hand juicer', 'Mini blender', 'Berry blender', 'Twin mixer', 'Smoothie bar'], oven: ['Toaster', 'Toaster oven', 'Bun oven', 'Double decker', 'Brick oven'], pastry: ['Cake stand', 'Treat shelf', 'Wooden case', 'Glass case', 'Grand display']};
-const PRICE = {espresso: [3, 4, 5, 7, 10], blender: [4, 5, 7, 9, 13], oven: [3, 4, 6, 8, 11], pastry: [2, 3, 5, 7, 10]};
-const SPEED = {espresso: [3.6, 3, 2.4, 1.8, 1.3], blender: [4, 3.4, 2.7, 2.1, 1.5], oven: [4.4, 3.7, 3, 2.3, 1.6], pastry: [2.2, 1.9, 1.5, 1.2, .9]};
+const CATS = { // the menu: each category, and the groups it starts with
+  coffee: ['Coffee', [['Classic', 'espressoC cappu'], ['Milky', 'latte'], ['Sweet', 'caramel mocha']]],
+  tea: ['Tea & Refreshments', [['Tea', 'tea earl'], ['Warm & cozy', 'chai cocoa'], ['Fresh', 'lemonade']]],
+  cold: ['Cold Drinks', [['Iced', 'icedlatte icedtea'], ['Smoothies & shakes', 'berry mango shake']]],
+  bakery: ['Bakery & Pastries', [['Bread & buns', 'bun croissant'], ['Sweet pastries', 'donut cinnamon muffin']]],
+  cakes: ['Cakes & Desserts', [['Cakes', 'cake cheesecake'], ['Small treats', 'brownie lemontart macarons']]],
+  brunch: ['Breakfast & Brunch', [['Sweet', 'pancakes waffles granola'], ['Savory', 'eggs avo']]],
+  lunch: ['Lunch & Savory', [['Warm', 'toastie soup quiche'], ['Fresh', 'bagel salad']]],
+  season: ['Seasonal Specials', [['Drinks', 'blossom slush pumpkin peppermint'], ['Treats', 'tart peach applepie ginger']]]
+};
+// [name, machine, what goes in, level, extra price, season]
+const DISH = {
+  latte: ['Latte', 'espresso', 'Espresso, Warm milk, Milk foam'], espressoC: ['Espresso', 'espresso', 'Dark roast beans, Hot water', 1, -1], cappu: ['Cappuccino', 'espresso', 'Espresso, Warm milk, Thick foam, Cocoa powder', 1, 1], caramel: ['Caramel latte', 'espresso', 'Espresso, Warm milk, Caramel sauce, Whipped cream', 3, 4], mocha: ['Mocha', 'espresso', 'Espresso, Dark chocolate, Warm milk, Whipped cream', 2, 3],
+  tea: ['Mint tea', 'espresso', 'Green tea, Fresh mint, Honey'], earl: ['Earl Grey', 'espresso', 'Black tea, Bergamot, Lemon'], chai: ['Chai latte', 'espresso', 'Black tea, Cinnamon, Cardamom, Warm milk', 2, 2], cocoa: ['Hot cocoa', 'espresso', 'Dark chocolate, Warm milk, Marshmallows', 2, 2], lemonade: ['Lemonade', 'blender', 'Lemons, Sugar, Ice, Fresh mint', 1, -1],
+  berry: ['Berry ice', 'blender', 'Strawberries, Milk, Crushed ice'], icedlatte: ['Iced latte', 'blender', 'Espresso, Cold milk, Ice', 1, 1], icedtea: ['Iced tea', 'blender', 'Black tea, Peach, Ice'], mango: ['Mango smoothie', 'blender', 'Mango, Yogurt, Orange juice', 3, 3], shake: ['Vanilla milkshake', 'blender', 'Vanilla ice cream, Milk, Whipped cream', 2, 2],
+  bun: ['Hot bun', 'oven', 'Flour, Butter, Honey'], donut: ['Donut', 'pastry', 'Sweet dough, Chocolate, Sprinkles'], croissant: ['Croissant', 'oven', 'Flour, Butter, Milk', 1, 1], cinnamon: ['Cinnamon roll', 'oven', 'Sweet dough, Cinnamon, Sugar icing', 2, 2], muffin: ['Blueberry muffin', 'oven', 'Flour, Blueberries, Butter', 2, 1],
+  cake: ['Cake', 'pastry', 'Sponge cake, Fresh cream, Strawberries', 4, 3], cheesecake: ['Cheesecake', 'pastry', 'Cream cheese, Biscuit base, Berry sauce', 3, 3], brownie: ['Brownie', 'pastry', 'Dark chocolate, Butter, Walnuts', 2, 1], lemontart: ['Lemon tart', 'pastry', 'Short pastry, Lemon cream, Meringue', 4, 3], macarons: ['Macarons', 'pastry', 'Almond flour, Egg white, Buttercream', 5, 5],
+  pancakes: ['Pancakes', 'stove', 'Flour, Eggs, Milk, Maple syrup', 2], waffles: ['Waffles', 'stove', 'Flour, Eggs, Butter, Strawberries', 3, 2], granola: ['Granola bowl', 'stove', 'Toasted oats, Yogurt, Berries, Honey', 3, 1], eggs: ['Eggs on toast', 'stove', 'Eggs, Sourdough bread, Chives', 2, 1], avo: ['Avocado toast', 'stove', 'Avocado, Sourdough bread, Tomato', 4, 3],
+  toastie: ['Toastie', 'stove', 'Bread, Cheese, Ham, Lettuce', 2, 1], soup: ['Tomato soup', 'stove', 'Tomatoes, Basil, Cream, Bread', 2, 1], quiche: ['Quiche', 'stove', 'Eggs, Cream, Spinach, Pastry', 5, 4], bagel: ['Bagel', 'stove', 'Bagel, Cream cheese, Salmon, Dill', 4, 3], salad: ['Garden salad', 'stove', 'Lettuce, Tomatoes, Cucumber, Radish', 3, 1],
+  blossom: ['Blossom latte', 'espresso', 'Espresso, Rose syrup, Warm milk', 3, 4, 0], tart: ['Strawberry tart', 'pastry', 'Short pastry, Vanilla cream, Strawberries', 2, 4, 0], slush: ['Watermelon slush', 'blender', 'Watermelon, Lime, Crushed ice', 2, 3, 1], peach: ['Peach ice cream', 'pastry', 'Peaches, Cream, Wafer', 3, 4, 1],
+  pumpkin: ['Pumpkin latte', 'espresso', 'Espresso, Pumpkin, Cinnamon, Whipped cream', 3, 4, 2], applepie: ['Apple pie', 'oven', 'Apples, Cinnamon, Butter pastry', 2, 4, 2], peppermint: ['Peppermint cocoa', 'espresso', 'Dark chocolate, Peppermint, Warm milk', 3, 4, 3], ginger: ['Gingerbread', 'oven', 'Ginger, Honey, Sugar icing', 2, 3, 3]
+};
+const ITEM = {}, FROM = {}, CK = Object.keys(CATS), SEASON = ['Spring', 'Summer', 'Autumn', 'Winter'];
+for (const c of CK) for (const [, l] of CATS[c][1]) for (const k of l.split(' ')) { const [n, st, f, lvl = 1, plus = 0, se] = DISH[k]; ITEM[k] = {n, st, lvl, plus, se, c}; FROM[k] = f.split(', '); }
+const inCat = c => Object.keys(ITEM).filter(k => ITEM[k].c == c), oneOf = n => /^(Pancakes|Waffles|Eggs|Macarons|Gingerbread)/.test(n) ? n.toLowerCase() : (/^[AEIO]/.test(n) ? 'an ' : 'a ') + n.toLowerCase();
+const NAMES = {espresso: 'Espresso machine', blender: 'Blender', oven: 'Oven', pastry: 'Pastry case', stove: 'Stove'}, NOUN = {espresso: 'hot drinks', blender: 'cold drinks', oven: 'bakes', pastry: 'treats', stove: 'meals'};
+const LOOKS5 = {espresso: ['Little brewer', 'Pink compact', 'Double shot', 'Mint deluxe', 'Royal copper'], blender: ['Hand juicer', 'Mini blender', 'Berry blender', 'Twin mixer', 'Smoothie bar'], oven: ['Toaster', 'Toaster oven', 'Bun oven', 'Double decker', 'Brick oven'], pastry: ['Cake stand', 'Treat shelf', 'Wooden case', 'Glass case', 'Grand display'], stove: ['Camping stove', 'Little cooker', 'Cream cooker', 'Mint range', 'Royal range']};
+const PRICE = {espresso: [3, 4, 5, 7, 10], blender: [4, 5, 7, 9, 13], oven: [3, 4, 6, 8, 11], pastry: [2, 3, 5, 7, 10], stove: [5, 6, 8, 11, 15]};
+const SPEED = {espresso: [3.6, 3, 2.4, 1.8, 1.3], blender: [4, 3.4, 2.7, 2.1, 1.5], oven: [4.4, 3.7, 3, 2.3, 1.6], pastry: [2.2, 1.9, 1.5, 1.2, .9], stove: [4.4, 3.7, 3, 2.3, 1.6]};
 const BATCH = [1, 1, 2, 3, 4];
-const COST = {espresso: [30, 80, 180, 400], blender: [35, 90, 195, 440], oven: [30, 85, 190, 420], pastry: [25, 70, 160, 360]};
+const COST = {espresso: [30, 80, 180, 400], blender: [35, 90, 195, 440], oven: [30, 85, 190, 420], pastry: [25, 70, 160, 360], stove: [45, 110, 230, 480]};
 const NEED = [[1, 3], [2, 12], [3, 40], [5, 70]];          // to reach look 2, 3, 4, 5: cafe level, items served
 const SHOES = [40, 90, 180, 320], STEPS = [2, 3, 4, 5, 6]; // shoe prices; purchases to fill each cafe level
 const SPEC = {
   espresso: {turbo: ['Turbo boiler', 'Hot drinks brew twice as fast. Adds steam pipes.'], tips: ['Latte art', 'Hot drink tips are doubled. Adds a heart sign.'], price: ['Royal beans', 'Hot drinks sell for 3 more. Adds a crown.'], batch: ['Cup tower', 'Make 2 more at once. Adds a cup tray.']},
-  blender: {turbo: ['Power motor', 'Berry ices blend twice as fast. Adds pipes.'], tips: ['Paper umbrellas', 'Berry ice tips are doubled. Adds a heart sign.'], price: ['Garden fruit', 'Berry ices sell for 3 more. Adds a crown.'], batch: ['Extra glasses', 'Make 2 more at once. Adds a glass tray.']},
-  oven: {turbo: ['Hot flame', 'Buns bake twice as fast. Adds pipes.'], tips: ['Butter glaze', 'Bun tips are doubled. Adds a heart sign.'], price: ['Family recipe', 'Buns sell for 3 more. Adds a crown.'], batch: ['Big trays', 'Make 2 more at once. Adds a side tray.']},
-  pastry: {turbo: ['Quick tongs', 'Treats are ready twice as fast. Adds pipes.'], tips: ['Rainbow sprinkles', 'Treat tips are doubled. Adds a heart sign.'], price: ['Cream filling', 'Treats sell for 3 more. Adds a crown.'], batch: ['Party platter', 'Make 2 more at once. Adds a side tray.']}
+  blender: {turbo: ['Power motor', 'Cold drinks blend twice as fast. Adds pipes.'], tips: ['Paper umbrellas', 'Cold drink tips are doubled. Adds a heart sign.'], price: ['Garden fruit', 'Cold drinks sell for 3 more. Adds a crown.'], batch: ['Extra glasses', 'Make 2 more at once. Adds a glass tray.']},
+  oven: {turbo: ['Hot flame', 'Everything bakes twice as fast. Adds pipes.'], tips: ['Butter glaze', 'Baking tips are doubled. Adds a heart sign.'], price: ['Family recipe', 'Bakes sell for 3 more. Adds a crown.'], batch: ['Big trays', 'Make 2 more at once. Adds a side tray.']},
+  pastry: {turbo: ['Quick tongs', 'Treats are ready twice as fast. Adds pipes.'], tips: ['Rainbow sprinkles', 'Treat tips are doubled. Adds a heart sign.'], price: ['Cream filling', 'Treats sell for 3 more. Adds a crown.'], batch: ['Party platter', 'Make 2 more at once. Adds a side tray.']},
+  stove: {turbo: ['Big burners', 'Meals cook twice as fast. Adds pipes.'], tips: ['Fresh herbs', 'Meal tips are doubled. Adds a heart sign.'], price: ['Chef recipe', 'Meals sell for 3 more. Adds a crown.'], batch: ['Extra pans', 'Make 2 more at once. Adds a side tray.']}
 };
-const KEY = 'cozy-cafe-1', me$ = {coins: 0, lvl: 1, fill: 0, served: 0, shoes: 1, table: 0, table4: 0, table5: 0, lights: 0, cat: 0, am: 0, as: 0, ac: 0, gift: 0, v: Array(15).fill(0), day: 1, min: 480, rep: 4.2, gems: 500, s: {}, no: {}, sp: '', own: {}, dec: [], did: {}, got: [0, 0, 0], crew: {}, m: {}};   // everything that is saved
+const KEY = 'cozy-cafe-1', me$ = {coins: 0, lvl: 1, fill: 0, served: 0, shoes: 1, table: 0, table4: 0, table5: 0, lights: 0, cat: 0, stove: 0, grp: {}, am: 0, as: 0, ac: 0, gift: 0, v: Array(15).fill(0), day: 1, min: 480, rep: 4.2, gems: 500, s: {}, no: {}, sp: '', own: {}, dec: [], did: {}, got: [0, 0, 0], crew: {}, m: {}};   // everything that is saved
 for (const k in NAMES) me$.m[k] = {l: 1, n: 0, a: '', b: ''};
 try {
   const o = JSON.parse(localStorage.getItem(KEY) || '{}'), int = (v, lo, hi, d) => Number.isFinite(v) ? Math.max(lo, Math.min(hi, Math.floor(v))) : d;
-  me$.coins = int(o.coins, 0, 1e7, 0); me$.lvl = int(o.lvl, 1, 6, 1); me$.fill = int(o.fill, 0, 9, 0); me$.served = int(o.served, 0, 1e7, 0); me$.shoes = int(o.shoes, 1, 5, 1); for (const k of ['table', 'table4', 'table5', 'lights', 'cat', 'am', 'as', 'ac']) me$[k] = o[k] ? 1 : 0; if (!me$.table) me$.table4 = 0; if (!me$.table4) me$.table5 = 0;
+  me$.coins = int(o.coins, 0, 1e7, 0); me$.lvl = int(o.lvl, 1, 6, 1); me$.fill = int(o.fill, 0, 9, 0); me$.served = int(o.served, 0, 1e7, 0); me$.shoes = int(o.shoes, 1, 5, 1); for (const k of ['table', 'table4', 'table5', 'lights', 'cat', 'stove', 'am', 'as', 'ac']) me$[k] = o[k] ? 1 : 0; if (!me$.table) me$.table4 = 0; if (!me$.table4) me$.table5 = 0;
   for (const k in NAMES) { const q = o.m?.[k] || {}, m = me$.m[k]; m.l = int(q.l, 1, 5, 1); m.n = int(q.n, 0, 1e7, 0); m.a = ['turbo', 'tips'].includes(q.a) ? q.a : ''; m.b = ['price', 'batch'].includes(q.b) ? q.b : ''; }
-  me$.gift = o.gift ? 1 : 0; me$.look = o.look; me$.crew = o.crew; me$.v = Array.from({length: 15}, (_, i) => int(o.v?.[i], 0, 1e6, 0));
+  me$.gift = o.gift ? 1 : 0; me$.look = o.look; me$.crew = o.crew; me$.grp = o.grp; me$.v = Array.from({length: 15}, (_, i) => int(o.v?.[i], 0, 1e6, 0));
   me$.day = int(o.day, 1, 1e6, 1); me$.min = int(o.min, 480, 1199, 480); me$.gems = int(o.gems, 0, 1e7, 500); if (Number.isFinite(o.rep)) me$.rep = Math.max(1, Math.min(5, o.rep));
-  for (const k in ITEM) { me$.s[k] = int(o.s?.[k], 0, 1e7, 0); if (o.no?.[k]) me$.no[k] = 1; } if (Object.keys(ITEM).every(k => me$.no[k] || (ITEM[k].lvl || 1) > me$.lvl)) me$.no = {}; if (ITEM[o.sp] && !me$.no[o.sp]) me$.sp = o.sp;
+  for (const k in ITEM) { me$.s[k] = int(o.s?.[k], 0, 1e7, 0); if (o.no?.[k]) me$.no[k] = 1; } if (typeof o.sp == 'string' && Object.hasOwn(ITEM, o.sp) && !me$.no[o.sp]) me$.sp = o.sp;
   const DK = ['plant', 'palm', 'roses', 'lamp', 'books', 'rug']; for (const k of DK) me$.own[k] = int(o.own?.[k], 0, 99, 0); if (Array.isArray(o.dec)) me$.dec = o.dec.filter(d => Array.isArray(d) && DK.includes(d[0]) && [d[1], d[2]].every(v => Number.isFinite(v) && v > 0 && v < 18)).slice(0, 24);
   for (const k of ['serve', 'earn', 'fast', 'clean', 'sell']) me$.did[k] = int(o.did?.[k], 0, 1e7, 0); me$.got = [0, 1, 2].map(i => o.got?.[i] ? 1 : 0);
 } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(me$)); } catch (e) {} };
 if (!me$.gift) { me$.gift = 1; me$.coins += 100000; save(); } // a one-time present
-const open = k => me$.lvl >= (ITEM[k].lvl || 1);
+const has = k => k != 'stove' || !!me$.stove; // the stove is bought first
+const season = () => ((me$.day - 1) / 14 | 0) % 4;
+const open = k => me$.lvl >= ITEM[k].lvl && has(ITEM[k].st) && (ITEM[k].se ?? season()) == season();
+const lockNote = k => ITEM[k].se != null && ITEM[k].se != season() ? 'Back in ' + SEASON[ITEM[k].se].toLowerCase() : me$.lvl < ITEM[k].lvl ? 'Opens at level ' + ITEM[k].lvl : 'Needs the stove';
 const onMenu = k => open(k) && !me$.no[k];
+const always = () => Object.keys(ITEM).filter(k => onMenu(k) && ITEM[k].se == null); // what stays when the season changes
+if (!always().length) me$.no = {};
+// my own groups in each category; what is in no group is shown under Other
+const cleanName = s => String(s).replace(/\s+/g, ' ').trimStart().slice(0, 18), esc = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
+{ const o = me$.grp, g = {}; for (const c of CK) { const used = new Set(), l = Array.isArray(o?.[c]) ? o[c] : CATS[c][1].map(([n, k]) => ({n, k: k.split(' ')}));
+    g[c] = l.filter(q => q && typeof q == 'object').slice(0, 6).map(q => ({n: typeof q.n == 'string' && cleanName(q.n).trim() || 'My group', k: (Array.isArray(q.k) ? q.k : []).filter(k => typeof k == 'string' && Object.hasOwn(ITEM, k) && ITEM[k].c == c && !used.has(k) && used.add(k))})); } me$.grp = g; }
+// what guests feel like at each time of day
+const CRAVE = {coffee: [3, 1.2, 2, 1], tea: [1.5, 1, 2, 2], cold: [.7, 1.5, 1.5, 1.2], bakery: [2, .8, 1.3, 1], cakes: [.5, .8, 3, 2], brunch: [3, .6, .2, .1], lunch: [.3, 4, .7, 2], season: [1, 1, 1, 1]};
+const partOfDay = () => me$.min < 660 ? 0 : me$.min < 870 ? 1 : me$.min < 1050 ? 2 : 3;
+function choose(f) {
+  const x = Math.random(), t = treat(); if (me$.sp && onMenu(me$.sp) && x < .3) return me$.sp; if (onMenu(f) && x < .5) return f; if (onMenu(t) && x < .58) return t;
+  const l = CK.map(c => [inCat(c).filter(onMenu), CRAVE[c][partOfDay()]]).filter(q => q[0].length); let n = Math.random() * l.reduce((a, q) => a + q[1], 0);
+  for (const [d, w] of l) if ((n -= w) <= 0) return rnd(d); return l.length ? rnd(l[0][0]) : 'latte';
+}
 const price = (k, l) => { const s = ITEM[k].st, m = me$.m[s]; l ??= m.l; return PRICE[s][l - 1] + (ITEM[k].plus || 0) + (l >= 5 && m.b == 'price' ? 3 : 0); };
 const speed = (s, l) => { const m = me$.m[s]; l ??= m.l; return SPEED[s][l - 1] * (l >= 3 && m.a == 'turbo' ? .5 : 1); };
 const batch = (s, l) => { const m = me$.m[s]; l ??= m.l; return BATCH[l - 1] + (l >= 5 && m.b == 'batch' ? 2 : 0); };
@@ -292,6 +341,17 @@ const ovenL=[
 () => { B(-.75,0,-.5,1.5,1.5,1,blue,.13);for(const y of[.14,.8]){B(-.62,y,.48,.95,.5,.07,glow,.05);B(-.6,y+.52,.53,.92,.06,.07,gold,.02);for(let i=0;i<3;i++)O(-.42+i*.28,y+.13,.53,.09,'#d9954f',.7);O(.54,y+.35,.53,.07,white)}gauge(.54,.8,.52,.1);B(-.77,1.42,-.52,1.54,.1,1.04,gold,.03);C(.4,1.5,-.15,.14,.14,.5,dark)},
 () => { B(-.95,0,-.6,1.9,.3,1.25,'#b9a48f',.07);const d=O(0,.28,0,.88,terra,1.12);d.scale.z=.68;for(let r=0;r<4;r++)for(let i=0;i<9;i++){const a=(i+(r%2)*.5)*PI/9+.05,p=r*.3+.1,R=.89*Math.cos(p);const q=B(0,0,0,.24,.15,.05,[brick,'#e39a6f','#d98461'][(i+r)%3],.02);q.position.set(R*Math.cos(a),.28+.99*Math.sin(p),R*Math.sin(a)*.68);q.lookAt(R*Math.cos(a)*3,.28+Math.sin(p)*2.4,R*Math.sin(a)*3)}
 const m=add(new T.CylinderGeometry(.4,.4,.1,28,1,false,-PI/2,PI),glow,0,.34,.6);m.rotation.x=PI/2;m.rotation.y=PI;m.scale.set(1,3.2,1.25);const g=add(new T.TorusGeometry(.42,.06,8,24,PI),gold,0,.34,.76);g.scale.y=1.22;for(const[x,h,c]of[[-.16,.3,'#f28b3c'],[.02,.42,'#f9b233'],[.18,.27,'#f28b3c']]){const f=O(x,.36+h/2,.74,.1,M(c,.5),h*4.4);f.scale.z=.3}C(.3,1.05,-.2,.17,.17,.6,'#b9a48f');ringY(.3,1.63,-.2,.17,.05,gold)}];
+const skillet = (x, y, z, m, fill) => { C(x, y, z, .24, .19, .1, m); C(x, y + .06, z, .2, .2, .035, fill); const h = B(-.03, 0, 0, .06, .05, .34, wd, .02); h.position.set(x + .03, y + .07, z + .36); };
+const pot = (x, y, z, m, s = 1) => G(x, y, z, () => { C(0, 0, 0, .22, .2, .28, m); C(0, .28, 0, .05, .23, .07, m); O(0, .37, 0, .045, gold); for (const q of [-1, 1]) O(q * .25, .2, 0, .055, wd); }, s);
+const ring4 = (l, y) => l.forEach(([x, z]) => { C(x, y, z, .21, .21, .025, dark); C(x, y + .02, z, .13, .13, .015, '#f28b3c'); });
+const knobs = (n, w, y, z, m) => { for (let i = 0; i < n; i++) O(-w / 2 + i * w / (n - 1), y, z, .05, m); };
+const stoveL = [
+() => { B(-.42, 0, -.32, .84, .2, .66, '#d8d3c8', .06); C(0, .19, 0, .24, .24, .035, dark); skillet(0, .23, 0, dark, '#ffd98a'); O(.3, .1, .34, .055, red); },
+() => { B(-.52, 0, -.4, 1.04, .3, .82, white, .07); ring4([[-.25, -.02], [.25, -.02]], .29); knobs(3, .56, .15, .42, '#ec8f98'); skillet(-.25, .33, .02, dark, '#ffd98a'); pot(.25, .33, -.05, '#ec8f98', .85); },
+() => { B(-.62, 0, -.45, 1.24, .74, .92, '#f3e2c4', .08); B(-.44, .12, .44, .88, .36, .05, glow, .04); B(-.44, .5, .49, .88, .05, .06, wood, .02); B(-.64, .72, -.47, 1.28, .07, .96, dark, .03); ring4([[-.3, 0], [.3, 0]], .79); knobs(4, .8, .63, .48, terra); skillet(-.3, .83, .05, dark, '#fff0b8'); pot(.3, .83, -.05, terra, .95); },
+() => { B(-.68, 0, -.48, 1.36, .82, .96, mint, .09); for (const x of [-.6, .04]) { B(x, .12, .46, .56, .42, .05, glow, .04); B(x, .57, .51, .56, .05, .06, gold, .02); } B(-.7, .8, -.5, 1.4, .07, 1, dark, .03); B(-.7, .84, -.5, 1.4, .55, .09, mint, .04); B(-.72, 1.36, -.52, 1.44, .06, .2, gold, .02); ring4([[-.4, .05], [0, -.05], [.4, .05]], .87); knobs(5, 1.05, .71, .49, gold); skillet(-.4, .91, .08, dark, '#ffd98a'); pot(0, .91, -.08, white, .9); pot(.42, .91, .04, blue, .8); },
+() => { B(-.72, 0, -.5, 1.44, .84, 1, '#33664f', .09); B(-.74, .0, -.51, 1.48, .08, 1.03, gold, .02); for (const x of [-.63, .06]) { B(x, .16, .48, .57, .42, .05, glow, .05); B(x, .61, .53, .57, .05, .06, gold, .02); } B(-.74, .82, -.52, 1.48, .08, 1.04, gold, .03); B(-.7, .89, -.5, 1.4, .5, .08, copper, .04); const h = B(-.6, 1.44, -.5, 1.2, .3, .6, '#33664f', .08); B(-.63, 1.42, -.52, 1.26, .07, .65, gold, .02); C(0, 1.72, -.25, .2, .26, .42, '#33664f'); C(0, 2.12, -.25, .24, .24, .06, gold); heartT(0, 1.6, .1, .08, gold); ring4([[-.42, .05], [0, -.05], [.42, .05]], .89); knobs(6, 1.15, .72, .51, gold); skillet(-.42, .93, .1, copper, '#fff0b8'); pot(0, .93, -.06, copper, .95); pot(.43, .93, .06, copper, .8); }
+];
 const caseL=[
 () => { C(0,0,0,.12,.28,.3,white);C(0,.28,0,.6,.5,.07,white);muffin(-.25,.35,.1,wood,pink);muffin(.22,.35,.15,choc,wood);muffin(0,.35,-.28,wood,brick)},
 () => { for(const x of[-.7,.6])for(const z of[-.35,.27])B(x,0,z,.1,.85,.1,wood,.03);B(-.75,.1,-.4,1.5,.08,.82,wood);B(-.75,.72,-.4,1.5,.09,.82,wood);for(let i=0;i<3;i++){muffin(-.45+i*.45,.18,.08,choc,pink);donut(-.45+i*.45,.88,.08,[pink,'#f6dfa8',choc][i])}},
@@ -379,7 +439,7 @@ within(room, () => {
   }
   // grinder, jars, kettle, cups
   C(5.6, Y, .7, .3, .34, .6, dark); C(5.6, Y + .6, .7, .3, .14, .45, '#dfe9e6'); C(5.6, Y + 1.05, .7, .32, .32, .1, wood);
-  jar(1.6, Y, .45, terra); jar(2.05, Y, .45, white, .52); jar(2.5, Y, .45, blue); C(3, Y, .75, .2, .27, .5, blue); O(3, Y + .55, .75, .08, wd);
+  C(3, Y, .75, .2, .27, .5, blue); O(3, Y + .55, .75, .08, wd);
   C(6.25, Y, .4, .15, .11, .68, '#f7d7c6');
   // sink
   B(.3, Y - .02, 3.45, .85, .05, .95, steel); B(.4, Y, 3.55, .65, .045, .75, '#8fa9ad'); C(.32, Y, 3.92, .05, .05, .55, '#aebfc2'); B(.3, Y + .5, 3.87, .4, .08, .1, '#aebfc2'); bag(.45, Y, 4.6, '#8ec98f');
@@ -409,15 +469,17 @@ within(live, () => {
   bake(sign);
 });
 tint = false;
-// menu board
+// menu board: one category at a time
+let turnBoard, boardT = 8;
 const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
 {
   const [c, g] = cv(1024, 760), t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;
   const F = "'Baloo 2','Trebuchet MS',sans-serif";
+  let boardN = 0; turnBoard = () => { boardN++; draw(); };
   const draw = () => {
     g.fillStyle = '#4d6152'; g.fillRect(0, 0, 1024, 760); g.fillStyle = '#fff6e2'; g.textAlign = 'center'; g.font = '700 110px ' + F; g.fillText('Today’s menu', 512, 135); g.fillRect(180, 165, 664, 6);
-    g.font = '600 62px ' + F; Object.keys(ITEM).filter(onMenu).map(k => [ITEM[k].n, price(k), me$.sp == k]).forEach((a, i) => { const x = i % 2 * 500 + 70, y = 285 + (i >> 1) * 130; g.textAlign = 'left'; g.fillStyle = a[2] ? '#ffb4a8' : '#fff6e2'; g.fillText(a[0], x, y, 300); g.textAlign = 'right'; g.fillStyle = '#ffd98a'; g.fillText(a[1], x + 360, y); });
-    if (Object.keys(ITEM).filter(onMenu).length < 7) { g.fillStyle = '#f7b1b1'; for (const x of [412, 512, 612]) heart(g, x, 670, 26); }
+    const cs = CK.filter(c => inCat(c).some(onMenu)), c0 = cs[boardN % (cs.length || 1)]; if (c0) { g.font = '700 74px ' + F; g.fillStyle = '#ffd98a'; g.fillText(CATS[c0][0], 512, 258, 900); const l = inCat(c0).filter(onMenu), st = Math.min(96, 430 / l.length), y0 = 372 + (430 - st * l.length) / 2 - 8; g.font = '600 66px ' + F;
+      l.forEach((k, i) => { const y = y0 + i * st; g.textAlign = 'left'; g.fillStyle = me$.sp == k ? '#ffb4a8' : '#fff6e2'; g.fillText(ITEM[k].n, 110, y, 640); g.textAlign = 'right'; g.fillStyle = '#ffd98a'; g.fillText(price(k), 914, y); }); }
     t.needsUpdate = true;
   };
   function heart(g, x, y, s) { g.beginPath(); g.moveTo(x, y + s); g.bezierCurveTo(x - s * 2, y - s * .4, x - s * .8, y - s * 1.5, x, y - s * .5); g.bezierCurveTo(x + s * .8, y - s * 1.5, x + s * 2, y - s * .4, x, y + s); g.fill(); }
@@ -427,14 +489,16 @@ const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; 
 }
 
 /* ---------- machines, furniture and extras that change as you buy ---------- */
-const LOOK = {espresso, blender: blenderL, oven: ovenL, pastry: caseL};
-const SPOT = {espresso: [4.25, Y, .72, 0, .95], blender: [7.42, Y, .66, 0, .8], oven: [.93, Y, 2.36, PI / 2, .82], pastry: [7, 1.02, 6.7, 0, .9]};
-const SIZE = {espresso: [[.4, .9], [.55, 1.1], [.75, 1.22], [.8, 1.55], [.85, 2.1]], blender: [[.5, .45], [.5, .95], [.6, 1.2], [.75, 1.15], [.9, 1.65]], oven: [[.45, .62], [.55, .72], [.68, .98], [.75, 1.52], [.9, 1.3]], pastry: [[.55, .6], [.72, .85], [.88, 1.4], [.92, 1.46], [.98, 1.54]]};
+const LOOK = {espresso, blender: blenderL, oven: ovenL, pastry: caseL, stove: stoveL};
+const SPOT = {espresso: [4.25, Y, .72, 0, .95], blender: [7.42, Y, .66, 0, .8], oven: [.93, Y, 2.36, PI / 2, .82], pastry: [7, 1.02, 6.7, 0, .9], stove: [2.12, Y, .68, 0, .84]};
+const SIZE = {espresso: [[.4, .9], [.55, 1.1], [.75, 1.22], [.8, 1.55], [.85, 2.1]], blender: [[.5, .45], [.5, .95], [.6, 1.2], [.75, 1.15], [.9, 1.65]], oven: [[.45, .62], [.55, .72], [.68, .98], [.75, 1.52], [.9, 1.3]], pastry: [[.55, .6], [.72, .85], [.88, 1.4], [.92, 1.46], [.98, 1.54]], stove: [[.42, .3], [.52, .6], [.62, 1.1], [.7, 1.4], [.72, 1.72]]};
 function buildMachine(k, l, a, b) { const g = new T.Group(), [w, h] = SIZE[k][l - 1]; within(g, () => { LOOK[k][l - 1](); if (a) PART[a](w, h); if (b) PART[b](w, h); }); return bake(g); }
 const rig = {};
 for (const k in SPOT) { const [x, y, z, ry, s] = SPOT[k], g = rig[k] = new T.Group(); g.position.set(x, y, z); g.rotation.y = ry; g.scale.setScalar(s); live.add(g); }
+const G0 = f => { const g = new T.Group(); within(g, f); return bake(g); };
 const install = k => { const m = me$.m[k]; rig[k].clear(); rig[k].add(buildMachine(k, m.l, m.l >= 3 && m.a, m.l >= 5 && m.b)); };
-Object.keys(SPOT).forEach(install);
+Object.keys(SPOT).filter(has).forEach(install);
+const jars = G0(() => { jar(1.6, Y, .45, terra); jar(2.05, Y, .45, white, .52); jar(2.5, Y, .45, blue); }); live.add(jars); jars.visible = !me$.stove;
 
 const plainly = f => { const t = r.toneMapping; r.toneMapping = T.NoToneMapping; f(); r.toneMapping = t; };
 // small pictures of each look for the shop, drawn once
@@ -481,10 +545,53 @@ const mugB = (m, fill, band) => { C(0, 0, 0, .44, .34, .62, m); C(0, .59, 0, .38
 const whip = (y, R, m, n) => { for (let i = 0; i < n; i++) { const q = 1 - i / n; add(new T.TorusGeometry(R * .55 * q + .02, R * .42 * q + .03, 8, 18), m, 0, y + i * R * .5, 0).rotation.x = PI / 2; } O(0, y + n * R * .47, 0, R * .22, m, 1.3); };
 const strawberry = (x, y, z, s) => { O(x, y, z, s, straw, 1.1); for (let i = 0; i < 4; i++) O(x + Math.cos(i * 1.57) * s * .5, y + s * .95, z + Math.sin(i * 1.57) * s * .5, s * .42, leaf, .4); };
 const mint2 = (x, y, z, s, r) => { const l = O(x, y, z, s, leaf, .35); l.scale.z = .55; l.rotation.y = r; };
+const strawT = (m, x, hi) => { const s = add(new T.CylinderGeometry(.04, .04, hi ? .8 : 1.55, 10), m, x, hi ? 1.15 : .85, -.08); s.rotation.z = -x * .5; };
+const tumbler = (m, t) => { C(0, 0, 0, .3, .28, .08, '#eaf5f2'); C(0, .07, 0, .37, .29, .78, m); C(0, .82, 0, .355, .36, .06, t); add(new T.TorusGeometry(.37, .025, 8, 28), white, 0, .87, 0).rotation.x = PI / 2; };
+const cube = (x, y, z) => { const b = B(0, 0, 0, .17, .15, .17, '#eefaf8', .03); b.position.set(x, y + .04, z); b.rotation.set(.3, x * 9 + z * 5, .2); };
+const lemon = (x, y, z) => G(x, y, z, () => { for (const [r, m, d] of [[.2, '#ffd23c', .06], [.17, '#fffbe0', .066], [.14, '#ffe667', .072]]) add(new T.CylinderGeometry(r, r, d, 24), m, 0, 0, 0).rotation.x = PI / 2; }).rotation.y = .4;
+const bowl = (m, band) => { plate(white, .66); C(0, .05, 0, .54, .28, .42, m); add(new T.TorusGeometry(.52, .03, 8, 30), band || m, 0, .465, 0).rotation.x = PI / 2; };
+const crust = () => { C(0, .07, 0, .5, .4, .22, '#dfa259'); for (let i = 0; i < 20; i++) O(Math.cos(i * PI / 10) * .47, .29, Math.sin(i * PI / 10) * .47, .065, i % 2 ? '#eab266' : '#e2a559'); };
+const wedge = (y, h, m) => { const s = new T.Shape(); s.moveTo(0, .5); s.lineTo(-.4, -.32); s.quadraticCurveTo(0, -.52, .4, -.32); s.closePath(); const o = add(new T.ExtrudeGeometry(s, {depth: h - .03, bevelEnabled: true, bevelSize: .02, bevelThickness: .015, bevelSegments: 2, curveSegments: 10}), m, 0, y + h - .015, 0); o.rotation.x = PI / 2; };
+const bread = r => { G(0, 0, 0, () => { B(-.44, 0, -.31, .88, .13, .62, '#c98544', .06); B(-.4, .035, -.27, .8, .11, .54, '#f3d6a0', .05); }).rotation.y = r; };
 const wares = { // the food, modelled large and shrunk when it is served
   latte() { saucer(caramel); mugB(caramel, '#a86a44', creme); const h = new T.Shape(); h.moveTo(0, -1); h.bezierCurveTo(-2, .4, -.8, 1.5, 0, .5); h.bezierCurveTo(.8, 1.5, 2, .4, 0, -1); const o = add(new T.ExtrudeGeometry(h, {depth: .1, bevelEnabled: false}), creme, 0, .638, .02); o.scale.setScalar(.17); o.rotation.x = -PI / 2; },
   tea() { saucer(white); mugB('#dfeed8', '#c9c263', '#7fae7a'); mint2(.08, .67, .05, .16, .5); mint2(-.1, .67, -.04, .14, -.7); B(.3, .28, .33, .17, .2, .03, '#7fae7a', .02).rotation.y = .5; B(.36, .46, .3, .025, .2, .025, white, .01); },
   caramel() { C(0, 0, 0, .34, .26, .34, '#8a5638'); C(0, .3, 0, .37, .335, .3, '#c98a54'); C(0, .58, 0, .4, .37, .3, '#f0d3a6'); C(0, .86, 0, .43, .42, .07, white); whip(.95, .27, white, 2); for (let i = 0; i < 9; i++) O(Math.cos(i * 2.4) * (.1 + i * .02), 1.13 - i * .018, Math.sin(i * 2.4) * (.1 + i * .02), .055, '#b8672c', .7); const s = add(new T.CylinderGeometry(.04, .04, 1.7, 10), '#33664f', .24, .95, 0); s.rotation.z = -.13; },
+  espressoC() { saucer(white); C(0, .08, 0, .31, .22, .4, white); C(0, .46, 0, .27, .27, .03, '#5a3424'); add(new T.TorusGeometry(.12, .04, 8, 18), white, .34, .3, 0); O(-.02, .485, .02, .1, '#b8794c', .15); B(.36, .07, .24, .15, .11, .15, '#fffaf0', .02).rotation.y = .5; },
+  cappu() { saucer('#a9c3df'); mugB('#a9c3df', '#f6e6cc', '#6f98c9'); O(0, .6, 0, .37, '#fbeed8', .22); for (let i = 0; i < 26; i++) O(Math.cos(i * 2.4) * Math.sqrt(i) * .055, .675 - i * .0012, Math.sin(i * 2.4) * Math.sqrt(i) * .055, .022, '#8a5638', .5); },
+  mocha() { saucer(white); mugB('#7a4a35', '#4a2a1e', white); whip(.68, .27, white, 2); for (let i = 0; i < 9; i++) O(Math.cos(i * 2.4) * (.08 + i * .02), .87 - i * .008, Math.sin(i * 2.4) * (.08 + i * .02), .032, '#5a3424'); const s = B(.1, .74, -.1, .07, .42, .07, '#5a3424', .02); s.rotation.z = -.4; },
+  earl() { saucer('#f3d9c8'); mugB('#fbeee2', '#b8652c', '#d98a72'); const l = C(-.06, .62, .04, .17, .17, .035, '#ffd84a'); C(-.06, .645, .04, .13, .13, .02, '#fff0a8'); l.rotation.y = .4; B(.3, .28, .33, .17, .2, .03, '#d98a72', .02).rotation.y = .5; B(.36, .46, .3, .025, .2, .025, white, .01); },
+  chai() { saucer(wood); mugB('#e6b071', '#d9a06a', '#fff4e0'); O(0, .6, 0, .33, '#f3d3a4', .18); for (const [x, z, r] of [[.02, .02, .5], [.02, .02, 2.1]]) { const s = C(x, .67, z, .035, .035, .5, '#8a4f2c'); s.rotation.set(PI / 2, 0, r); s.position.set(x - Math.sin(-r) * -.2, .69, z - Math.cos(r) * .2); } for (let i = 0; i < 5; i++) O(.2 * Math.cos(i * 1.26) - .05, .66, .2 * Math.sin(i * 1.26), .03, '#7a4a2c'); },
+  lemonade() { tumbler('#ffe680', '#fff3b8'); lemon(.33, .98, .1); cube(-.12, .86, .06); cube(.1, .84, -.12); mint2(-.12, 1, .12, .15, .5); mint2(.04, 1.02, .16, .13, -.6); strawT('#ec8f98', -.12); },
+  icedlatte() { C(0, 0, 0, .32, .27, .45, '#f7e6cf'); C(0, .42, 0, .35, .32, .22, '#dcb084'); C(0, .62, 0, .37, .35, .24, '#a86a44'); C(0, .85, 0, .385, .37, .05, white); cube(-.12, .84, .1); cube(.12, .85, -.04); cube(-.05, .84, -.16); strawT('#33664f', .22); },
+  icedtea() { tumbler('#d9843c', '#eba45c'); cube(-.13, .85, .05); cube(.08, .86, -.13); const p = O(.16, .92, .15, .15, '#ffb35c', .5); p.rotation.x = .6; O(-.1, .93, .2, .11, '#f58f52', .5); strawT(white, -.1); mint2(.3, 1, 0, .15, .2); },
+  mango() { C(0, 0, 0, .15, .32, .07, white); C(0, .05, 0, .06, .1, .18, white); C(0, .2, 0, .42, .2, .72, '#ffb52e'); C(0, .9, 0, .4, .41, .07, '#ffd36b'); for (const [x, z] of [[-.13, .1], [.06, .17], [.02, -.05]]) B(x - .07, .94, z - .07, .15, .13, .15, '#ff9a2e', .03).rotation.y = x * 5; mint2(-.17, 1.08, -.06, .15, .8); strawT('#5f9f5a', .2, 1); },
+  shake() { C(0, 0, 0, .15, .34, .07, white); C(0, .05, 0, .07, .12, .16, white); C(0, .18, 0, .42, .24, .74, '#fff0cc'); C(0, .5, 0, .37, .34, .08, '#f7b6bd'); whip(.94, .3, white, 2); O(0, 1.3, .02, .11, '#d9364a'); const s = add(new T.TorusGeometry(.1, .015, 6, 12, 2), '#6fae6a', .08, 1.4, 0); s.rotation.z = 1; strawT(pink, .2, 1); for (let i = 0; i < 8; i++) O(Math.cos(i * 2.4) * .2, 1.06 + i % 2 * .05, Math.sin(i * 2.4) * .2, .025, [pink, blue, butter][i % 3]); },
+  croissant() { plate(); for (let i = -3; i <= 3; i++) { const a = i * .36, q = O(Math.sin(a) * .5, .27, Math.cos(a) * .5 - .32, .3 - Math.abs(i) * .046, i % 2 ? '#d99446' : '#efb766', .85); q.rotation.y = a; q.scale.x = .62; } },
+  cinnamon() { plate('#fbe3e3'); C(0, .08, 0, .5, .5, .36, '#e0a052'); for (let i = 0; i < 44; i++) { const a = i * .38, R = .06 + i * .0095; O(Math.cos(a) * R, .45, Math.sin(a) * R, .06, i % 2 ? '#9a5a30' : '#a8653a', .6); } for (let i = 0; i < 5; i++) { const s = B(0, 0, 0, .06, .035, .8 - Math.abs(i - 2) * .14, white, .02); s.position.set(-.3 + i * .15, .5, 0); s.rotation.y = .6; } for (const a of [.6, 2.1, 3.9]) O(Math.cos(a) * .47, .36, Math.sin(a) * .47, .08, white, 1.5); },
+  muffin() { plate(); C(0, .07, 0, .4, .29, .42, '#7f9fd0'); for (let i = 0; i < 18; i++) { const a = i * PI / 9, b = B(-.015, 0, -.015, .03, .4, .03, '#a9c3e4', .01); b.position.set(Math.cos(a) * .355, .29, Math.sin(a) * .355); b.rotation.z = -Math.cos(a) * .26; b.rotation.x = Math.sin(a) * .26; } O(0, .53, 0, .47, '#e6b06a', .68); O(0, .6, 0, .4, '#f0c386', .66); for (let i = 0; i < 9; i++) { const a = i * 2.4, q = .1 + i * .035; O(Math.cos(a) * q, .87 - q * q * .95, Math.sin(a) * q, .062, '#4a5f9c'); } },
+  cheesecake() { plate('#e6e0f0'); wedge(.08, .1, '#b97a42'); wedge(.18, .42, '#fff0c4'); wedge(.6, .09, '#d9506a'); for (const [x, z] of [[-.02, .32], [.12, .1], [-.13, .08]]) O(x, .74, z, .085, '#c22f50'); mint2(.02, .77, -.08, .12, .3); },
+  brownie() { plate(); B(-.42, .07, -.32, .84, .4, .64, '#5a3222', .06); B(-.43, .43, -.33, .86, .09, .66, '#6f4230', .04); for (const [x, z] of [[-.25, .12], [.02, -.12], [.24, .14], [-.12, -.2], [.28, -.16], [.02, .2]]) O(x, .53, z, .07, '#d9a566', .6); for (let i = 0; i < 4; i++) { const s = B(0, 0, 0, .05, .035, .72, '#f7e2c8', .015); s.position.set(-.28 + i * .19, .54, 0); s.rotation.y = .5; } },
+  lemontart() { plate('#e3efdc'); crust(); C(0, .27, 0, .43, .43, .06, '#ffd94a'); for (let i = 0; i < 7; i++) { const a = i * PI / 3.5; O(Math.cos(a) * .29, .37, Math.sin(a) * .29, .11, white, .9); O(Math.cos(a) * .29, .46, Math.sin(a) * .29, .055, '#fbe3b8', 1.2); } C(0, .33, 0, .17, .17, .04, '#ffe97a').rotation.x = .15; C(.01, .365, .01, .13, .13, .02, '#fff6bd').rotation.x = .15; },
+  macarons() { plate(); const m = (x, y, z, c, rx = 0) => { G(x, y, z, () => { O(0, .06, 0, .25, c, .5); O(0, .2, 0, .25, c, .5); C(0, .09, 0, .235, .235, .08, white); }).rotation.x = rx; }; m(-.27, .1, .1, '#f4a9b8'); m(.27, .1, .12, '#a9d6a4'); m(0, .1, -.28, '#ffd98a'); m(0, .37, .02, '#c3aee0', .12); },
+  pancakes() { plate(); for (let i = 0; i < 4; i++) C(Math.sin(i * 2) * .03, .1 + i * .13, 0, .5, .5, .12, i % 2 ? '#e2a860' : '#edbd7a'); C(.02, .61, 0, .34, .4, .03, '#c4772c'); B(-.12, .63, -.1, .24, .11, .22, '#fff0b0', .03); strawberry(.26, .68, .18, .1); O(-.28, .67, .16, .07, '#4a5f9c'); O(-.18, .67, .28, .07, '#4a5f9c'); },
+  waffles() { plate('#dfe9f4'); for (const [y, r] of [[.09, .15], [.27, -.12]]) G(0, y, 0, () => { B(-.42, 0, -.42, .84, .1, .84, '#dc9c4c', .04); for (let i = 0; i < 5; i++) { B(-.42 + i * .19, .06, -.42, .08, .1, .84, '#eebb70', .03); B(-.42, .06, -.42 + i * .19, .84, .1, .08, '#eebb70', .03); } }).rotation.y = r; O(0, .5, 0, .2, white, .75); strawberry(.03, .66, .02, .11); O(.27, .48, .2, .07, '#4a5f9c'); O(-.24, .48, .24, .07, '#4a5f9c'); C(-.2, .43, -.15, .15, .15, .02, '#c4772c'); },
+  granola() { bowl('#86b8b0'); C(0, .44, 0, .46, .44, .05, white); for (let i = 0; i < 26; i++) O(-.17 + Math.cos(i * 2.4) * Math.sqrt(i) * .045, .5, Math.sin(i * 2.4) * Math.sqrt(i) * .055, .05, ['#d99a4e', '#c07f3a', '#efc27e'][i % 3], .8); strawberry(.22, .52, .16, .1); for (const [x, z] of [[.28, -.06], [.17, -.18], [.3, -.2], [.08, .28]]) O(x, .53, z, .065, '#4a5f9c'); mint2(.1, .56, .02, .13, .4); },
+  eggs() { plate(); G(0, .08, 0, () => { bread(.05); for (const [x, z] of [[-.17, -.04], [.18, .06]]) { O(x, .17, z, .22, white, .24); O(x + .1, .165, z - .08, .13, white, .24); O(x, .21, z, .1, '#ffb52e', .75); } for (let i = 0; i < 9; i++) O(Math.cos(i * 2.4) * .3, .19, Math.sin(i * 2.4) * .2, .02, '#5f9f5a'); }); O(.45, .13, .33, .09, '#e2553f'); O(.32, .13, .42, .09, '#e2553f'); },
+  avo() { plate('#fbe9d2'); G(0, .08, 0, () => { bread(-.08); O(0, .15, 0, .36, '#a9cf6a', .22).scale.z = .8; for (let i = 0; i < 5; i++) { const q = O(-.24 + i * .115, .23, .01, .16, i % 2 ? '#c3e07f' : '#8fbd52', .35); q.scale.x = .32; q.rotation.y = .35; } for (const [x, z] of [[-.27, .2], [.3, -.16], [.27, .2]]) O(x, .2, z, .075, '#e2553f', .8); }); },
+  toastie() { plate('#e3efdc'); for (const s of [-1, 1]) G(s * .2, .1, s * .06, () => { B(-.17, 0, -.36, .34, .12, .72, '#e2a860', .05); B(-.18, .11, -.37, .36, .06, .74, '#ffd15c', .02); B(-.17, .16, -.37, .34, .05, .74, '#d9695a', .02); B(-.19, .2, -.38, .38, .05, .76, '#7fae5a', .02); B(-.17, .24, -.36, .34, .13, .72, '#eeb768', .05); }).rotation.y = s * .22; },
+  soup() { bowl('#fbf1e0', '#c96f4f'); C(0, .43, 0, .46, .44, .05, '#dc4f32'); for (let i = 0; i < 12; i++) O(Math.cos(i * .5) * (.06 + i * .018), .485, Math.sin(i * .5) * (.06 + i * .018), .035, '#ffeeda', .3); mint2(.02, .51, .02, .16, .6); mint2(-.12, .51, .06, .13, -.5); for (const [x, z] of [[.22, -.12], [.26, .06]]) B(x - .05, .47, z - .05, .12, .1, .12, '#e2a860', .02).rotation.y = x * 9; },
+  quiche() { plate(); wedge(.08, .1, '#c98a44'); wedge(.17, .34, '#ffe08a'); wedge(.5, .05, '#eeb35a'); for (let i = 0; i < 7; i++) O(-.36 + i * .12, .52, -.3 - Math.sin((i + .5) / 7 * PI) * .1, .085, i % 2 ? '#d99a52' : '#e2a860'); for (const [x, z, m] of [[0, .3, '#5f9f5a'], [.13, .14, '#e2553f'], [-.12, .1, '#5f9f5a'], [.02, 0, '#e2553f'], [-.02, -.18, '#5f9f5a']]) O(x, .56, z - .04, .055, m, .5); },
+  bagel() { plate(); const t = (y, m, r = .19, sy = .75) => { const o = add(new T.TorusGeometry(.3, r, 12, 26), m, 0, y, 0); o.rotation.x = PI / 2; o.scale.z = sy; }; t(.2, '#d99a52'); t(.32, '#7fae5a', .2, .25); t(.37, white, .2, .35); t(.43, '#f58f6c', .2, .3); t(.55, '#d9964a'); for (let i = 0; i < 22; i++) { const a = i * 2.4, q = .3 + (i % 3 - 1) * .09; O(Math.cos(a) * q, .69 - Math.abs(i % 3 - 1) * .03, Math.sin(a) * q, .024, i % 4 ? white : dark, .7); } },
+  salad() { bowl(wood); for (let i = 0; i < 16; i++) { const a = i * 2.4, q = Math.sqrt(i) * .1; const l = O(Math.cos(a) * q, .52 + (i % 3) * .05, Math.sin(a) * q, .17, ['#7cbf5c', '#a3d977', '#5fa84e'][i % 3], .4); l.rotation.set(i, i * 2, .4); } for (const [x, z] of [[.24, .16], [-.22, .2], [.02, -.16], [.02, .3]]) O(x, .64, z, .085, '#e2553f'); for (const [x, z] of [[-.08, .06], [.2, -.1]]) { C(x, .68, z, .11, .11, .03, '#5fa84e'); C(x, .7, z, .09, .09, .025, '#e6f4c4'); } for (const [x, z] of [[.1, .16], [-.27, -.04]]) { C(x, .67, z, .08, .08, .03, '#e0507a'); C(x, .69, z, .065, .065, .025, white); } },
+  blossom() { saucer('#f9d3dc'); mugB('#fbe7ec', '#f3b8c4', '#ec8f98'); O(0, .6, 0, .33, '#fbdfe4', .18); for (const [x, z, s] of [[0, 0, 1], [.2, -.12, .55], [-.2, .13, .55]]) { for (let i = 0; i < 5; i++) O(x + Math.cos(i * 1.257) * .085 * s, .69, z + Math.sin(i * 1.257) * .085 * s, .062 * s, i % 2 ? '#f08ba6' : '#f6a9bd', .5); O(x, .71, z, .042 * s, '#ffd84a'); } O(.5, .08, .28, .06, '#f6a9bd', .4); },
+  tart() { plate('#fbe3e3'); crust(); C(0, .27, 0, .43, .43, .05, '#fff0b8'); for (let i = 0; i < 6; i++) strawberry(Math.cos(i * PI / 3) * .27, .39, Math.sin(i * PI / 3) * .27, .12); strawberry(0, .43, 0, .13); },
+  slush() { tumbler('#f2566c', '#ff8a96'); for (let i = 0; i < 9; i++) O(Math.cos(i * 2.4) * Math.sqrt(i) * .085, .92 + (i < 4 ? .09 : 0), Math.sin(i * 2.4) * Math.sqrt(i) * .085, .13, i % 2 ? '#ff8a96' : '#f76d80'); G(.3, 1, .16, () => { const w = (r, m, d) => { const o = add(new T.CylinderGeometry(r, r, d, 24, 1, false, 0, PI), m, 0, 0, 0); o.rotation.x = PI / 2; }; w(.3, '#4f9350', .07); w(.265, '#e9f5d0', .075); w(.24, '#f2566c', .08); for (const x of [-.12, 0, .12]) O(x, .1, .045, .02, dark); }).rotation.set(0, .3, -.5); strawT('#5f9f5a', -.18); },
+  peach() { C(0, 0, 0, .16, .33, .06, white); C(0, .04, 0, .07, .11, .2, white); C(0, .22, 0, .46, .16, .28, '#dff0ee'); O(-.17, .6, .08, .25, '#ffc48a'); O(.18, .6, .08, .25, '#ffe3bd'); O(0, .84, -.02, .25, '#ffab73'); const w = B(.16, .72, -.24, .13, .6, .05, '#d99a52', .02); w.rotation.z = -.35; for (const x of [-.32, .34]) { const s = O(x, .53, .26, .12, '#ff9148', .5); s.rotation.z = x; } mint2(-.03, 1.07, .06, .13, .4); },
+  pumpkin() { saucer('#e8b06a'); mugB('#e58a3c', '#c9762f', '#5f8f52'); whip(.68, .29, white, 2); for (let i = 0; i < 12; i++) O(Math.cos(i * 2.4) * (.06 + i * .018), .92 - i * .014, Math.sin(i * 2.4) * (.06 + i * .018), .022, '#a8571f'); const s = C(.15, .75, -.08, .035, .035, .52, '#8a4f2c'); s.rotation.z = -.4; G(.46, .06, .3, () => { for (let i = 0; i < 6; i++) O(Math.cos(i * 1.05) * .07, .09, Math.sin(i * 1.05) * .07, .09, '#ef8a32'); C(0, .16, 0, .02, .03, .08, '#5f8f52'); }); },
+  applepie() { plate(); C(0, .07, 0, .54, .42, .24, '#d99a52'); C(0, .29, 0, .47, .47, .05, '#c4702c'); for (let i = -2; i <= 2; i++) { const L = 2 * Math.sqrt(.23 - i * i * .032); B(-L / 2, .33, i * .18 - .045, L, .05, .09, '#f0c07a', .02); B(i * .18 - .045, .355, -L / 2, .09, .05, L, '#eab266', .02); } const e = add(new T.TorusGeometry(.5, .06, 8, 30), '#e6ab5e', 0, .34, 0); e.rotation.x = PI / 2; O(.0, .47, 0, .15, white, .8); },
+  peppermint() { saucer(white); mugB('#d9445a', '#5a3222', white); whip(.68, .27, white, 2); for (let i = 0; i < 7; i++) O(Math.cos(i * 2.4) * (.08 + i * .025), .89 - i * .014, Math.sin(i * 2.4) * (.08 + i * .025), .035, i % 2 ? '#e2455c' : '#ffb9c2'); G(.2, .62, -.12, () => { for (let i = 0; i < 9; i++) C(0, i * .065, 0, .038, .038, .065, i % 2 ? white : '#e2455c'); for (let i = 0; i < 6; i++) O(-.1 + Math.cos(i * .6) * .1, .59 + Math.sin(i * .6) * .1, 0, .04, i % 2 ? '#e2455c' : white); }).rotation.z = -.18; },
+  ginger() { plate('#e3efdc'); G(0, .14, .02, () => { const m = '#b8733a'; G(0, 0, 0, () => { O(0, .02, -.3, .23, m, .3); O(0, .02, .06, .25, m, .3); for (const s of [-1, 1]) { const a = O(s * .29, .02, -.04, .13, m, .5); a.scale.x = 1.7; a.rotation.y = s * .35; const l = O(s * .15, .02, .34, .14, m, .5); l.scale.z = 1.5; O(s * .08, .09, -.33, .03, dark, .6); O(s * .37, .09, -.01, .035, white, .6); O(s * .17, .09, .47, .035, white, .6); } for (const z of [-.04, .09]) O(0, .1, z, .04, '#e2455c', .7); for (let i = -2; i <= 2; i++) O(i * .045, .09, -.235 - Math.abs(i) * .018 + .03, .02, white, .6); }).rotation.x = .0; }).rotation.set(.32, .25, 0); },
   togo() { C(0, 0, 0, .36, .27, .85, caramel); C(0, .28, 0, .335, .305, .26, creme); C(0, .8, 0, .4, .4, .12, choc); C(0, .9, 0, .3, .33, .07, choc); },
   cocoa() { saucer(white); mugB(white, '#7a4a35', pink); for (const [x, z, r, m] of [[-.15, .06, .2, white], [.13, .13, .6, '#f9c3c9'], [.03, -.15, 1, white]]) B(x - .1, .6, z - .1, .2, .17, .2, m, .05).rotation.y = r; },
   berry() { C(0, 0, 0, .36, .25, .95, '#f28fa0'); C(0, .42, 0, .325, .295, .2, white); C(0, .88, 0, .4, .38, .1, white); whip(.97, .24, white, 2); strawberry(-.02, 1.27, .06, .11); const s = add(new T.CylinderGeometry(.04, .04, 1.6, 10), white, .24, .9, 0); s.rotation.z = -.13; },
@@ -497,7 +604,7 @@ const ware = k => { if (!pantry[k]) { const g = new T.Group(), q = new T.Group()
 
 /* order bubbles: a picture of the food, plus a progress ring or a check on top */
 /* order balloons: each design paints a card for the food, its progress (0 to 1) and a ready mark */
-const bubMat = {}, BW = 160, BH = 184, foodCut = {}, sprite = c => { const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return new T.SpriteMaterial({map: t, depthTest: false, toneMapped: false}); };
+const bubMat = new Proxy({}, {get(t, k) { if (!t[k] && k in ITEM) { const q = foodCut(k); t[k] = paper(g => DESIGN.card(g, (g, x, y, z) => g.drawImage(q, x - z / 2, y - z / 2, z, z))); } return t[k]; }}), BW = 160, BH = 184, sprite = c => { const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return new T.SpriteMaterial({map: t, depthTest: false, toneMapped: false}); };
 const doneGreen = '#5f9f5a', shadeOn = (g, f, y = 4, b = 9, a = .3) => { g.save(); g.shadowColor = `rgba(50,40,28,${a})`; g.shadowBlur = b; g.shadowOffsetY = y; f(); g.restore(); };
 const rrect = (g, x, y, w, h, q) => { g.beginPath(); g.roundRect(x, y, w, h, q); }, tickAt = (g, x, y, q) => { g.fillStyle = '#4f9350'; g.strokeStyle = '#fff'; g.lineWidth = q * .24; g.beginPath(); g.arc(x, y, q, 0, 7); g.fill(); g.stroke(); g.lineWidth = q * .3; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(x - q * .42, y + q * .04); g.lineTo(x - q * .1, y + q * .36); g.lineTo(x + q * .46, y - q * .32); g.stroke(); };
 const leafAt = (g, x, y, a, q, c) => { g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = c; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(q * .55, -q * .55, 0, -q * 1.25); g.quadraticCurveTo(-q * .55, -q * .55, 0, 0); g.fill(); g.restore(); };
@@ -513,16 +620,15 @@ const ICON = { // what each mood looks like inside the note
   angry(g, x, y, z) { const q = z * .4; headAt(g, x, y, q, '#f39a55'); for (const s of [-1, 1]) { g.beginPath(); g.arc(x + s * q * .38, y - q * .02, q * .12, 0, 7); g.fill(); g.lineWidth = q * .14; g.beginPath(); g.moveTo(x + s * q * .64, y - q * .4); g.lineTo(x + s * q * .2, y - q * .29); g.stroke(); } g.lineWidth = q * .12; g.beginPath(); g.moveTo(x - q * .36, y + q * .47); g.quadraticCurveTo(x - q * .18, y + q * .3, x, y + q * .43); g.quadraticCurveTo(x + q * .18, y + q * .56, x + q * .36, y + q * .39); g.stroke(); }
 };
 const paper = f => { const [c, g] = cv(BW, BH); f(g); return sprite(c); };
+const cutBox = (() => { const s = new T.Scene(), c = new T.OrthographicCamera(-.98, .98, .98, -.98, .1, 60); s.add(new T.HemisphereLight('#fffaf0', '#f3d9bf', 1.95)); const d = new T.DirectionalLight('#fff0d8', 2.1); d.position.set(2, 7, 5); s.add(d); return [s, c]; })(), cuts = {};
+function foodCut(k) { // drawn the first time it is needed, on black and on white; the difference tells what is see-through
+  if (cuts[k]) return cuts[k]; const [s, c] = cutBox, w = ware(k), pr = r.getPixelRatio(); w.scale.setScalar(1 / .29); w.updateMatrixWorld(true); const q3 = new T.Box3().setFromObject(w), mid = {berry: .74, caramel: .74, cake: .42, donut: .42, bun: .36, latte: .3, tea: .3, cocoa: .3}[k] ?? (q3.min.y + q3.max.y) / 2; s.add(w); c.zoom = Math.min(1, 1.78 / (q3.max.y - q3.min.y + .3)); c.updateProjectionMatrix(); c.position.set(5, 12 + mid, 20); c.lookAt(0, mid, 0);
+  r.setPixelRatio(1); r.setSize(320, 320, false);
+  const [a, b] = ['#000000', '#ffffff'].map(q => { s.background = new T.Color(q); plainly(() => r.render(s, c)); const [, g] = cv(320, 320); g.drawImage(r.domElement, 0, 0); return g.getImageData(0, 0, 320, 320); });
+  for (let i = 0; i < a.data.length; i += 4) { const al = 255 - Math.min(255, Math.max(0, b.data[i + 1] - a.data[i + 1])); for (let j = 0; j < 3; j++) a.data[i + j] = al ? Math.min(255, a.data[i + j] * 255 / al) : 0; a.data[i + 3] = al; }
+  const [q, g] = cv(320, 320); g.putImageData(a, 0, 0); s.remove(w); r.setPixelRatio(pr); r.setSize(view.clientWidth || 1, view.clientHeight || 1, false); if (window.cafe) queueMicrotask(() => frame(1)); return cuts[k] = q;
+}
 {
-  const s = new T.Scene(), c = new T.OrthographicCamera(-.98, .98, .98, -.98, .1, 60); s.add(new T.HemisphereLight('#fffaf0', '#f3d9bf', 1.95)); const d = new T.DirectionalLight('#fff0d8', 2.1); d.position.set(2, 7, 5); s.add(d);
-  const pr = r.getPixelRatio(); r.setPixelRatio(1); r.setSize(320, 320, false);
-  for (const k in ITEM) { // draw the food on black and on white; the difference tells what is see-through
-    const w = ware(k), mid = {berry: .74, caramel: .74, cake: .42, donut: .42, bun: .36}[k] ?? .3; w.scale.setScalar(1 / .29); s.add(w); c.position.set(5, 12 + mid, 20); c.lookAt(0, mid, 0);
-    const [a, b] = ['#000000', '#ffffff'].map(q => { s.background = new T.Color(q); plainly(() => r.render(s, c)); const [, g] = cv(320, 320); g.drawImage(r.domElement, 0, 0); return g.getImageData(0, 0, 320, 320); });
-    for (let i = 0; i < a.data.length; i += 4) { const al = 255 - Math.min(255, Math.max(0, b.data[i + 1] - a.data[i + 1])); for (let j = 0; j < 3; j++) a.data[i + j] = al ? Math.min(255, a.data[i + j] * 255 / al) : 0; a.data[i + 3] = al; }
-    const [q, g] = cv(320, 320); g.putImageData(a, 0, 0); foodCut[k] = q; s.remove(w); bubMat[k] = paper(g => DESIGN.card(g, (g, x, y, z) => g.drawImage(q, x - z / 2, y - z / 2, z, z)));
-  }
-  r.setPixelRatio(pr);
   bubMat.order = paper(g => DESIGN.card(g, ICON.order)); bubMat.happy = paper(g => DESIGN.card(g, ICON.happy));
   bubMat.angry = paper(g => { DESIGN.card(g, ICON.angry); g.lineWidth = 8; g.strokeStyle = '#e07b39'; rrect(g, 22, 32, 116, 116, 36); g.stroke(); });
   bubMat.heart = paper(g => DESIGN.card(g, (g, x, y, z) => { g.fillStyle = '#e2596a'; drawHeart(g, x, y + z * .03, z * .25); }));
@@ -639,6 +745,7 @@ const ST = { // station: name, where to stand, facing, animation, tap box
   blender: ['Blender', 7.42, 2.05, PI, 'make', [7.42, 2.3, .65, 1.7, 1.5, 1]],
   oven: ['Oven', 2.05, 2.4, -PI / 2, 'make', [.8, 2.4, 2.4, 1.2, 1.6, 1.6]],
   pastry: ['Pastries', 7, 5.35, 0, 'make', [7, 1.5, 6.7, 2, 2.4, 1.6]],
+  stove: ['Stove', 2.4, 2.05, PI, 'make', [2.12, 2.4, .68, 1.3, 1.6, 1.2]],
   sink: ['Clean', 2.05, 3.75, -PI / 2, 'wash', [.7, 1.9, 3.9, 1, .8, 1]],
   pickup: ['Pickup', 5.1, 5.35, 0, 'give', [5.1, 1.9, 6.75, 1.3, .6, .9]],
   t0: ['Table', 12.9, 6.9, PI / 2, 'give', [14.6, 1, 6.9, 2.2, 1.2, 2.2]],
@@ -775,13 +882,13 @@ const JOBS = {
     if (!line.length) return; const mine = () => who || line[0];
     while (helps('cashier') && mine() && !mine().taken) { say(me$.crew.cashier.name + ' is at the till'); if (!who) return; yield; } if (who?.taken) return;
     yield* at('till', .1, 'Going to the till', 'idle'); while (mine() && !mine().taken && (!mine().ready || mine().by)) yield;
-    const c = mine(); if (!c || c.taken) return; c.by = me; yield* at('till', .9, 'Ringing up a ' + ITEM[c.want].n.toLowerCase(), 'type', u => c.prog = .1 + u * .25); ringUp(c);
+    const c = mine(); if (!c || c.taken) return; c.by = me; yield* at('till', .9, 'Ringing up ' + oneOf(ITEM[c.want].n), 'type', u => c.prog = .1 + u * .25); ringUp(c);
   },
   *make(k, who) {
     if (who?.made || !unmade(k).length) return; if (hands.length > 5) yield* JOBS.serve();
     yield* at(k, .05, 'Heading to the ' + LOOKS5[k][me$.m[k].l - 1].toLowerCase(), 'idle');
     const all = unmade(k), list = (all.includes(who) ? [who, ...all.filter(c => c != who)] : all).slice(0, Math.min(batch(k), 6 - hands.length)); if (!list.length) return; list.forEach(c => c.by = me);
-    yield* at(k, speed(k), 'Making ' + (list.length > 1 ? list.length + ' orders' : 'a ' + ITEM[list[0].want].n.toLowerCase()), 'make', u => list.forEach(c => c.prog = Math.max(c.prog, .35 + u * .65)));
+    yield* at(k, speed(k), 'Making ' + (list.length > 1 ? list.length + ' orders' : oneOf(ITEM[list[0].want].n)), 'make', u => list.forEach(c => c.prog = Math.max(c.prog, .35 + u * .65)));
     for (const c of list) { c.made = true; hands.push(c); } showHands(); yield* wait(.15);
   },
   *order(c) { if (!c.taken) yield* JOBS.till(c); if (!c.tap && helps('barista') && DRINKS(c)) return; while (c.by && c.by != me && !c.made) { say('Someone is already on it'); yield; } if (c.taken && !c.made) yield* JOBS.make(ITEM[c.want].st, c); },
@@ -875,7 +982,7 @@ function takePass(c) { const i = pass.indexOf(c); if (i >= 0) pass[i] = null; if
 const wantsToOrder = c => c.run && !c.taken && !c.leaving && (line.includes(c) || !!c.table);
 function ringUp(c) { // the order is in, from the till or from a table
   if (!c.table) { c.seat = c.wantSeat && seats.find(s => !s.who && !s.dirty) || null; if (c.seat) c.seat.who = c; line.splice(line.indexOf(c), 1); }
-  c.kind = c.want == 'latte' && !c.seat ? 'togo' : c.want; c.t0 = now; c.taken = true; c.by = null; if (!c.asked) c.asked = 1; orders.push(c);
+  c.kind = ['latte', 'cappu', 'chai'].includes(c.want) && !c.seat ? 'togo' : c.want; c.t0 = now; c.taken = true; c.by = null; if (!c.asked) c.asked = 1; orders.push(c);
 }
 function handOver(c) { const w = ware(c.kind); if (c.seat) c.seat.dish.add(w); else { w.position.set(-.45 + picks.indexOf(c) * .3, 0, 0); tray.add(c.pack = w); } c.served = true; c.by = null; orders.splice(orders.indexOf(c), 1); pay(c); }
 const crumbM = ['#e9c28a', '#d9a368'];
@@ -1025,7 +1132,7 @@ function* life(c, seat) {
   c.g.visible = true; Object.assign(c, {taken: 0, served: 0, ready: 0, seated: 0, made: 0, asked: 0, prog: 0, atPick: 0, table: 0, tap: 0, by: null, plate: null, seat: null, sit: 0, pack: null}); hold(c);
   if (seat) { c.seat = seat; seat.who = c; c.want = c.kind = 'latte'; c.g.position.set(seat.x, 0, seat.z); c.ry = c.g.rotation.y = seat.ry; c.sit = c.seated = 1; seat.dish.add(ware('latte')); }
   else {
-    { const f = WHO[folk.indexOf(c)][1]; c.want = me$.sp && onMenu(me$.sp) && Math.random() < .35 ? me$.sp : onMenu(f) && Math.random() < .4 ? f : rnd(Object.keys(ITEM).filter(onMenu)); } c.wantSeat = Math.random() < .7;
+    { const f = WHO[folk.indexOf(c)][1]; c.want = choose(f); } c.wantSeat = Math.random() < .7;
     { const s = helps('waiter') && Math.random() < .75 && seats.find(s => !s.who && !s.dirty); if (s) { c.table = 1; c.seat = s; s.who = c; } else line.push(c); } // with a waiter around, some guests sit down first
     c.g.position.set(-.85, 0, 11.7); c.ry = c.g.rotation.y = PI / 2; act(c, 'idle'); while (doorA < .75) yield; yield* go(c, [[1, 11.7]], 2.4);
     if (c.table) { yield* sitDown(c); c.ready = 1; }
@@ -1052,13 +1159,14 @@ function* hop(c, x, z, sit, ry) { const a = c.g.position.x, b = c.g.position.z, 
 function* catLife() { const spots = [[9.4, 8.6], [10.6, 9.2], [3.6, 13.4], [9.6, 15.8], [9.3, 2.6], [16, 11]]; for (;;) { cat.nap = 1; yield* wait(6 + Math.random() * 9); cat.nap = 0; yield* wait(.5); const [x, z] = rnd(spots); yield* go(cat, route(cat.g.position.x, cat.g.position.z, x, z), 1.5); } }
 let catRun;
 function place(k) { // put a one-time purchase in the room
+  if (k == 'stove') { jars.visible = false; install(k); hits.add(hitBox(k)); return rig.stove; }
   const g = extras[k](); if (k != 'cat') { bake(g); if (k == 'lights') g.traverse(o => { o.castShadow = false; }); } else { blob(cat.g, 0, 0, .9); catRun = catLife(); }
   if (MORE[k]) { const [n, x, z, a, b] = MORE[k]; TABLES.push([x, z, .85]); rounds.push([x, z, .95]); for (const q of [-1.35, 1.35]) { STOOLS.push([x + a * q, z + b * q]); rounds.push([x + a * q, z + b * q, .5]); } survey(); addSeats(n); hits.add(hitBox('t' + n)); }
   return g;
 }
 const hits = new T.Group(), hitBox = k => { const [x, y, z, w, h, d] = ST[k][5], o = new T.Mesh(new T.BoxGeometry(w, h, d)); o.position.set(x, y, z); o.k = k; o.updateMatrixWorld(true); return o; };
-for (const k in ST) if (!/t[2-4]/.test(k)) hits.add(hitBox(k));
-for (const k of ['table', 'table4', 'table5', 'lights', 'cat']) if (me$[k]) place(k);
+for (const k in ST) if (!/t[2-4]|stove/.test(k)) hits.add(hitBox(k));
+for (const k of ['table', 'table4', 'table5', 'lights', 'cat', 'stove']) if (me$[k]) place(k);
 
 let doorA = 0, doorV = 0, doorHold = 0, next = 1.8;
 // the cafe opens empty: customers come in one at a time, slowly at first
@@ -1082,7 +1190,7 @@ function step(d) {
   door.rotation.y = doorA * 1.45; sign.rotation.x = Math.sin(now * 2.2) * .05 + Math.sin(now * 5) * .05 * Math.min(1, Math.abs(doorV));
   sway.forEach((l, i) => { l.rotation.z = Math.sin(now * 1.3 + i) * .06; l.rotation.x = Math.cos(now * 1.1 + i * 2) * .05; });
   for (const k in rig) { const b = using(k); rig[k].rotation.z = b ? Math.sin(now * 50) * (k == 'blender' ? .03 : k == 'pastry' ? 0 : .008) : 0; }
-  if ((sT -= dt) < 0) { const hot = inUse('espresso') || inUse('oven') || inUse('sink'); sT = hot ? .1 : .5; if (inUse('oven')) puff(1.2, 2.9, 2.3); else if (inUse('sink')) puff(.75, 1.85, 3.9, .7); else puff(3.9 + (Math.random() > .5 ? .7 : 0), 2.15, 1, inUse('espresso') ? 1.3 : .7); for (const s of seats) if (s.who?.served && s.dish.children.length && (['latte', 'cocoa', 'tea'].includes(s.who.want))) puff(s.dish.position.x, 1.75, s.dish.position.z, .45); }
+  if ((sT -= dt) < 0) { const hot = inUse('espresso') || inUse('oven') || inUse('sink') || inUse('stove'); sT = hot ? .1 : .5; if (inUse('oven')) puff(1.2, 2.9, 2.3); else if (inUse('stove')) puff(2.12, 2.9, .75); else if (inUse('sink')) puff(.75, 1.85, 3.9, .7); else puff(3.9 + (Math.random() > .5 ? .7 : 0), 2.15, 1, inUse('espresso') ? 1.3 : .7); for (const s of seats) if (s.who?.served && s.dish.children.length && (ITEM[s.who.want].st == 'espresso' || s.who.want == 'soup')) puff(s.dish.position.x, 1.75, s.dish.position.z, .45); }
   drift();
   if (ring.t < 1) { ring.t += dt * 1.8; ring.scale.setScalar(.5 + ring.t * .6); ring.material.opacity = 1 - ring.t; ring.visible = ring.t < 1; }
 }
@@ -1173,7 +1281,7 @@ r.domElement.addEventListener('click', e => {
 });
 const bubbleAt = c => { const w = view.clientWidth, h = view.clientHeight, v = new T.Vector3(c.g.position.x, c.g.position.y + c.bub.position.y, c.g.position.z).project(cam), px = h / (cam.top - cam.bottom), R = c.bub.scale.x * px / 2; return [(v.x + 1) / 2 * w, (1 - v.y) / 2 * h - c.bub.scale.y * px + R, R]; };
 /* the notebook: orders, upgrades and cleaning */
-const foodPic = {}; for (const k in ITEM) { const [c, g] = cv(132, 132); g.fillStyle = '#fff6e4'; g.fillRect(0, 0, 132, 132); g.drawImage(foodCut[k], 0, 0, 132, 132); foodPic[k] = c.toDataURL(); }
+const foodPic = new Proxy({}, {get(t, k) { if (!t[k] && k in ITEM) { const [c, g] = cv(132, 132); g.fillStyle = '#fff6e4'; g.fillRect(0, 0, 132, 132); g.drawImage(foodCut(k), 0, 0, 132, 132); t[k] = c.toDataURL(); } return t[k]; }});
 const dirty = () => [...new Set(seats.filter(s => s.dirty).map(s => s.t))], TABS = {orders: ['Orders', () => tix.size], shop: ['Upgrades', () => deals()], clean: ['Clean', () => dirty().length]};
 const HI = (() => { const v = s => `<svg viewBox="0 0 48 48" aria-hidden="true">${s}</svg>`, cloud = (c, y = 0) => `<path transform="translate(0 ${y})" d="M13 34a8 8 0 0 1 0-16 12 12 0 0 1 22-2 9 9 0 0 1 1 18z" fill="${c}"/>`; return {
 build: v('<rect x="21" y="18" width="7" height="26" rx="3.500" fill="#b97a48" transform="rotate(38 24 30)"/><path d="M14 8l17 1q8 2 10 11l-7 1q-2-4-6-4l-6 6-10-9z" fill="#7d8b96"/><path d="M14 8l17 1q3 .7 5 3L18 14l-6-1z" fill="#aebac3"/>'), menu: v('<path d="M10 44l5-34h18l5 34h-5l-2-11H17l-2 11z" fill="#b97a48"/><rect x="11" y="6" width="26" height="28" rx="3" fill="#c98a54"/><rect x="14" y="9" width="20" height="22" rx="2" fill="#3f5d4d"/><path d="M18 15h12M18 20h8M18 25h10" stroke="#fff6e2" stroke-width="2.400" stroke-linecap="round"/>'), recipes: v('<path d="M8 10q0-4 4-4h26v34H12q-4 0-4 3z" fill="#c4574a"/><path d="M12 38h26v5H12a2.500 2.500 0 0 1 0-5z" fill="#fff6e2"/><path d="M12 6h3v32h-3z" fill="#a34338"/><path d="M19 19h14v4a6 6 0 0 1-6 6h-2a6 6 0 0 1-6-6z" fill="#fff6e2"/><path d="M23 12v4M28 11v5" stroke="#ffd97a" stroke-width="2.200" stroke-linecap="round"/>'), stock: v('<path d="M6 20h36l-3 22H9z" fill="#c98a54"/><path d="M8 26h32M9 33h30" stroke="#9a6238" stroke-width="2.500"/><circle cx="16" cy="16" r="6.500" fill="#d9534f"/><circle cx="29" cy="14" r="7.500" fill="#f3b93f"/><path d="M21 19q-2-12 3-15 4 6 1 15z" fill="#5f9f5a"/><rect x="4" y="18" width="40" height="6" rx="3" fill="#dba56d"/>'), staff: v('<circle cx="33" cy="17" r="6.500" fill="#e0a87e"/><path d="M22 42q0-15 11-15t11 15z" fill="#6f98c9"/><circle cx="18" cy="16" r="8.500" fill="#f2c19b"/><path d="M9 15q1-10 9-10t9 10q-9-5-18 0z" fill="#6a4632"/><path d="M4 43q0-17 14-17t14 17z" fill="#fff6e2"/><path d="M11 43V30h14v13z" fill="#5f9f5a"/>'), shop: v('<rect x="7" y="20" width="26" height="22" rx="4" fill="#8fd0bb"/><rect x="11" y="28" width="18" height="10" rx="2" fill="#3f5d4d"/><path d="M16 34h8l-1 4h-6z" fill="#fff6e2"/><circle cx="13" cy="24" r="1.800" fill="#fff"/><path d="M35 5l9 11h-5v13h-8V16h-5z" fill="#f3b93f"/>'), goals: v('<rect x="8" y="8" width="32" height="36" rx="5" fill="#e8b04a"/><rect x="12" y="13" width="24" height="27" rx="2" fill="#fffaf1"/><rect x="17" y="4" width="14" height="8" rx="3" fill="#33664f"/><path d="M15 20l2.500 2.500 4-4.500M15 30l2.500 2.500 4-4.500" stroke="#5f9f5a" stroke-width="2.800" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 21h7M25 31h7" stroke="#cdbf9f" stroke-width="2.800" stroke-linecap="round"/>'), star: v('<path d="M24 4l6 13 14 1.500-10.500 9.500 3 14L24 35l-12.500 7 3-14L4 18.500 18 17z" fill="#f3b93f"/>'), gem: v('<path d="M13 7h22l9 12-20 24L4 19z" fill="#58b7dd"/><path d="M13 7l5 12h12l5-12z" fill="#b9e8f7"/><path d="M4 19h14l6 24z" fill="#3f98c4"/><path d="M18 19h12l-6 24z" fill="#86d2ec"/>'), coin: v('<circle cx="24" cy="24" r="20" fill="#e0a02f"/><circle cx="24" cy="24" r="14.500" fill="#ffd97a"/><path d="M24 31s-8-4.500-8-9.500a4 4 0 0 1 8-1.500 4 4 0 0 1 8 1.500c0 5-8 9.500-8 9.500z" fill="#e0a02f"/>'), sunny: v('<g stroke="#f0a733" stroke-width="4" stroke-linecap="round"><path d="M24 4v5M24 39v5M4 24h5M39 24h5M10 10l3.500 3.500M34.500 34.500L38 38M38 10l-3.500 3.500M10 38l3.500-3.500"/></g><circle cx="24" cy="24" r="10.500" fill="#ffd04f"/>'), s0: v('<g fill="#f3a5b5"><circle cx="24" cy="12" r="8"/><circle cx="35.500" cy="20.500" r="8"/><circle cx="31" cy="34" r="8"/><circle cx="17" cy="34" r="8"/><circle cx="12.500" cy="20.500" r="8"/></g><circle cx="24" cy="24" r="6" fill="#ffd04f"/>'),
@@ -1224,10 +1332,11 @@ function toggle() { on = !on; label(); if (typeof vitals == 'function') vitals()
 /* ---------- coins, levels and the shop ---------- */
 let shown = me$.coins;
 function hud() { const need = STEPS[me$.lvl - 1]; $('lv').textContent = 'Level ' + me$.lvl; $('lb').style.width = (need ? me$.fill / need * 100 : 100) + '%'; }
-const box = $('box'), K = Object.keys(LOOK), coin = '<u></u>';
-const ONCE = {table: ['Third table', 'Two more seats', 150, 3], table4: ['Fourth table', 'Two more seats', 300, 3, 'table'], table5: ['Fifth table', 'Two more seats', 500, 3, 'table4'], lights: ['Fairy lights', 'Customers come by more often', 220, 5], cat: ['Cafe cat', 'Seated customers tip 1 more', 300, 6]};
-const ART = {shoes: '<path d="M8 40q4-19 15-21l8 10 14 6v8H8z" fill="#6f98c9"/><path d="M7 42h40v5H7z" fill="#c98a54"/>', table: '<path d="M10 22v20h4V24zM40 24v18h4V22zM25 30v18h4V30z" fill="#c99c6c"/><path d="M27 9l22 11-22 12L5 20z" fill="#dfb88c"/><path d="M5 20l22 12 22-12v4L27 36 5 24z" fill="#c99c6c"/>', table4: '<path d="M10 22v20h4V24zM40 24v18h4V22zM25 30v18h4V30z" fill="#c99c6c"/><path d="M27 9l22 11-22 12L5 20z" fill="#dfb88c"/><path d="M5 20l22 12 22-12v4L27 36 5 24z" fill="#c99c6c"/>', table5: '<path d="M10 22v20h4V24zM40 24v18h4V22zM25 30v18h4V30z" fill="#c99c6c"/><path d="M27 9l22 11-22 12L5 20z" fill="#dfb88c"/><path d="M5 20l22 12 22-12v4L27 36 5 24z" fill="#c99c6c"/>', lights: '<path d="M5 14q22 22 44 0" fill="none" stroke="#3f4250" stroke-width="2"/><circle cx="13" cy="25" r="5" fill="#f3b93f"/><circle cx="27" cy="30" r="5" fill="#ec8f98"/><circle cx="41" cy="25" r="5" fill="#6fae9a"/>', cat: '<path d="M12 12l9 7h12l9-7v20a15 13 0 0 1-30 0z" fill="#e9a864"/><circle cx="21" cy="29" r="2.5" fill="#33251f"/><circle cx="33" cy="29" r="2.5" fill="#33251f"/><path d="M25 34h4l-2 3z" fill="#d9534f"/>'};
+const box = $('box'), KS = Object.keys(LOOK), K = KS.filter(has), coin = '<u></u>';
+const ONCE = {table: ['Third table', 'Two more seats', 150, 3], table4: ['Fourth table', 'Two more seats', 300, 3, 'table'], table5: ['Fifth table', 'Two more seats', 500, 3, 'table4'], stove: ['Stove', 'Cook breakfast and lunch', 800, 2], lights: ['Fairy lights', 'Customers come by more often', 220, 5], cat: ['Cafe cat', 'Seated customers tip 1 more', 300, 6]};
+const ART = {stove: '<path d="M8 20h38v26q0 3-3 3H11q-3 0-3-3z" fill="#8fd0bb"/><path d="M6 16h42v6H6z" fill="#3f4250"/><path d="M14 31h26v13H14z" rx="3" fill="#ffc46b"/><circle cx="16" cy="26.500" r="2" fill="#fff"/><circle cx="27" cy="26.500" r="2" fill="#fff"/><circle cx="38" cy="26.500" r="2" fill="#fff"/><path d="M18 6h18v10H18z" fill="#c96f4f"/><path d="M16 4h22v4H16z" fill="#a9673c"/>', shoes: '<path d="M8 40q4-19 15-21l8 10 14 6v8H8z" fill="#6f98c9"/><path d="M7 42h40v5H7z" fill="#c98a54"/>', table: '<path d="M10 22v20h4V24zM40 24v18h4V22zM25 30v18h4V30z" fill="#c99c6c"/><path d="M27 9l22 11-22 12L5 20z" fill="#dfb88c"/><path d="M5 20l22 12 22-12v4L27 36 5 24z" fill="#c99c6c"/>', table4: '<path d="M10 22v20h4V24zM40 24v18h4V22zM25 30v18h4V30z" fill="#c99c6c"/><path d="M27 9l22 11-22 12L5 20z" fill="#dfb88c"/><path d="M5 20l22 12 22-12v4L27 36 5 24z" fill="#c99c6c"/>', table5: '<path d="M10 22v20h4V24zM40 24v18h4V22zM25 30v18h4V30z" fill="#c99c6c"/><path d="M27 9l22 11-22 12L5 20z" fill="#dfb88c"/><path d="M5 20l22 12 22-12v4L27 36 5 24z" fill="#c99c6c"/>', lights: '<path d="M5 14q22 22 44 0" fill="none" stroke="#3f4250" stroke-width="2"/><circle cx="13" cy="25" r="5" fill="#f3b93f"/><circle cx="27" cy="30" r="5" fill="#ec8f98"/><circle cx="41" cy="25" r="5" fill="#6fae9a"/>', cat: '<path d="M12 12l9 7h12l9-7v20a15 13 0 0 1-30 0z" fill="#e9a864"/><circle cx="21" cy="29" r="2.5" fill="#33251f"/><circle cx="33" cy="29" r="2.5" fill="#33251f"/><path d="M25 34h4l-2 3z" fill="#d9534f"/>'};
 const machineNeeds = k => { const m = me$.m[k], l = m.l; return l > 4 ? null : {cost: COST[k][l - 1], lvl: NEED[l - 1][0], n: NEED[l - 1][1]}; };
+const gotStove = () => { K.splice(0, 9, ...KS.filter(has)); };
 const canMachine = k => { const q = machineNeeds(k); return q && me$.coins >= q.cost && me$.lvl >= q.lvl && me$.m[k].n >= q.n; };
 const canOnce = k => !me$[k] && (!ONCE[k][4] || me$[ONCE[k][4]]) && me$.lvl >= ONCE[k][3] && me$.coins >= ONCE[k][2];
 const deals = () => K.filter(canMachine).length + (me$.shoes < 5 && me$.coins >= SHOES[me$.shoes - 1] ? 1 : 0) + Object.keys(ONCE).filter(canOnce).length;
@@ -1237,7 +1346,7 @@ const purse = () => `<span class="purse">${coin}${me$.coins.toLocaleString('en')
 function shop() { if (show) return; if (owed()) return specialty(); openPanel('shop'); }
 let shopSig = '';
 function shopPage() { // redrawn only when something on it changes
-  const sig = JSON.stringify([me$.lvl, me$.fill, me$.m, me$.shoes, me$.table, me$.table4, me$.table5, me$.lights, me$.cat, K.map(canMachine), Object.keys(ONCE).map(canOnce), me$.coins >= SHOES[me$.shoes - 1]], (k, v) => k == 'n' ? undefined : v); if (sig == shopSig) return; shopSig = sig;
+  const sig = JSON.stringify([me$.lvl, me$.fill, me$.m, me$.shoes, me$.table, me$.table4, me$.table5, me$.lights, me$.cat, me$.stove, K.map(canMachine), Object.keys(ONCE).map(canOnce), me$.coins >= SHOES[me$.shoes - 1]], (k, v) => k == 'n' ? undefined : v); if (sig == shopSig) return; shopSig = sig;
   const had = document.activeElement?.id, need = STEPS[me$.lvl - 1];
   const row = (id, art, n, d, p, b, ok) => `<button class="row" id="${id}">${art}<span><strong>${n}</strong><small>${d}</small>${p}</span><em class="${ok ? '' : 'no'}">${b}</em></button>`, svg = k => `<svg viewBox="0 0 54 54" aria-hidden="true">${ART[k]}</svg>`;
   $('p-shop').innerHTML = `<p class="goal">${need ? `${need - me$.fill} more ${need - me$.fill > 1 ? 'upgrades' : 'upgrade'} to reach level ${me$.lvl + 1}` : 'Your cafe is at the top level'}</p>`
@@ -1250,14 +1359,14 @@ function shopPage() { // redrawn only when something on it changes
   if (had && /^[mon]-|^reset/.test(had)) $(had)?.focus(); if (!on) frame(1);
   K.forEach(k => $('m-' + k).onclick = () => detail(k));
   $('o-shoes').onclick = () => { if (!show && me$.shoes < 5 && me$.coins >= SHOES[me$.shoes - 1]) { me$.coins -= SHOES[me$.shoes - 1]; me$.shoes++; const up = bump(); arrive(null, me.g.position.clone().setY(.8), () => {}, () => up && levelUp()); } };
-  Object.keys(ONCE).forEach(k => $('o-' + k).onclick = () => { if (show || !canOnce(k)) return; me$.coins -= ONCE[k][2]; me$[k] = 1; const up = bump(); const at = {table: [6.2, 1, 15.2], table4: [9.8, 1, 15], table5: [15, 1, 11.1], lights: [3, 5, 1], cat: [9.4, .5, 8.6]}[k]; arrive(null, new T.Vector3(...at), () => MORE[k] ? restage(() => place(k)) : place(k), () => up && levelUp()); });
+  Object.keys(ONCE).forEach(k => $('o-' + k).onclick = () => { if (show || !canOnce(k)) return; me$.coins -= ONCE[k][2]; me$[k] = 1; const up = bump(); const at = {table: [6.2, 1, 15.2], table4: [9.8, 1, 15], table5: [15, 1, 11.1], lights: [3, 5, 1], cat: [9.4, .5, 8.6], stove: [2.1, 2.2, .7]}[k]; if (k == 'stove') { gotStove(); drawMenu(); } arrive(null, new T.Vector3(...at), () => MORE[k] ? restage(() => place(k)) : place(k), () => up && levelUp()); });
   $('reset').onclick = () => { const b = $('reset'); if (b.dataset.sure) { try { localStorage.removeItem(KEY); } catch (e) {} wiped = true; location.reload(); } else { b.dataset.sure = 1; b.textContent = 'Tap again to lose all coins and upgrades'; } };
 }
 function detail(k) {
   if (show) return;
   const m = me$.m[k], q = machineNeeds(k), l = m.l, a = l >= 3 && m.a, b = l >= 5 && m.b, img = (n, x, y) => `<img alt="" src="${pic(k, n, x, y)}">`;
   const bar = (n, a, b, lo, hi, f) => { const p = v => Math.max(6, Math.min(100, (v - lo) / (hi - lo) * 100)); return `<div class="stat"><span>${n}</span><i><b style="width:${p(b ?? a)}%"></b><b class="o" style="width:${p(a)}%"></b></i><strong>${f(a)}${b != null ? ' → ' + f(b) : ''}</strong></div>`; };
-  const it = Object.keys(ITEM).find(i => ITEM[i].st == k), N1 = q && l + 1, sec = v => (Math.round(-v * 10) / 10) + 's', num = v => v;
+  const it = Object.keys(ITEM).find(i => ITEM[i].st == k && !ITEM[i].plus && ITEM[i].se == null), N1 = q && l + 1, sec = v => (Math.round(-v * 10) / 10) + 's', num = v => v;
   const miss = !q ? '' : me$.lvl < q.lvl ? 'Reach cafe level ' + q.lvl : m.n < q.n ? `Serve ${q.n - m.n} more` : me$.coins < q.cost ? `Earn ${q.cost - me$.coins} more coins` : '';
   const tick = (ok, t) => `<li class="${ok ? 'ok' : ''}">${t}</li>`;
   openBox(`<header><button id="back">Close</button><h2>${NAMES[k]}</h2>${purse()}</header>
@@ -1278,8 +1387,9 @@ function specialty() {
   draw();
 }
 function bump() { me$.fill++; let up = false; if (STEPS[me$.lvl - 1] && me$.fill >= STEPS[me$.lvl - 1]) { me$.fill = 0; me$.lvl++; up = true; } save(); hud(); return up; }
-const NEWS = {2: ['New on the menu: Hot cocoa', 'Level 3 machines are open'], 3: ['New on the menu: Caramel latte', 'New to buy: Third table', 'Level 4 machines are open'], 4: ['New on the menu: Cake', 'More customers come by'], 5: ['New to buy: Fairy lights', 'The secret final looks are open'], 6: ['New to buy: Cafe cat', 'Your cafe is the talk of the town']};
-function levelUp() { pendingUp = false; drawMenu(); openBox(`<div class="conf" aria-hidden="true">${Array.from({length: 26}, (_, i) => `<i style="left:${i * 37 % 100}%;animation-delay:${i % 9 * .12}s;background:${['#ec8f98', '#f3b93f', '#6fae6a', '#6f98c9'][i % 4]}"></i>`).join('')}</div><b class="num">${me$.lvl}</b><h2>Cafe level ${me$.lvl}</h2><p>Your cafe is getting popular.</p><div class="news">${NEWS[me$.lvl].join('<br>')}</div><button id="ok" class="big">Keep serving</button>`, 'card'); $('ok').onclick = shut; }
+const NEWS = {2: ['New to buy: Stove', 'Level 3 machines are open'], 3: ['New to buy: Third table', 'Level 4 machines are open'], 4: ['More customers come by'], 5: ['New to buy: Fairy lights', 'The secret final looks are open'], 6: ['New to buy: Cafe cat', 'Your cafe is the talk of the town']};
+const newDishes = () => { const l = Object.keys(ITEM).filter(k => ITEM[k].lvl == me$.lvl && open(k)).map(k => ITEM[k].n); return l.length ? 'New dishes: ' + l.slice(0, 4).join(', ') + (l.length > 4 ? ` and ${l.length - 4} more` : '') : ''; };
+function levelUp() { pendingUp = false; drawMenu(); openBox(`<div class="conf" aria-hidden="true">${Array.from({length: 26}, (_, i) => `<i style="left:${i * 37 % 100}%;animation-delay:${i % 9 * .12}s;background:${['#ec8f98', '#f3b93f', '#6fae6a', '#6f98c9'][i % 4]}"></i>`).join('')}</div><b class="num">${me$.lvl}</b><h2>Cafe level ${me$.lvl}</h2><p>Your cafe is getting popular.</p><div class="news">${[newDishes(), ...NEWS[me$.lvl]].filter(Boolean).join('<br>')}</div><button id="ok" class="big">Keep serving</button>`, 'card'); $('ok').onclick = shut; }
 function shut() { seen = null; if (box.open) box.close(); badges(); if (!on) frame(1); }
 box.addEventListener('cancel', e => { if (box.classList.contains('must')) e.preventDefault(); });
 box.addEventListener('click', e => { if (e.target == box && !box.classList.contains('must')) { const q = box.getBoundingClientRect(); if (e.clientY < q.top || e.clientX < q.left || e.clientX > q.right || e.clientY > q.bottom) shut(); } });
@@ -1348,9 +1458,9 @@ let leafM; const small = matchMedia('(pointer:coarse)').matches; // phones and t
 }
 
 /* ---------- the calendar, the weather and the day's goals ---------- */
-const SEASON = ['Spring', 'Summer', 'Autumn', 'Winter'], DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], OPENS = 480, SHUTS = 1200, LAST = 1170; // one second is one minute in the cafe
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], OPENS = 480, SHUTS = 1200, LAST = 1170; // one second is one minute in the cafe
 const dice = (a, b = 0) => { const h = Math.sin(a * 127.1 + b * 311.7) * 43758.5; return h - Math.floor(h); };
-const season = () => ((me$.day - 1) / 14 | 0) % 4, SKY = {sunny: 'Sunny', cloudy: 'Cloudy', rain: 'Rainy', snow: 'Snowy'};
+const SKY = {sunny: 'Sunny', cloudy: 'Cloudy', rain: 'Rainy', snow: 'Snowy'};
 const weather = () => { const q = me$.day < 2 ? 0 : dice(me$.day, 3), s = season(); return s == 3 ? q < .35 ? 'sunny' : q < .6 ? 'cloudy' : 'snow' : q < [.55, .75, .4][s] ? 'sunny' : q < [.78, .88, .7][s] ? 'cloudy' : 'rain'; };
 const warmth = () => Math.round([15, 25, 12, 0][season()] + dice(me$.day, 5) * 6 - (weather() == 'sunny' ? 0 : 3));
 const GOALS = {serve: n => `Serve ${n} customers`, earn: n => `Earn ${n} coins`, fast: n => `Earn ${n} good tips`, clean: n => `Clear ${n} dishes`, sell: n => `Sell ${n} of today's treat: ${ITEM[treat()].n}`};
@@ -1372,7 +1482,8 @@ function heavens() { // light, rain and leaves follow the calendar
   drops.forEach(([x, u, z, H], i) => { const y = (1 - (u + now * (n ? 14 : 1.6) / H) % 1) * H; if (n) { p.setXYZ(i * 2, x, y, z); p.setXYZ(i * 2 + 1, x + .06, y + .95, z); } else p.setXYZ(i, x + Math.sin(now + u * 40) * .4, y, z); }); p.needsUpdate = true;
 }
 function tick() { // the clock on the wall
-  me$.min += dt; if (me$.min >= SHUTS) { me$.day++; me$.min = OPENS; me$.did = {}; me$.got = [0, 0, 0]; save(); note = 'A new day. New goals are ready'; noteT = 4; }
+  if ((boardT -= dt) < 0) { boardT = 8; turnBoard(); }
+  me$.min += dt; if (me$.min >= SHUTS) { const was = season(); me$.day++; me$.min = OPENS; me$.did = {}; me$.got = [0, 0, 0]; save(); note = 'A new day. New goals are ready'; if (season() != was) { note = SEASON[season()] + ' is here, with new seasonal specials'; if (me$.sp && !onMenu(me$.sp)) me$.sp = ''; drawMenu(); save(); } noteT = 4; }
   if ((saveT -= dt) < 0) { saveT = 15; if (!wiped) save(); } heavens();
 }
 let saveT = 15;
@@ -1504,7 +1615,7 @@ $('bar').innerHTML = KEYS.map((k, i) => `<button class="slot" id="k-${k}" aria-l
 $('quick').innerHTML = '<button id="t-orders" data-tip="Orders|Everyone who is waiting|O">Orders<b></b></button><button id="t-clean" data-tip="Clean up|Tables with dirty dishes|C">Clean<b></b></button>';
 function openPanel(k) {
   if (show || dressing) return; if (building) buildMode(false); if (!panel) from = document.activeElement; panel = k; tab = k in TABS ? k : tab;
-  for (const q in PANELS) $('p-' + q).hidden = q != k; $('bt').textContent = PANELS[k]; document.body.classList.add('open'); sigs[k] = ''; $('p-' + k).scrollTop = 0; hideTip(); lit(); badges(); $('hide').focus({preventScroll: true}); if (!on) frame(1);
+  for (const q in PANELS) $('p-' + q).hidden = q != k; $('bt').textContent = PANELS[k]; document.body.classList.add('open'); sigs[k] = ''; if (at$[k]) Object.assign(at$[k], {c: '', g: -1, v: ''}); $('p-' + k).scrollTop = 0; hideTip(); lit(); badges(); $('hide').focus({preventScroll: true}); if (!on) frame(1);
 }
 function closePanel() { if (!panel) return; panel = ''; document.body.classList.remove('open'); lit(); (from?.isConnected && from != document.body ? from : $('k-shop')).focus({preventScroll: true}); from = null; if (!on) frame(1); }
 const lit = () => { for (const k of KEYS) { const y = k == 'build' ? building : k == panel; $('k-' + k).classList.toggle('hot', y); $('k-' + k).setAttribute(k == 'build' ? 'aria-pressed' : 'aria-expanded', y); } };
@@ -1515,19 +1626,58 @@ function tuck() { const all = !!(me$.am && me$.as && me$.ac); document.body.clas
 
 /* panels: each is redrawn only when something on it changes */
 const sigs = {}; function fill(k, html) { if (sigs[k] == html) return; sigs[k] = html; const had = document.activeElement?.id; $('p-' + k).innerHTML = html; if (had && $('p-' + k).querySelector('#' + CSS.escape(had))) $(had).focus({preventScroll: true}); if (!on) frame(1); }
-const FROM = {latte: ['Espresso', 'Warm milk', 'Milk foam'], berry: ['Strawberries', 'Milk', 'Crushed ice'], bun: ['Flour', 'Butter', 'Honey'], donut: ['Sweet dough', 'Chocolate', 'Sprinkles'], cocoa: ['Dark chocolate', 'Warm milk', 'Marshmallows'], tea: ['Green tea', 'Fresh mint', 'Honey'], caramel: ['Espresso', 'Warm milk', 'Caramel sauce', 'Whipped cream'], cake: ['Sponge cake', 'Fresh cream', 'Strawberries']};
 const decoPics = {}; function decoPic(k) { // a small picture of a decoration
   if (decoPics[k]) return decoPics[k]; const g = new T.Group(); within(g, DECOR[k][3]); D.add(g); doll.g.visible = false; D.environment = S.environment; D.environmentIntensity = .5; g.rotation.y = .5;
   const pr = r.getPixelRatio(), H = {plant: [.62, .85], palm: [1.3, 1.45], roses: [.5, .75], lamp: [1.35, 1.5], books: [.75, 1.05], rug: [0, 1.35]}[k]; r.setPixelRatio(1); r.setSize(180, 180, false); shoot(180, 180, 0, ...H); decoPics[k] = r.domElement.toDataURL('image/jpeg', .9);
   r.setPixelRatio(pr); r.setSize(view.clientWidth || 1, view.clientHeight || 1, false); D.remove(g); doll.g.visible = true; g.traverse(o => o.geometry?.dispose()); return decoPics[k];
 }
+/* the menu and the recipe book: categories first, then my own groups inside each */
+const at$ = {menu: {c: '', g: -1, v: ''}, recipes: {c: ''}}; let gone = 0, name0 = '';
+const catCards = p => '<div class="cats">' + CK.map(c => { const l = inCat(c), o = l.filter(open), n = o.filter(onMenu).length, st = !o.length && !me$.stove && ITEM[l[0]].st == 'stove', k = c == 'season' ? l.find(k => ITEM[k].se == season()) : l.find(open) || l[0];
+  return `<button class="cat ${o.length ? '' : 'dim2'}" id="ct-${p}-${c}" data-cat="${c}"><img alt="" src="${foodPic[c == 'bakery' ? 'croissant' : k]}"><span>${esc(CATS[c][0])}</span><small>${st ? 'Needs the stove' : !o.length ? 'Opens later' : p == 'menu' ? `${n} of ${o.length} for sale` : o.length + (o.length > 1 ? ' recipes' : ' recipe')}</small>${c == 'season' ? `<em>${SEASON[season()]}</em>` : st ? '<em>Later</em>' : ''}</button>`; }).join('') + '</div>';
+const crumb = (t, more = '') => `<div class="crumb"><button id="mv-back" data-mv="back">Back</button><span>${t}</span>${more}</div>`;
+const groupsOf = c => { const l = me$.grp[c].map((g, i) => ({n: g.n, k: g.k, i})), used = new Set(l.flatMap(g => g.k)), rest = inCat(c).filter(k => !used.has(k)); if (rest.length) l.push({n: 'Other', k: rest, i: 9}); return l; };
+const sellRow = k => { const y = open(k), sold = me$.s[k] || 0, a = !me$.no[k];
+  return `<div class="it ${y && a ? '' : 'dim'}"><img alt="" src="${foodPic[k]}"><span><strong>${ITEM[k].n}</strong><small>${y ? `${sold.toLocaleString('en')} sold` : lockNote(k)}</small></span>${y ? `<b class="purse">${coin}${price(k)}</b><button class="star" id="sp-${k}" data-sp="${k}" aria-pressed="${me$.sp == k}" aria-label="Make ${ITEM[k].n} the special" ${a ? '' : 'disabled'}>${HI.star}</button><button class="sw" id="mn-${k}" data-mn="${k}" role="switch" aria-checked="${a}" aria-label="Sell ${ITEM[k].n}"><i></i></button>` : ''}</div>`; };
+const getStove = c => !me$.stove && ITEM[inCat(c)[0]].st == 'stove' ? `<p class="lead">Buy the stove to cook these.</p><button class="big wide" data-mv="stove">Go to Upgrades</button>` : '';
+function menuPage() {
+  const q = at$.menu, c = q.c; if (!c) { const n = Object.keys(ITEM).filter(onMenu).length; return `<p class="lead">${n} ${n > 1 ? 'dishes are' : 'dish is'} for sale now. Guests like different things in the morning, at lunch and later on.</p>` + catCards('menu'); }
+  const t = esc(CATS[c][0]), l = groupsOf(c), mine = me$.grp[c];
+  if (q.v == 'groups') return crumb(t) + '<h3>Your groups</h3><p class="lead">Name them how you like. Up to 6 in each category.</p>' + mine.map((g, i) => `<div class="edit"><span>${esc(g.n)}<small>${g.k.map(k => ITEM[k].n).join(', ') || 'Empty'}</small></span><button id="up-${i}" data-mv="up" data-i="${i}" aria-label="Move ${esc(g.n)} up" ${i ? '' : 'disabled'}>Up</button><button id="ed-${i}" data-mv="edit" data-i="${i}" aria-label="Edit ${esc(g.n)}">Edit</button></div>`).join('') + (mine.length < 6 ? '<button class="big wide" id="mv-add" data-mv="add">Add a group</button>' : '');
+  if (q.v == 'edit') { const g = mine[q.g]; return crumb('Edit group') + `<label class="nm">Name<input id="gname" maxlength="18" autocomplete="off" value="${esc(name0)}"></label><h3>Dishes in this group</h3>` + inCat(c).map(k => { const y = g.k.includes(k), o = !y && mine.find(q => q.k.includes(k)); return `<button class="pickd" id="pk-${k}" data-mv="put" data-k="${k}" aria-pressed="${y}"><img alt="" src="${foodPic[k]}"><span>${ITEM[k].n}<small>${y ? 'In this group' : o ? 'Now in ' + esc(o.n) : 'In no group'}</small></span><i></i></button>`; }).join('') + `<button class="wide plain2" id="mv-del" data-mv="del">${gone ? 'Tap again to delete this group' : 'Delete group'}</button>`; }
+  const only = l.some(g => g.i == q.g) ? q.g : -1;
+  return crumb(t, '<button id="mv-groups" data-mv="groups">Edit groups</button>') + getStove(c) + `<div class="chips" role="group" aria-label="Groups"><button id="ch--1" data-mv="only" data-i="-1" aria-pressed="${only < 0}">All</button>${l.map(g => `<button id="ch-${g.i}" data-mv="only" data-i="${g.i}" aria-pressed="${only == g.i}">${esc(g.n)}</button>`).join('')}</div>`
+    + l.filter(g => only < 0 || g.i == only).map(g => { const o = g.k.filter(open), y = o.some(onMenu); return `<div class="gh"><h3>${esc(g.n)}</h3>${o.length ? `<small>Whole group</small><button class="sw" id="gs-${g.i}" data-mv="all" data-i="${g.i}" role="switch" aria-checked="${y}" aria-label="Sell everything in ${esc(g.n)}"><i></i></button>` : ''}</div>` + ([...g.k].sort((a, b) => open(b) - open(a)).map(sellRow).join('') || '<p class="lead">No dishes here yet. Tap Edit groups to add some.</p>'); }).join('');
+}
+function bookPage() {
+  const c = at$.recipes.c; if (!c) return '<p class="lead">Pick a category to see how everything is made.</p>' + catCards('recipes');
+  return crumb(esc(CATS[c][0])) + getStove(c) + groupsOf(c).flatMap(g => g.k).sort((a, b) => open(b) - open(a)).map(k => { const st = ITEM[k].st, y = open(k); return `<article class="rec ${y ? '' : 'dim'}"><img alt="" src="${foodPic[k]}"><div><h3>${ITEM[k].n}</h3>${y ? `<ol>${FROM[k].map(t => `<li>${t}</li>`).join('')}</ol><small>${LOOKS5[st][me$.m[st].l - 1]}, ready in ${Math.round(speed(st) * 10) / 10} seconds. Sells for ${price(k)}.</small>` : `<small>${lockNote(k)}.</small>`}</div></article>`; }).join('');
+}
+const keepOne = off => { if (always().some(k => !off.includes(k))) return true; toast('Keep at least one everyday dish on the menu'); return false; };
+function menuTap(d) {
+  const p = panel, q = at$[p], c = q.c, G = me$.grp[c], i = +d.i; let foc = '', top = 1; const act = d.mv; if (act != 'del') gone = 0;
+  if (d.cat) { Object.assign(q, {c: d.cat, g: -1, v: ''}); foc = 'mv-back'; }
+  if (act == 'back') { if (q.v == 'edit') { q.v = 'groups'; foc = 'ed-' + q.g; q.g = -1; } else if (q.v) { q.v = ''; foc = 'mv-groups'; } else { foc = `ct-${p}-${c}`; q.c = ''; } }
+  if (act == 'groups') { q.v = 'groups'; q.g = -1; foc = 'mv-back'; }
+  if (act == 'only') { q.g = i; foc = 'ch-' + i; }
+  if (act == 'up') { [G[i - 1], G[i]] = [G[i], G[i - 1]]; foc = i > 1 ? 'up-' + (i - 1) : 'ed-0'; top = 0; }
+  if (act == 'add' && G.length < 6) { G.push({n: 'New group', k: []}); q.g = G.length - 1; }
+  if (act == 'edit') q.g = i;
+  if (act == 'add' || act == 'edit') { q.v = 'edit'; name0 = G[q.g].n; foc = act == 'add' ? 'gname' : 'mv-back'; }
+  if (act == 'put') { const g = G[q.g], y = g.k.includes(d.k); for (const x of G) x.k = x.k.filter(k => k != d.k); if (!y) g.k.push(d.k); name0 = g.n; top = 0; }
+  if (act == 'del') { if (!gone) { gone = 1; top = 0; name0 = G[q.g].n; } else { gone = 0; G.splice(q.g, 1); q.v = 'groups'; q.g = -1; foc = 'mv-back'; toast('Group deleted. Its dishes are still on the menu'); } }
+  if (act == 'all') { const o = groupsOf(c).find(g => g.i == i).k.filter(open), y = o.some(onMenu); if (y && !keepOne(o)) return; for (const k of o) y ? me$.no[k] = 1 : delete me$.no[k]; if (me$.no[me$.sp]) me$.sp = ''; drawMenu(); top = 0; }
+  if (act == 'stove') { openPanel('shop'); $('o-stove').scrollIntoView({block: 'center'}); return $('o-stove').focus({preventScroll: true}); }
+  save(); badges(); if (top) $('p-' + p).scrollTop = 0; if (foc) $(foc)?.focus({preventScroll: true}); if (act == 'add') $('gname')?.select();
+}
+$('p-menu').addEventListener('input', e => { const g = me$.grp[at$.menu.c]?.[at$.menu.g]; if (e.target.id == 'gname' && g) { g.n = cleanName(e.target.value).trim() || 'My group'; save(); } });
+$('p-menu').addEventListener('keydown', e => { if (e.target.id == 'gname' && e.key == 'Enter') e.target.blur(); });
 const DRAW = {
   menu() {
-    fill('menu', '<p class="lead">Customers only order what is switched on. They pick the special more often.</p>' + Object.keys(ITEM).map(k => { const y = open(k), sold = me$.s[k] || 0, a = !me$.no[k];
-      return `<div class="it ${y && a ? '' : 'dim'}"><img alt="" src="${foodPic[k]}"><span><strong>${ITEM[k].n}</strong><small>${y ? `${sold.toLocaleString('en')} sold` : 'Opens at level ' + ITEM[k].lvl}</small></span>${y ? `<b class="purse">${coin}${price(k)}</b><button class="star" id="sp-${k}" data-sp="${k}" aria-pressed="${me$.sp == k}" aria-label="Make ${ITEM[k].n} the special" ${a ? '' : 'disabled'}>${HI.star}</button><button class="sw" id="mn-${k}" data-mn="${k}" role="switch" aria-checked="${a}" aria-label="Sell ${ITEM[k].n}"><i></i></button>` : ''}</div>`; }).join(''));
+    fill('menu', menuPage());
   },
   recipes() {
-    fill('recipes', Object.keys(ITEM).map(k => { const st = ITEM[k].st, y = open(k); return `<article class="rec ${y ? '' : 'dim'}"><img alt="" src="${foodPic[k]}"><div><h3>${ITEM[k].n}</h3>${y ? `<ol>${FROM[k].map(t => `<li>${t}</li>`).join('')}</ol><small>${LOOKS5[st][me$.m[st].l - 1]}, ready in ${Math.round(speed(st) * 10) / 10} seconds. Sells for ${price(k)}.</small>` : `<small>You learn this recipe at level ${ITEM[k].lvl}.</small>`}</div></article>`; }).join(''));
+    fill('recipes', bookPage());
   },
   stock() {
     fill('stock', '<h3>Decorations</h3>' + Object.keys(DECOR).map(k => { const n = me$.own[k] || 0, out = placed.filter(p => p.k == k).length; return `<div class="it"><img alt="" src="${decoPic(k)}"><span><strong>${DECOR[k][0]}</strong><small>${n} in storage, ${out} in the cafe</small></span><button class="go" id="pl-${k}" data-pl="${k}">${n ? 'Place' : 'Get one'}</button></div>`; }).join('')
@@ -1540,8 +1690,8 @@ const DRAW = {
   }
 };
 $('pages').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return; const {mn, sp, pl, gl} = b.dataset;
-  if (mn) { if (!me$.no[mn] && Object.keys(ITEM).filter(onMenu).length < 2) { note = 'Keep at least one thing on the menu'; noteT = 3; toast(note); return; } if (me$.no[mn]) delete me$.no[mn]; else me$.no[mn] = 1; if (me$.sp == mn) me$.sp = ''; drawMenu(); save(); }
+  const b = e.target.closest('button'); if (!b) return; const {mn, sp, pl, gl} = b.dataset; if (b.dataset.mv || b.dataset.cat) return menuTap(b.dataset);
+  if (mn) { if (!me$.no[mn] && !keepOne([mn])) return; if (me$.no[mn]) delete me$.no[mn]; else me$.no[mn] = 1; if (me$.sp == mn) me$.sp = ''; drawMenu(); save(); }
   if (sp) { me$.sp = me$.sp == sp ? '' : sp; drawMenu(); save(); }
   if (pl) { brush = pl; return buildMode(true); }
   if (gl) { const g = goals()[gl]; if (me$.got[gl] || (me$.did[g.k] || 0) < g.n) return; me$.got[gl] = 1; me$.coins += g.gift; save(); toast(`${g.gift} coins collected`); }
@@ -1641,5 +1791,5 @@ r.setAnimationLoop(t => {
   if (show) { show.run(d); badges(); frame(); return; }
   if (!on || building || (box.open && !seen)) return; step(d); badges(); drawProfile(); frame();
 });
-window.cafe = {WAIT, TABLES, shut, place(k) { me$[k] = 1; restage(() => place(k)); }, signs, HOME, bigPlant, hireNow(k, v = 0) { if (!me$.crew[k]) { me$.crew[k] = {v, name: CREW[k].pick[v].name, on: 1, look: goodLook(CREW[k].pick[v].look)}; join(k, 1); } }, staff, helps, pass, litter, litterAt, held, needsMe, crewPage, hireCard, facePic, tool, buildMode, buildTap, putDecor, placed, goals, weather, season, heavens, vitals, reach, spots, set brush(k) { brush = k; }, get panel() { return panel; }, get building() { return building; }, get tris() { return r.info.render.triangles; }, cam, profile, drawProfile, WHO, bubMat, ringMat, checkMat, dollYaw(a) { spin = a; }, dressUp, putOn, WEAR, lookPage, dollStep, tuck, get tiles() { return tiles.length; }, get tris() { return r.info.render.triangles; }, set part(k) { part = k; lookPage(1); }, deals, turn, pan, get zoom() { return zoom; }, tapFolk, bubbleAt, step, frame, me, folk, seats, line, orders, hands, todo, ask, state: me$, shop, detail, shut, box, get now() { return now; }, get free() { return grid.filter(c => !c).length * U * U; }, get cam() { return cam; }, get job() { return jobKey; }, get show() { return show; }, get info() { return r.info.render; }, badges, hud};
+window.cafe = {ITEM, CATS, foodPic, foodCut, choose, open, onMenu, turnBoard, get ware() { return ware; }, gotStove, WAIT, TABLES, shut, place(k) { me$[k] = 1; restage(() => place(k)); }, signs, HOME, bigPlant, hireNow(k, v = 0) { if (!me$.crew[k]) { me$.crew[k] = {v, name: CREW[k].pick[v].name, on: 1, look: goodLook(CREW[k].pick[v].look)}; join(k, 1); } }, staff, helps, pass, litter, litterAt, held, needsMe, crewPage, hireCard, facePic, tool, buildMode, buildTap, putDecor, placed, goals, weather, season, heavens, vitals, reach, spots, set brush(k) { brush = k; }, get panel() { return panel; }, get building() { return building; }, get tris() { return r.info.render.triangles; }, cam, profile, drawProfile, WHO, bubMat, ringMat, checkMat, dollYaw(a) { spin = a; }, dressUp, putOn, WEAR, lookPage, dollStep, tuck, get tiles() { return tiles.length; }, get tris() { return r.info.render.triangles; }, set part(k) { part = k; lookPage(1); }, deals, turn, pan, get zoom() { return zoom; }, tapFolk, bubbleAt, step, frame, me, folk, seats, line, orders, hands, todo, ask, state: me$, shop, detail, shut, box, get now() { return now; }, get free() { return grid.filter(c => !c).length * U * U; }, get cam() { return cam; }, get job() { return jobKey; }, get show() { return show; }, get info() { return r.info.render; }, badges, hud};
 </script></body></html>
