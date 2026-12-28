@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Cozy cafe game</title>
-<meta name="claude:search" content="A cozy isometric 3D cafe game. You play the barista: take orders at the till, make drinks and bakes, serve tables and clear up to earn coins and tips. Spend them on machine upgrades that change how each machine looks, pick specialties and raise the cafe level. Soft pastel toy-like look; a relaxed cafe management and tycoon game with progress saved in the browser.">
+<meta name="claude:search" content="A cozy isometric 3D cafe game. You play the barista: tap a customer's order bubble to take and make the order, tap again to serve it, and clear up to earn coins and tips. Spend them on machine upgrades that change how each machine looks, pick specialties and raise the cafe level. Soft pastel toy-like look; a relaxed cafe management and tycoon game with progress saved in the browser.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&display=swap">
 <style>
@@ -319,27 +319,40 @@ const shade = new T.MeshBasicMaterial({map: soft, color: '#8a5a34', transparent:
 const blob = (p, x, z, s, y = .02) => { const o = new T.Mesh(flat, shade); o.position.set(x, y, z); o.scale.set(s, 1, s); p.add(o); };
 for (const [x, z] of TABLES) blob(S, x, z, 2.4); for (const [x, z] of STOOLS) blob(S, x, z, 1.5); blob(S, 1, 11.35, 1.6);
 
-const cup = '#fff6e2', icons = {
-  latte(g) { g.fillStyle = '#c96f4f'; g.beginPath(); g.roundRect(38, 46, 46, 42, [4, 4, 18, 18]); g.fill(); g.lineWidth = 7; g.strokeStyle = '#c96f4f'; g.beginPath(); g.arc(86, 62, 11, -1.4, 1.4); g.stroke(); g.fillStyle = '#6b3d2c'; g.fillRect(42, 46, 38, 7); },
-  berry(g) { g.fillStyle = '#ec8f98'; g.beginPath(); g.moveTo(42, 44); g.lineTo(86, 44); g.lineTo(78, 94); g.lineTo(50, 94); g.fill(); g.strokeStyle = '#6f98c9'; g.lineWidth = 6; g.beginPath(); g.moveTo(66, 44); g.lineTo(76, 24); g.stroke(); },
-  donut(g) { g.fillStyle = '#e0a45e'; g.beginPath(); g.arc(64, 62, 30, 0, 7); g.fill(); g.fillStyle = '#ec8f98'; g.beginPath(); g.arc(64, 60, 25, 0, 7); g.fill(); g.fillStyle = cup; g.beginPath(); g.arc(64, 61, 9, 0, 7); g.fill(); },
-  bun(g) { g.fillStyle = '#d9954f'; g.beginPath(); g.ellipse(64, 66, 34, 25, 0, 0, 7); g.fill(); g.strokeStyle = '#fbe3b3'; g.lineWidth = 5; for (const x of [50, 64, 78]) { g.beginPath(); g.moveTo(x, 52); g.lineTo(x - 5, 64); g.stroke(); } },
-  cocoa(g) { icons.latte(g); g.fillStyle = '#fffaf1'; for (const x of [48, 60, 72]) { g.beginPath(); g.arc(x, 44, 8, 0, 7); g.fill(); } },
-  cake(g) { g.fillStyle = '#f2b6bd'; g.beginPath(); g.moveTo(32, 58); g.lineTo(94, 44); g.lineTo(94, 60); g.fill(); g.fillStyle = '#7a4a35'; g.fillRect(32, 58, 62, 28); g.fillStyle = '#ec8f98'; g.fillRect(32, 68, 62, 7); g.fillStyle = '#d9534f'; g.beginPath(); g.arc(74, 40, 9, 0, 7); g.fill(); },
-  heart(g) { g.fillStyle = '#e2596a'; drawHeart(g, 64, 64, 24); }
-};
-const bubMat = {}; for (const k in icons) { const [c, g] = cv(128, 144); g.fillStyle = cup; g.beginPath(); g.arc(64, 62, 56, 0, 7); g.fill(); g.beginPath(); g.moveTo(48, 108); g.lineTo(64, 140); g.lineTo(80, 108); g.fill(); icons[k](g); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; bubMat[k] = new T.SpriteMaterial({map: t, depthTest: false, toneMapped: false}); }
+const cup = '#fff6e2';
 
 /* ---------- people ---------- */
-const wares = {
-  latte: () => mug(0, 0, 0, blue), togo: () => togo(0, 0, 0),
-  berry: () => { C(0, 0, 0, .15, .11, .36, '#f5a3b0'); C(0, .35, 0, .14, .14, .06, white); B(.02, .3, 0, .04, .32, .04, blue, .01); },
-  donut: () => { C(0, 0, 0, .24, .2, .05, white); donut(0, .12, 0, pink); },
-  cocoa: () => { mug(0, 0, 0, pink); for (const x of [-.05, .05]) O(x, .22, 0, .05, white); },
-  cake: () => { C(0, 0, 0, .24, .2, .05, white); B(-.13, .05, -.11, .26, .2, .22, '#7a4a35', .02); B(-.14, .24, -.12, .28, .06, .24, pink, .02); O(0, .33, 0, .05, red); },
-  bun: () => { C(0, 0, 0, .24, .2, .05, white); O(0, .13, 0, .17, '#d9954f', .7); }
+const straw = '#e8505b', butter = '#ffd98a', creme = '#fff4e0', caramel = '#c98a54';
+const plate = (m = white, R = .72) => C(0, 0, 0, R, R * .72, .08, m), saucer = m => C(0, -.02, 0, .68, .5, .07, m);
+const mugB = (m, fill, band) => { C(0, 0, 0, .44, .34, .62, m); C(0, .59, 0, .38, .38, .05, fill); add(new T.TorusGeometry(.17, .05, 8, 18), m, .46, .31, 0); C(0, .186, 0, .415, .39, .12, band); };
+const whip = (y, R, m, n) => { for (let i = 0; i < n; i++) { const q = 1 - i / n; add(new T.TorusGeometry(R * .55 * q + .02, R * .42 * q + .03, 8, 18), m, 0, y + i * R * .5, 0).rotation.x = PI / 2; } O(0, y + n * R * .47, 0, R * .22, m, 1.3); };
+const strawberry = (x, y, z, s) => { O(x, y, z, s, straw, 1.1); for (let i = 0; i < 4; i++) O(x + Math.cos(i * 1.57) * s * .5, y + s * .95, z + Math.sin(i * 1.57) * s * .5, s * .42, leaf, .4); };
+const mint2 = (x, y, z, s, r) => { const l = O(x, y, z, s, leaf, .35); l.scale.z = .55; l.rotation.y = r; };
+const wares = { // the food, modelled large and shrunk when it is served
+  latte() { saucer(caramel); mugB(caramel, '#a86a44', creme); const h = new T.Shape(); h.moveTo(0, -1); h.bezierCurveTo(-2, .4, -.8, 1.5, 0, .5); h.bezierCurveTo(.8, 1.5, 2, .4, 0, -1); const o = add(new T.ExtrudeGeometry(h, {depth: .1, bevelEnabled: false}), creme, 0, .638, .02); o.scale.setScalar(.17); o.rotation.x = -PI / 2; },
+  togo() { C(0, 0, 0, .36, .27, .85, caramel); C(0, .28, 0, .335, .305, .26, creme); C(0, .8, 0, .4, .4, .12, choc); C(0, .9, 0, .3, .33, .07, choc); },
+  cocoa() { saucer(white); mugB(white, '#7a4a35', pink); for (const [x, z, r, m] of [[-.15, .06, .2, white], [.13, .13, .6, '#f9c3c9'], [.03, -.15, 1, white]]) B(x - .1, .6, z - .1, .2, .17, .2, m, .05).rotation.y = r; },
+  berry() { C(0, 0, 0, .36, .25, .95, '#f28fa0'); C(0, .42, 0, .325, .295, .2, white); C(0, .88, 0, .4, .38, .1, white); whip(.97, .24, white, 2); strawberry(-.02, 1.27, .06, .11); const s = add(new T.CylinderGeometry(.04, .04, 1.6, 10), white, .24, .9, 0); s.rotation.z = -.13; },
+  donut() { plate(); G(0, .45, 0, () => { const t = m => new T.TorusGeometry(.38, m, 14, 30); add(t(.22), caramel, 0, 0, 0).rotation.x = PI / 2; const i = add(t(.229), '#8a5638', 0, .045, 0); i.rotation.x = PI / 2; i.scale.z = .86; for (let i = 0; i < 24; i++) { const a = i * 2.399, k = i % 3 - 1, c = add(new T.CapsuleGeometry(.02, .07, 2, 5), [creme, pink, butter, white][i % 4], Math.cos(a) * (.38 + k * .09), .255 - Math.abs(k) * .03, Math.sin(a) * (.38 + k * .09)); c.rotation.set(PI / 2, 0, a * 2); } }).rotation.x = .85; },
+  bun() { plate(); O(0, .36, 0, .52, '#e9ac62', .76); O(0, .43, 0, .47, '#f3c283', .76); for (let i = 0; i < 16; i++) { const q = i % 3 * .1 + .08, t = i * 2.4; O(Math.cos(t) * q, .785 - q * q * .95, Math.sin(t) * q, .028, creme, .6).scale.x = 1.5; } },
+  cake() { plate('#e3efdc'); C(0, .08, 0, .5, .52, .5, white); C(0, .27, 0, .525, .525, .09, '#f7b6bd'); C(0, .5, 0, .53, .53, .12, white); for (let i = 0; i < 8; i++) O(Math.cos(i * PI / 4) * .4, .65, Math.sin(i * PI / 4) * .4, .085, white, .9); strawberry(0, .74, 0, .14); mint2(.2, .66, .1, .12, -.5); mint2(-.2, .66, .1, .12, .5); }
 };
-const ware = k => { const g = new T.Group(); within(g, wares[k]); return bake(g); };
+const pantry = {}; // each item is modelled once, then copied
+const ware = k => { if (!pantry[k]) { const g = new T.Group(), q = new T.Group(); g.add(q); within(q, wares[k]); q.scale.setScalar(.29); pantry[k] = bake(g); } return pantry[k].clone(); };
+
+/* order bubbles: a picture of the food, plus a progress ring or a check on top */
+const bubMat = {}, BW = 160, BH = 184, sprite = c => { const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return new T.SpriteMaterial({map: t, depthTest: false, toneMapped: false}); };
+function bubble(paint) { const [c, g] = cv(BW, BH); g.fillStyle = '#c98a54'; g.beginPath(); g.arc(80, 80, 74, 0, 7); g.fill(); g.beginPath(); g.moveTo(54, 142); g.lineTo(80, 183); g.lineTo(106, 142); g.fill(); g.fillStyle = cup; g.beginPath(); g.arc(80, 80, 69, 0, 7); g.fill(); g.beginPath(); g.moveTo(61, 140); g.lineTo(80, 173); g.lineTo(99, 140); g.fill(); g.save(); g.beginPath(); g.arc(80, 80, 66, 0, 7); g.clip(); paint(g); g.restore(); return sprite(c); }
+{
+  const s = new T.Scene(), c = new T.OrthographicCamera(-.98, .98, .98, -.98, .1, 60); s.background = new T.Color(cup); s.add(new T.HemisphereLight('#fffaf0', '#f3d9bf', 1.95)); const d = new T.DirectionalLight('#fff0d8', 2.1); d.position.set(2, 7, 5); s.add(d); c.position.set(5, 12, 20);
+  const pr = r.getPixelRatio(); r.setPixelRatio(1); r.setSize(320, 320, false);
+  for (const k in ITEM) { const w = ware(k), mid = {berry: .74, cake: .42, donut: .42, bun: .36}[k] ?? .3; w.scale.setScalar(1 / .29); s.add(w); c.position.set(5, 12 + mid, 20); c.lookAt(0, mid, 0); r.render(s, c); bubMat[k] = bubble(g => g.drawImage(r.domElement, 14, 14, 132, 132)); s.remove(w); }
+  r.setPixelRatio(pr);
+  bubMat.heart = bubble(g => { g.fillStyle = '#e2596a'; drawHeart(g, 80, 84, 32); });
+}
+const ringMat = Array.from({length: 25}, (_, i) => { const [c, g] = cv(BW, BH); g.lineWidth = 11; g.lineCap = 'round'; g.strokeStyle = '#ecd9bf'; g.beginPath(); g.arc(80, 80, 71, 0, 7); g.stroke(); if (i) { g.strokeStyle = '#5f9f5a'; g.beginPath(); g.arc(80, 80, 71, -PI / 2, -PI / 2 + i / 24 * 2 * PI); g.stroke(); } return sprite(c); });
+const checkMat = (() => { const [c, g] = cv(BW, BH); g.lineWidth = 9; g.strokeStyle = '#5f9f5a'; g.beginPath(); g.arc(80, 80, 71, 0, 7); g.stroke(); g.fillStyle = '#5f9f5a'; g.strokeStyle = cup; g.lineWidth = 6; g.beginPath(); g.arc(130, 30, 26, 0, 7); g.fill(); g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 8; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(119, 31); g.lineTo(127, 39); g.lineTo(142, 21); g.stroke(); return sprite(c); })();
+let bubW = 1.6;
 
 function person(o) {
   const c = {o, g: new T.Group(), ph: Math.random() * 9, blink: 2, anim: 'idle', t: 0, speed: 0, sit: 0, ry: 0, carry: 0};
@@ -360,13 +373,13 @@ function person(o) {
   });
   c.eyes = part(0, .45, .51, () => { for (const s of [-1, 1]) { O(s * .2, 0, 0, .065, '#33251f', 1.35); O(s * .2 + .02, .035, .055, .02, '#ffffff'); } }, c.head);
   c.hand = new T.Group(); c.hand.position.set(0, .82, .62); c.b.add(c.hand);
-  c.bub = new T.Sprite(bubMat.heart); c.bub.scale.set(0, 0, 1); c.bub.position.y = 3.15; c.bub.renderOrder = 9; c.g.add(c.bub);
+  c.bub = new T.Sprite(bubMat.heart); c.bub.scale.set(0, 0, 1); c.bub.position.y = 2.6; c.bub.center.set(.5, 0); c.bub.renderOrder = 9; c.over = new T.Sprite(checkMat); c.over.position.y = 2.6; c.over.center.set(.5, 0); c.over.renderOrder = 10; c.g.add(c.bub, c.over);
   c.g.scale.setScalar(o.s || 1); S.add(c.g); return c;
 }
 const hold = (c, ...ks) => { // one thing in the hands, or a tray when there are more
   ks = ks.filter(Boolean); c.hand.clear(); c.item = ks[0];
-  if (ks.length > 1) { const t = new T.Group(); within(t, () => B(-.5, -.04, -.28, 1, .06, .62, wd, .03)); c.hand.add(bake(t)); }
-  ks.slice(0, 6).forEach((k, i) => { const w = ware(k); if (ks.length > 1) w.position.set((i % 3 - Math.min(2, ks.length - 1) / 2) * .32, .03, i > 2 ? .18 : ks.length > 3 ? -.12 : 0); c.hand.add(w); });
+  if (ks.length > 1) { const t = new T.Group(); within(t, () => B(-.6, -.05, -.36, 1.2, .06, .74, wd, .03)); c.hand.add(bake(t)); }
+  ks.slice(0, 6).forEach((k, i) => { const w = ware(k); if (ks.length > 1) w.position.set((i % 3 - Math.min(2, ks.length - 1) / 2) * .36, .03, i > 2 ? .2 : ks.length > 3 ? -.14 : 0); c.hand.add(w); });
 };
 const pop = (c, k, t = 3) => { c.bub.material = bubMat[k]; c.bubT = t; };
 const damp = (a, b, k) => a + (b - a) * (1 - Math.exp(-k * dt));
@@ -397,7 +410,8 @@ function pose(c) {
   c.blink -= dt; c.eyes.scale.y = c.blink < .12 ? .12 : 1; if (c.blink < 0) c.blink = 1.5 + Math.random() * 3.5;
   let d = (c.ry - c.g.rotation.y) % (2 * PI); if (d > PI) d -= 2 * PI; if (d < -PI) d += 2 * PI; c.g.rotation.y += d * (1 - Math.exp(-11 * dt));
   c.g.position.y = c.sit * .43;
-  c.bubT = (c.bubT || 0) - dt; const b = damp(c.bub.scale.x, c.bubT > 0 ? 1.15 : 0, 12); c.bub.scale.set(b, b * 1.125, 1); c.bub.visible = b > .02;
+  c.bubT = (c.bubT || 0) - dt; const b = damp(c.bub.scale.x, c.bubT > 0 ? bubW : 0, 12); c.bub.scale.set(b, b * BH / BW, 1); c.bub.visible = b > .02;
+  c.over.visible = c.bub.visible && !c.served && !!(c.made || c.asked); if (c.over.visible) { c.over.scale.copy(c.bub.scale); c.over.material = c.made ? checkMat : ringMat[Math.round(Math.min(1, c.prog || 0) * 24)]; }
   c.speed = 0;
 }
 
@@ -443,27 +457,28 @@ let busy = '', job = null, jobKey = ''; const todo = [], hands = [], line = [], 
 const seats = [];
 function addSeats(t) { STOOLS.slice(t * 2, t * 2 + 2).forEach(([x, z]) => { const [a, b, R] = TABLES[t], d = Math.hypot(a - x, b - z), g = new T.Group(), o = R * .54; g.position.set(a - (a - x) / d * o, 1.4, b - (b - z) / d * o); S.add(g); seats.push({x, z, t, ry: Math.atan2(a - x, b - z), dish: g}); }); }
 addSeats(0); addSeats(1);
-const PICK = [[5.1, 6.85], [6.25, 6.85], [7.4, 6.85], [6.9, 7.9]], picks = [];
-const Q = [[2.75, 6.85], [3.7, 8.2], [5, 8.5]];
+const PICK = [[6, 6.85], [7.3, 6.9], [6.7, 8.1], [8.2, 8]], picks = [];
+const Q = [[2.75, 6.85], [4.5, 7], [3.5, 8.6]];
 const showHands = () => hold(me, ...hands.map(c => c.kind));
 const unmade = k => orders.filter(c => !c.made && ITEM[c.want].st == k);
-function* at(k, t, words, anim) { const s = ST[k]; say(words); act(me, 'idle'); yield* walk(me, s[1], s[2], s[3]); act(me, anim || s[4]); busy = k; yield* wait(t); busy = ''; act(me, 'idle'); }
+function* at(k, t, words, anim, tick) { const s = ST[k]; say(words); act(me, 'idle'); yield* walk(me, s[1], s[2], s[3]); act(me, anim || s[4]); busy = k; for (let u = 0; u < t; u += dt) { tick?.(u / t); yield; } busy = ''; act(me, 'idle'); }
 
 const JOBS = {
-  *till() {
+  *till(who) { // take one order: the customer you tapped, or the first in line
     if (!line.length) return;
-    yield* at('till', .1, 'Going to the till', 'idle'); while (line[0] && !line[0].ready) yield;
-    const c = line[0]; if (!c) return; yield* at('till', .9, 'Ringing up a ' + ITEM[c.want].n.toLowerCase());
+    yield* at('till', .1, 'Going to the till', 'idle'); const first = () => who || line[0]; while (first() && !first().ready) yield;
+    const c = first(); if (!c || c.taken) return; yield* at('till', .9, 'Ringing up a ' + ITEM[c.want].n.toLowerCase(), 'type', u => c.prog = .1 + u * .25);
     c.seat = c.wantSeat && seats.find(s => !s.who && !s.dirty) || null; if (c.seat) c.seat.who = c;
-    c.kind = c.want == 'latte' && !c.seat ? 'togo' : c.want; c.t0 = now; c.taken = true; line.shift(); orders.push(c);
+    c.kind = c.want == 'latte' && !c.seat ? 'togo' : c.want; c.t0 = now; c.taken = true; c.asked = 1; line.splice(line.indexOf(c), 1); orders.push(c);
   },
-  *make(k) {
-    const n = unmade(k).length; if (!n) return;
+  *make(k, who) {
+    if (who?.made || !unmade(k).length) return; if (hands.length > 5) yield* JOBS.serve();
     yield* at(k, .05, 'Heading to the ' + LOOKS5[k][me$.m[k].l - 1].toLowerCase(), 'idle');
-    const list = unmade(k).slice(0, Math.min(batch(k), 6 - hands.length)); if (!list.length) return;
-    yield* at(k, speed(k), 'Making ' + (list.length > 1 ? list.length + ' orders' : 'a ' + ITEM[list[0].want].n.toLowerCase()));
+    const all = unmade(k), list = (who ? [who, ...all.filter(c => c != who)] : all).slice(0, Math.min(batch(k), 6 - hands.length)); if (!list.length) return;
+    yield* at(k, speed(k), 'Making ' + (list.length > 1 ? list.length + ' orders' : 'a ' + ITEM[list[0].want].n.toLowerCase()), 'make', u => list.forEach(c => c.prog = Math.max(c.prog, .35 + u * .65)));
     for (const c of list) { c.made = true; hands.push(c); } showHands(); yield* wait(.15);
   },
+  *order(c) { if (!c.taken) yield* JOBS.till(c); if (c.taken && !c.made) yield* JOBS.make(ITEM[c.want].st, c); },
   *serve(only) {
     while (hands.length) {
       const to = c => c.seat ? 't' + c.seat.t : 'pickup', k = only || to(hands[0]), list = hands.filter(c => to(c) == k); if (!list.length) return;
@@ -491,15 +506,21 @@ function ask(kind, ...a) { // queue something for the barista
   if (!on) toggle();
   const no = why[kind]?.(...a); if (no) { note = no; noteT = 2.5; return; }
   if (kind == 'stroll' || kind == 'wave') { if ((job && jobKey != 'stroll') || todo.length) return; job = JOBS[kind](...a); jobKey = kind; return; }
+  if (kind == 'order') { if (a[0].asked == 2 || todo.length > 9) return; a[0].asked = 2; todo.push([kind, ...a]); if (jobKey == 'stroll') { job = null; act(me, 'idle'); } return; }
   const key = kind + (a[0] ?? ''), same = todo.filter(q => q[0] + (q[1] ?? '') == key).length;
-  if (todo.length > 4 || same >= (kind == 'till' ? line.length - (jobKey == 'till' ? 1 : 0) : 1)) return;
+  if (todo.length > 9 || same >= (kind == 'till' ? line.length - (jobKey == 'till' ? 1 : 0) : 1)) return;
   todo.push([kind, ...a]);
   if (jobKey == 'stroll') { job = null; act(me, 'idle'); }
 }
 function hint() {
-  if (line[0]?.ready && !orders.length) return 'A customer is ready to order. Tap Till';
-  const u = orders.find(c => !c.made); if (hands.length && !u) return 'Tap Serve to deliver'; if (u) return 'Tap ' + ST[ITEM[u.want].st][0] + ' to make a ' + ITEM[u.want].n.toLowerCase();
-  if (line[0]?.ready) return 'The next customer is ready. Tap Till'; if (seats.some(s => s.dirty)) return 'Tap Clean to clear a table'; return 'Waiting for the next customer';
+  if (hands.length && !orders.some(c => !c.made)) return 'Tap a checked bubble to serve it';
+  if (line.some(c => c.ready) || orders.some(c => !c.made)) return 'Tap an order bubble to make it';
+  if (hands.length) return 'Tap a checked bubble to serve it'; if (seats.some(s => s.dirty)) return 'Tap Clean to clear a table'; return 'Waiting for the next customer';
+}
+function tapFolk(c) { // bubble or customer: first tap makes the order, second tap serves it
+  if (c.made && !c.served) return ask('serve', c.seat ? 't' + c.seat.t : 'pickup');
+  if (line.includes(c) || (c.taken && !c.served)) return ask('order', c);
+  pop(c, 'heart', 1.6); if (c.anim == 'wait') act(c, 'wave'); ask('wave', c);
 }
 function pay(c) {
   const k = c.want, st = ITEM[k].st, m = me$.m[st], p = price(k), w = now - c.t0;
@@ -519,12 +540,12 @@ const LOOKS = [
   {skin: '#f3c7a4', hair: '#4a3a34', top: '#9ec47f', pants: '#6b5a4a'}, {skin: '#ffe0c8', hair: '#f0cf8a', top: '#e79bb0', pants: '#5b7894', bob: 1}];
 const folk = LOOKS.map(o => { const c = person(o); c.g.visible = false; return c; });
 function* life(c, seat) {
-  c.g.visible = true; Object.assign(c, {taken: 0, served: 0, ready: 0, seated: 0, made: 0, atPick: 0, seat: null, sit: 0, pack: null}); hold(c);
+  c.g.visible = true; Object.assign(c, {taken: 0, served: 0, ready: 0, seated: 0, made: 0, asked: 0, prog: 0, atPick: 0, seat: null, sit: 0, pack: null}); hold(c);
   if (seat) { c.seat = seat; seat.who = c; c.want = c.kind = 'latte'; c.g.position.set(seat.x, 0, seat.z); c.ry = c.g.rotation.y = seat.ry; c.sit = c.seated = 1; seat.dish.add(ware('latte')); }
   else {
     c.want = rnd(Object.keys(ITEM).filter(open)); c.wantSeat = Math.random() < .7; line.push(c);
     c.g.position.set(-.85, 0, 9.1); c.ry = c.g.rotation.y = PI / 2; act(c, 'idle'); while (doorA < .75) yield; yield* go(c, [[1, 9.1]], 2);
-    while (!c.taken) { const i = line.indexOf(c); yield* walk(c, ...Q[i], PI); if (c.taken) break; act(c, 'wait'); if (i == 0) { c.ready = 1; pop(c, c.want, .5); } yield; }
+    while (!c.taken) { const i = line.indexOf(c); yield* walk(c, ...Q[i], PI); if (c.taken) break; act(c, 'wait'); c.ready = 1; yield; }
     pop(c, c.want, 2.5); act(c, 'idle');
     if (c.seat) {
       const s = c.seat, [tx, tz] = TABLES[s.t], d = Math.hypot(s.x - tx, s.z - tz), nx = (s.x - tx) / d, nz = (s.z - tz) / d;
@@ -567,7 +588,7 @@ function step(d) {
   if (job) { if (job.next().done) { job = null; jobKey = ''; } } else say((noteT -= dt) > 0 ? note : hint());
   if (job && noteT > 0) { noteT -= dt; say(note); }
   next -= dt; if (next < 0) { if (line.length < 3) { const c = rnd(folk.filter(c => !c.run)); if (c) c.run = life(c); } next = (8.5 - me$.lvl * .55) * (me$.lights ? .8 : 1) * (.7 + Math.random() * .6); }
-  for (const c of folk) if (c.run) { c.run.next(); pose(c); }
+  for (const c of folk) if (c.run) { c.run.next(); if ((c.ready || c.taken) && !c.served) pop(c, c.want, .5); pose(c); }
   pose(me);
   if (cat) { catRun.next(); const w = cat.speed > 0; cat.ph += dt * (w ? 13 : 2); const s = Math.sin(cat.ph); cat.legs.forEach((l, i) => { l.rotation.x = w ? (i % 3 ? s : -s) * .6 : 0; l.visible = !cat.nap; }); cat.b.position.y = damp(cat.b.position.y, cat.nap ? -.13 : w ? Math.abs(s) * .04 : 0, 8); cat.b.scale.set(cat.nap ? 1.2 : 1, 1 + (cat.nap ? s * .03 : 0), cat.nap ? .82 : 1); cat.head.position.y = damp(cat.head.position.y, cat.nap ? .4 : .56, 6); cat.head.rotation.x = damp(cat.head.rotation.x, cat.nap ? .35 : 0, 6); cat.tail.rotation.z = s * .3; cat.tail.rotation.x = damp(cat.tail.rotation.x, cat.nap ? -1.2 : 0, 5); let d = (cat.ry - cat.g.rotation.y) % (2 * PI); if (d > PI) d -= 2 * PI; if (d < -PI) d += 2 * PI; cat.g.rotation.y += d * (1 - Math.exp(-9 * dt)); cat.speed = 0; }
   const near = folk.some(c => c.run && c.g.visible && (c.leaving || (c.g.position.x < 2.6 && !c.taken && c.g.position.z > 8.4)));
@@ -601,13 +622,22 @@ function arrive(obj, focusOn, swap, done) {
   }};
 }
 
+function spread(snap) { // lift bubbles that would hide behind each other
+  const up = .843, at = c => c.g.position.y * up + 2.6 * up - (c.g.position.x + c.g.position.z) * .38, done = [];
+  for (const c of folk.filter(c => c.run && c.bub.visible).sort((a, b) => at(a) - at(b))) {
+    const x = (c.g.position.x - c.g.position.z) * .7071, need = c.bub.scale.x * .72; let y = at(c);
+    for (const [X, Yy] of done) { const dx = Math.abs(x - X); if (dx < need && y < Yy + Math.sqrt(need * need - dx * dx)) y = Yy + Math.sqrt(need * need - dx * dx); }
+    done.push([x, y]); const to = 2.6 + (y - at(c)) / up, now = c.bub.position.y; c.bub.position.y = c.over.position.y = snap ? to : now + (to - now) * .15;
+  }
+}
 const focus = new T.Vector3(); let zv = 1;
 function frame(snap) {
   const w = view.clientWidth || 1, h = view.clientHeight || 1, f = zoom > 1.05 ? 1 : 0, z = show ? Math.max(2, zoom) : zoom;
   if (show) focus.copy(show.focus); else focus.set(6 + (me.g.position.x - 6) * f, 2.75 + (1.2 - 2.75) * f, 6 + (me.g.position.z - 6) * f);
   if (snap) { look.copy(focus); zv = z; } else { look.lerp(focus, .08); zv += (z - zv) * .09; }
   const v = Math.max(8.05, 9 * h / w) / zv; cam.top = v; cam.bottom = -v; cam.left = -v * w / h; cam.right = v * w / h;
-  cam.position.copy(look).add(eye); cam.lookAt(look); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); r.render(S, cam);
+  bubW = Math.min(2.5, Math.max(1.55, 54 * 2 * v / h));
+  spread(snap); cam.position.copy(look).add(eye); cam.lookAt(look); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); r.render(S, cam);
 }
 const size = () => { r.setSize(view.clientWidth || 1, view.clientHeight || 1, false); frame(); };
 const ro = new ResizeObserver(size); ro.observe(view);
@@ -621,12 +651,16 @@ function tapStation(k) {
 r.domElement.addEventListener('click', e => {
   if (show) return;
   const q = r.domElement.getBoundingClientRect(); ray.setFromCamera(new T.Vector2((e.clientX - q.left) / q.width * 2 - 1, 1 - (e.clientY - q.top) / q.height * 2), cam);
+  let bub, bd = 1; for (const c of folk) if (c.run && c.bub.visible && !c.served) { // bubbles come first, with a generous finger-sized area
+    const [x, y, R] = bubbleAt(c), d = Math.hypot(e.clientX - q.left - x, e.clientY - q.top - y) / Math.max(R * 1.1, 24); if (d < bd) { bd = d; bub = c; } }
+  if (bub) return tapFolk(bub);
   const who = folk.filter(c => c.run && ray.ray.distanceToPoint(new T.Vector3(c.g.position.x, 1.4 + c.sit * .4, c.g.position.z)) < .65)[0];
-  if (who) { if (line.includes(who)) return ask('till'); if (hands.includes(who)) return ask('serve', who.seat ? 't' + who.seat.t : 'pickup'); if (orders.includes(who) && !who.made) return ask('make', ITEM[who.want].st); pop(who, 'heart', 1.6); if (who.anim == 'wait') act(who, 'wave'); return ask('wave', who); }
+  if (who) return tapFolk(who);
   const h = ray.intersectObjects(hits.children)[0]; if (h) return tapStation(h.object.k);
   const p = ray.ray.intersectPlane(ground, new T.Vector3());
   if (p && p.x > 0 && p.z > 0 && p.x < 12 && p.z < 12) { const i = cell(p.x, p.z), x = (i % N + .5) * U, z = ((i / N | 0) + .5) * U; if (!job || jobKey == 'stroll') { ring.position.set(x, .04, z); ring.t = 0; } ask('stroll', x, z); }
 });
+const bubbleAt = c => { const w = view.clientWidth, h = view.clientHeight, v = new T.Vector3(c.g.position.x, c.g.position.y + c.bub.position.y, c.g.position.z).project(cam), px = h / (cam.top - cam.bottom), R = c.bub.scale.x * px / 2; return [(v.x + 1) / 2 * w, (1 - v.y) / 2 * h - c.bub.scale.y * px + R, R]; };
 const NAV = {till: ['Till', () => ask('till'), () => line.filter(c => c.ready).length], espresso: ['Espresso', () => ask('make', 'espresso'), () => unmade('espresso').length], blender: ['Blender', () => ask('make', 'blender'), () => unmade('blender').length], oven: ['Oven', () => ask('make', 'oven'), () => unmade('oven').length], pastry: ['Pastries', () => ask('make', 'pastry'), () => unmade('pastry').length], serve: ['Serve', () => ask('serve'), () => hands.length], clean: ['Clean', () => ask('clean'), () => new Set(seats.filter(s => s.dirty).map(s => s.t)).size], shop: ['Upgrades', () => shop(), () => deals()]};
 $('nav').innerHTML = Object.keys(NAV).map(k => `<button id="b-${k}">${NAV[k][0]}<b></b></button>`).join('');
 for (const k in NAV) $('b-' + k).onclick = NAV[k][1];
@@ -703,5 +737,5 @@ r.setAnimationLoop(t => {
   if (show) { show.run(d); frame(); return; }
   if (!on || box.open) return; step(d); badges(); frame();
 });
-window.cafe = {deals, step, frame, me, folk, seats, line, orders, hands, todo, ask, state: me$, shop, detail, shut, box, get job() { return jobKey; }, get show() { return show; }, get info() { return r.info.render; }, badges, hud};
+window.cafe = {deals, tapFolk, bubbleAt, step, frame, me, folk, seats, line, orders, hands, todo, ask, state: me$, shop, detail, shut, box, get job() { return jobKey; }, get show() { return show; }, get info() { return r.info.render; }, badges, hud};
 </script></body></html>
