@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Cozy cafe game</title>
-<meta name="claude:search" content="A cozy isometric 3D cafe game set on a cobbled city park square, with cream walls, tall arched windows, a fluted oak and marble counter and a walnut herringbone floor, square oak tables and woven cane chairs. Every staff member has their own spot with a name sign. You run the cafe and can hire a waiter or waitress, a barista, a cashier and a cleaner who each do their own job: tap a customer's bubble to open their profile and current order, make and serve it, and clear tables to earn coins and tips. A game HUD shows the day, clock, weather, season, coins, diamonds, reputation and cafe status, with build mode, menu, recipes, inventory, staff, upgrades and daily goals. Duties let the barista make, serve and clean alone. Regular customers have names, favorites and moods: ordering, waiting, happy or impatient. Dress up your own character with hairstyles, tops, pants, shoes, hats and any color. Works on phone and iPad, upright or sideways. Spend coins on machine upgrades that change how each machine looks, pick specialties and raise the cafe level. Customers in sun hats and leaf sprouts wander in one by one each time it opens. Warm, sunny toy-like look; a relaxed cafe management and tycoon game with progress saved in the browser.">
+<meta name="claude:search" content="A cozy isometric 3D cafe game set on a cobbled city park square, with cream walls, tall arched windows, a fluted oak and marble counter and a walnut herringbone floor, square oak tables and woven cane chairs. Every staff member has their own spot with a name sign. You run the cafe and can hire up to five waiters and waitresses, a barista, a cashier and a cleaner who each do their own job: tap a customer's bubble to open their profile and current order, make and serve it, and clear tables to earn coins and tips. A game HUD shows the day, clock, weather, season, coins, diamonds, reputation and cafe status, with build mode, menu, recipes, inventory, staff, upgrades and daily goals. Duties let the barista make, serve and clean alone. Regular customers have names, favorites and moods: ordering, waiting, happy or impatient. Dress up your own character with hairstyles, tops, pants, shoes, hats and any color. Works on phone and iPad, upright or sideways. Spend coins on machine upgrades that change how each machine looks, pick specialties and raise the cafe level. Customers in sun hats and leaf sprouts wander in one by one each time it opens. Warm, sunny toy-like look; a relaxed cafe management and tycoon game with progress saved in the browser.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&display=swap">
 <style>
@@ -147,6 +147,8 @@ body:not(.dress){grid-template:minmax(0,1fr)/minmax(0,1fr)}
 #nick{display:none}.dress.crewed #nick{display:block;position:absolute;z-index:2;left:50%;translate:-50%;bottom:12px;width:190px;height:44px;border:0;border-radius:99px;background:#fffaf0;color:var(--ink);text-align:center;font:600 18px 'Baloo 2',sans-serif;box-shadow:0 2px 0 #b7a98c}#nick:focus-visible{outline:3px solid #33664f;outline-offset:2px}
 @media(orientation:landscape) and (max-height:500px){.cw>img{width:56px!important;height:68px!important}.two img{height:52px}.two button{padding:5px}.two small{line-height:1}.job{display:none}.two{margin:6px 0}.sheet>p{margin-top:2px}}
 .dress #toast{display:none}
+.of{float:right;opacity:.75}.two.many{grid-template-columns:repeat(3,1fr);gap:8px}.two.many img{height:min(118px,14vh);width:100%;object-fit:contain}.two.many button{padding:7px 5px}
+@media(orientation:landscape) and (max-height:500px){.two.many{grid-template-columns:repeat(5,1fr)}.two.many img{height:52px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head><body>
@@ -183,13 +185,13 @@ const SPEC = {
   oven: {turbo: ['Hot flame', 'Buns bake twice as fast. Adds pipes.'], tips: ['Butter glaze', 'Bun tips are doubled. Adds a heart sign.'], price: ['Family recipe', 'Buns sell for 3 more. Adds a crown.'], batch: ['Big trays', 'Make 2 more at once. Adds a side tray.']},
   pastry: {turbo: ['Quick tongs', 'Treats are ready twice as fast. Adds pipes.'], tips: ['Rainbow sprinkles', 'Treat tips are doubled. Adds a heart sign.'], price: ['Cream filling', 'Treats sell for 3 more. Adds a crown.'], batch: ['Party platter', 'Make 2 more at once. Adds a side tray.']}
 };
-const KEY = 'cozy-cafe-1', me$ = {coins: 0, lvl: 1, fill: 0, served: 0, shoes: 1, table: 0, lights: 0, cat: 0, am: 0, as: 0, ac: 0, gift: 0, v: Array(10).fill(0), day: 1, min: 480, rep: 4.2, gems: 500, s: {}, no: {}, sp: '', own: {}, dec: [], did: {}, got: [0, 0, 0], crew: {}, m: {}};   // everything that is saved
+const KEY = 'cozy-cafe-1', me$ = {coins: 0, lvl: 1, fill: 0, served: 0, shoes: 1, table: 0, table4: 0, table5: 0, lights: 0, cat: 0, am: 0, as: 0, ac: 0, gift: 0, v: Array(15).fill(0), day: 1, min: 480, rep: 4.2, gems: 500, s: {}, no: {}, sp: '', own: {}, dec: [], did: {}, got: [0, 0, 0], crew: {}, m: {}};   // everything that is saved
 for (const k in NAMES) me$.m[k] = {l: 1, n: 0, a: '', b: ''};
 try {
   const o = JSON.parse(localStorage.getItem(KEY) || '{}'), int = (v, lo, hi, d) => Number.isFinite(v) ? Math.max(lo, Math.min(hi, Math.floor(v))) : d;
-  me$.coins = int(o.coins, 0, 1e7, 0); me$.lvl = int(o.lvl, 1, 6, 1); me$.fill = int(o.fill, 0, 9, 0); me$.served = int(o.served, 0, 1e7, 0); me$.shoes = int(o.shoes, 1, 5, 1); for (const k of ['table', 'lights', 'cat', 'am', 'as', 'ac']) me$[k] = o[k] ? 1 : 0;
+  me$.coins = int(o.coins, 0, 1e7, 0); me$.lvl = int(o.lvl, 1, 6, 1); me$.fill = int(o.fill, 0, 9, 0); me$.served = int(o.served, 0, 1e7, 0); me$.shoes = int(o.shoes, 1, 5, 1); for (const k of ['table', 'table4', 'table5', 'lights', 'cat', 'am', 'as', 'ac']) me$[k] = o[k] ? 1 : 0; if (!me$.table) me$.table4 = 0; if (!me$.table4) me$.table5 = 0;
   for (const k in NAMES) { const q = o.m?.[k] || {}, m = me$.m[k]; m.l = int(q.l, 1, 5, 1); m.n = int(q.n, 0, 1e7, 0); m.a = ['turbo', 'tips'].includes(q.a) ? q.a : ''; m.b = ['price', 'batch'].includes(q.b) ? q.b : ''; }
-  me$.gift = o.gift ? 1 : 0; me$.look = o.look; me$.crew = o.crew; me$.v = Array.from({length: 10}, (_, i) => int(o.v?.[i], 0, 1e6, 0));
+  me$.gift = o.gift ? 1 : 0; me$.look = o.look; me$.crew = o.crew; me$.v = Array.from({length: 15}, (_, i) => int(o.v?.[i], 0, 1e6, 0));
   me$.day = int(o.day, 1, 1e6, 1); me$.min = int(o.min, 480, 1199, 480); me$.gems = int(o.gems, 0, 1e7, 500); if (Number.isFinite(o.rep)) me$.rep = Math.max(1, Math.min(5, o.rep));
   for (const k in ITEM) { me$.s[k] = int(o.s?.[k], 0, 1e7, 0); if (o.no?.[k]) me$.no[k] = 1; } if (Object.keys(ITEM).every(k => me$.no[k] || (ITEM[k].lvl || 1) > me$.lvl)) me$.no = {}; if (ITEM[o.sp] && !me$.no[o.sp]) me$.sp = o.sp;
   const DK = ['plant', 'palm', 'roses', 'lamp', 'books', 'rug']; for (const k of DK) me$.own[k] = int(o.own?.[k], 0, 99, 0); if (Array.isArray(o.dec)) me$.dec = o.dec.filter(d => Array.isArray(d) && DK.includes(d[0]) && [d[1], d[2]].every(v => Number.isFinite(v) && v > 0 && v < 18)).slice(0, 24);
@@ -318,8 +320,8 @@ const caneChair = (x, z, tx, tz) => { G(x, 0, z, () => {
   const p = [[-.42, .74, -.39]]; for (let i = 0; i <= 12; i++) { const a = PI - i / 12 * PI; p.push([Math.cos(a) * .42, 1.614 + Math.sin(a) * .336, -.45]); } p.push([.42, .74, -.39]); add(new T.TubeGeometry(new T.CatmullRomCurve3(p.map(q => new T.Vector3(...q))), 30, .055, 8), OAK, 0, 0, 0);
   const s = new T.Shape(); s.moveTo(-.39, 0); s.lineTo(.39, 0); s.lineTo(.39, .42); s.absellipse(0, .42, .39, .32, 0, PI); add(new T.ShapeGeometry(s, 16), cane, 0, 1.12, -.45);
 }).rotation.y = Math.atan2(tx - x, tz - z); };
-const TABLES = [[14.6, 6.9, 1.15], [13.5, 13.9, 1.15]];
-const STOOLS = [[14.6, 5.2], [14.6, 8.6], [11.8, 13.9], [15.2, 13.9]];
+const TABLES = [[14.6, 6.9, 1.15], [14.4, 14.3, 1.15]];
+const STOOLS = [[14.6, 5.2], [14.6, 8.6], [12.7, 14.3], [16.1, 14.3]];
 const walls = new T.Group();
 tint = true;
 within(room, () => {
@@ -399,7 +401,7 @@ bake(room); S.add(walls); bake(walls); walls.children.forEach(o => { o.castShado
 // moving parts of the room
 let door, sign, bigPlant;
 within(live, () => {
-  for (const a of [[.27, 2.64, 5.1, .7, blue], [.5, Y, 6.8, 1.05], [7.65, 4.49, .3, .95], [9.7, 3.83, .6, 1.1], [11, 3.83, .6, 1.2, blue], [14.6, 1.4, 6.9, .8, blue], [13.5, 1.4, 13.9, .8, blue], [17, 0, 1.1, 2.5]]) plant(...a);
+  for (const a of [[.27, 2.64, 5.1, .7, blue], [.5, Y, 6.8, 1.05], [7.65, 4.49, .3, .95], [9.7, 3.83, .6, 1.1], [11, 3.83, .6, 1.2, blue], [14.6, 1.4, 6.9, .8, blue], [14.4, 1.4, 14.3, .8, blue], [17, 0, 1.1, 2.5]]) plant(...a);
   bigPlant = G(0, 0, 0, () => { plant(1, 0, 17, 2.3); });
   door = G(.05, 0, 10.4, () => { B(-.08, .02, 0, .18, 4.55, 2.6, terra); for (const x of [.08, -.12]) { B(x, .25, .25, .06, 1.5, 2.1, '#d98461', .03); B(x, 2, .3, .06, 2.2, 2, M('#fff3cf', .55), .03); } O(.2, 1.9, 2.35, .12, '#e9bd57'); });
   bake(door);
@@ -449,7 +451,8 @@ function pic(k, l, a, b) {
 
 // things you buy once
 const extras = {};
-extras.table = () => G(0, 0, 0, () => { oakTable(6.2, 15.2, .85); for (const x of [4.85, 7.55]) caneChair(x, 15.2, 6.2, 15.2); C(6.2, 1.4, 15.2, .09, .07, .22, blue); O(6.2, 1.72, 15.2, .11, pink); O(6.22, 1.62, 15.26, .06, leaf); });
+const MORE = {table: [2, 6.2, 15.2, 1, 0], table4: [3, 9.8, 15, 0, 1], table5: [4, 15, 11.3, 1, 0]}; // number, place, and which way the chairs stand
+for (const k in MORE) extras[k] = () => { const [, x, z, a, b] = MORE[k]; return G(0, 0, 0, () => { oakTable(x, z, .85); for (const q of [-1.35, 1.35]) caneChair(x + a * q, z + b * q, x, z); C(x, 1.4, z, .09, .07, .22, blue); O(x, 1.72, z, .11, k == 'table4' ? '#f3c84f' : pink); O(x + .02, 1.62, z + .06, .06, leaf); }); };
 extras.lights = () => G(0, 0, 0, () => { const c = [M('#ffd97a', .9), M('#f7a1a8', .8), M('#9fe0c8', .7)]; for (let i = 0; i < 35; i++) { const u = (i % 5.75) / 5.75, y = 6.55 - Math.sin(u * PI) * .3; O(.45 + i * .5, y - .1, .16, .085, c[i % 3], 1.3); O(.16, y - .1, .45 + i * .5, .085, c[(i + 1) % 3], 1.3); B(.2 + i * .5, y, .12, .52, .03, .03, dark, .01); B(.12, y, .2 + i * .5, .03, .03, .52, dark, .01); } });
 let cat;
 extras.cat = () => { const f = '#e9a864', l = '#fbe6c8'; cat = {g: new T.Group(), ph: 0, speed: 0, ry: 0, nap: 0}; cat.b = new T.Group(); cat.g.add(cat.b); cat.g.position.set(9.4, 0, 8.6);
@@ -639,8 +642,10 @@ const ST = { // station: name, where to stand, facing, animation, tap box
   sink: ['Clean', 2.05, 3.75, -PI / 2, 'wash', [.7, 1.9, 3.9, 1, .8, 1]],
   pickup: ['Pickup', 5.1, 5.35, 0, 'give', [5.1, 1.9, 6.75, 1.3, .6, .9]],
   t0: ['Table', 12.9, 6.9, PI / 2, 'give', [14.6, 1, 6.9, 2.2, 1.2, 2.2]],
-  t1: ['Table', 13.5, 12.2, 0, 'give', [13.5, 1, 13.9, 2.2, 1.2, 2.2]],
-  t2: ['Table', 6.2, 13.8, 0, 'give', [6.2, 1, 15.2, 1.7, 1.2, 1.7]]
+  t1: ['Table', 14.4, 12.65, 0, 'give', [14.4, 1, 14.3, 2.2, 1.2, 2.2]],
+  t2: ['Table', 6.2, 13.8, 0, 'give', [6.2, 1, 15.2, 1.7, 1.2, 1.7]],
+  t3: ['Table', 11.15, 15, -PI / 2, 'give', [9.8, 1, 15, 1.7, 1.2, 1.7]],
+  t4: ['Table', 15, 9.9, 0, 'give', [15, 1, 11.3, 1.7, 1.2, 1.7]]
 };
 for (const [k, v] of [['pass', ['Counter', 3.95, 5.35, 0, 'give']], ['passOut', ['Counter', 3.95, 8, PI, 'give']]]) Object.defineProperty(ST, k, {value: v}); // finished orders wait here
 const say = t => { if ($('say').textContent != t) $('say').textContent = t; };
@@ -843,16 +848,21 @@ function float(p, text, coin) { const v = new T.Vector3(p.x, p.y + 1.3, p.z).pro
 
 /* ---------- the team: everyone does their own job at the same time ---------- */
 const CREW = {
-  waiter: {role: 'Waiter or waitress', cost: 400, does: ['Takes orders at the tables', 'Serves the food', 'Collects empty plates'], pick: [
+  waiter: {role: 'Waiter or waitress', get cost() { return 400 + 100 * Math.min(4, waiters().length); }, does: ['Takes orders at the tables', 'Serves the food', 'Collects empty plates'], pick: [
     {role: 'Waitress', name: 'Lily', look: {hair: 'pony', hairC: '#b04a3a', skin: '#f6cfae', top: 'shirt', topC: '#fff6e6', pants: 'skirt', pantsC: '#33664f', shoes: 'bow', shoesC: '#7a5a44', head: 'bow', headC: '#33664f', apronC: '#33664f'}},
-    {role: 'Waiter', name: 'Finn', look: {hair: 'short', hairC: '#4a3026', skin: '#c98d63', top: 'shirt', topC: '#fff6e6', pants: 'long', pantsC: '#33664f', shoes: 'round', shoesC: '#4a3026', head: 'none', apronC: '#33664f'}}]},
+    {role: 'Waiter', name: 'Finn', look: {hair: 'short', hairC: '#4a3026', skin: '#c98d63', top: 'shirt', topC: '#fff6e6', pants: 'long', pantsC: '#33664f', shoes: 'round', shoesC: '#4a3026', head: 'none', apronC: '#33664f'}},
+    {role: 'Waitress', name: 'Rosie', look: {top: 'shirt', topC: '#fff6e6', pants: 'skirt', shoes: 'bow', shoesC: '#7a5a44', hair: 'plaits', hairC: '#e6bf6a', skin: '#ffe0c8', head: 'bow', headC: '#e79bb0', pantsC: '#b5647a', apronC: '#b5647a'}},
+    {role: 'Waitress', name: 'Mila', look: {top: 'shirt', topC: '#fff6e6', pants: 'skirt', shoes: 'bow', shoesC: '#7a5a44', hair: 'buns', hairC: '#2b2020', skin: '#a86f4c', head: 'none', pantsC: '#c98a2c', apronC: '#c98a2c'}},
+    {role: 'Waitress', name: 'Jade', look: {top: 'shirt', topC: '#fff6e6', pants: 'skirt', shoes: 'bow', shoesC: '#7a5a44', hair: 'long', hairC: '#5a3426', skin: '#e0a57c', head: 'bow', headC: '#6f98c9', pantsC: '#4a74a8', apronC: '#4a74a8'}}]},
   barista: {role: 'Barista', cost: 600, does: ['Makes coffee and tea', 'Prepares special drinks', 'Runs the drink machines'], pick: [{role: 'Barista', name: 'Noor', look: {hair: 'bob', hairC: '#2b2020', skin: '#e0a57c', top: 'stripes', topC: '#b98a63', pants: 'long', pantsC: '#4a4f5c', shoes: 'sneakers', shoesC: '#7a5a44', head: 'beret', headC: '#7a5a44', apronC: '#7a5a44'}}]},
   cashier: {role: 'Cashier', cost: 500, does: ['Takes payments at the till', 'Keeps track of the line', 'Hands over orders to go'], pick: [{role: 'Cashier', name: 'Sam', look: {hair: 'curly', hairC: '#4a3026', skin: '#a86f4c', face: 'round', top: 'knit', topC: '#f3c84f', pants: 'cuffed', pantsC: '#3f5a86', shoes: 'sneakers', shoesC: '#e46a5e', head: 'none', apron: 0}}]},
   cleaner: {role: 'Cleaner', cost: 300, does: ['Wipes the tables', 'Picks up litter', 'Mops the floor'], pick: [{role: 'Cleaner', name: 'Bo', look: {hair: 'short', hairC: '#e6bf6a', skin: '#ffe0c8', top: 'overalls', topC: '#6f98c9', pants: 'long', pantsC: '#6f98c9', shoes: 'rain', shoesC: '#f3c84f', head: 'cap', headC: '#6f98c9', apron: 0}}]}
 };
+const WAIT = ['waiter', 'waiter2', 'waiter3', 'waiter4', 'waiter5'], waiters = () => WAIT.filter(k => me$.crew[k]), roleOf = k => k.replace(/\d/, '');
+for (const k of WAIT.slice(1)) Object.defineProperty(CREW, k, {value: CREW.waiter}); // same job, not a job of its own
 const goodName = (v, d) => (typeof v == 'string' ? v.replace(/[<>&"'`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 12) : '') || d;
-{ const o = me$.crew && typeof me$.crew == 'object' ? me$.crew : {}; me$.crew = {}; for (const k in CREW) if (Object.hasOwn(o, k) && o[k] && typeof o[k] == 'object') { const v = o[k].v == 1 && CREW[k].pick[1] ? 1 : 0, p = CREW[k].pick[v]; me$.crew[k] = {v, name: goodName(o[k].name, p.name), on: o[k].on ? 1 : 0, look: goodLook(o[k].look && typeof o[k].look == 'object' ? o[k].look : p.look)}; } }
-const staff = {}, helps = k => !!me$.crew[k]?.on, team = () => Object.values(staff);
+{ const o = me$.crew && typeof me$.crew == 'object' ? me$.crew : {}; me$.crew = {}; for (const k of [...WAIT, 'barista', 'cashier', 'cleaner']) if (Object.hasOwn(o, k) && o[k] && typeof o[k] == 'object') { const v = Number.isInteger(o[k].v) && o[k].v > 0 && CREW[k].pick[o[k].v] ? o[k].v : 0, p = CREW[k].pick[v]; me$.crew[k] = {v, name: goodName(o[k].name, p.name), on: o[k].on ? 1 : 0, look: goodLook(o[k].look && typeof o[k].look == 'object' ? o[k].look : p.look)}; } }
+const staff = {}, working = k => !!me$.crew[k]?.on, helps = k => k == 'waiter' ? WAIT.some(working) : working(k), team = () => Object.values(staff);
 const held = {}; // one person at a station at a time
 function* grab(k, w) { while (held[k] && held[k] != w) yield; held[k] = w; }
 const drop = (k, w) => { if (held[k] == w) delete held[k]; };
@@ -883,15 +893,16 @@ function binIt(l) { const i = litter.indexOf(l); if (i < 0) return; litter.splic
 function* there(w, k, t, anim, tick) { const s = ST[k]; act(w, 'idle'); yield* grab(k, w); yield* walk(w, s[1], s[2], s[3]); act(w, anim || s[4]); w.busy = k; for (let u = 0; u < t; u += dt) { tick?.(u / t); yield; } w.busy = ''; act(w, 'idle'); drop(k, w); }
 function* plates(w, list) { // clear one table and wash up
   const t = list[0].t; for (const s of list) s.by = w; yield* there(w, 't' + t, .5, 'wipe');
-  const got = list.filter(s => s.dirty).map(s => { const k = s.dirty; count('clean'); s.dish.clear(); s.dirty = null; crumbs(s, w.k == 'waiter' && helps('cleaner')); return k; }); for (const s of list) s.by = null; if (!got.length) return;
+  const got = list.filter(s => s.dirty).map(s => { const k = s.dirty; count('clean'); s.dish.clear(); s.dirty = null; crumbs(s, w.role == 'waiter' && helps('cleaner')); return k; }); for (const s of list) s.by = null; if (!got.length) return;
   hold(w, ...got); yield* there(w, 'sink', .1, 'idle'); hold(w); yield* there(w, 'sink', 1.1, 'wash');
 }
 const messyTable = () => { const s = seats.find(s => s.dirty && !s.by); return s && seats.filter(q => q.dirty && !q.by && q.t == s.t); };
 const DRINKS = c => ['espresso', 'blender'].includes(ITEM[c.want].st);
 const WORK = {
   waiter(w) {
-    const food = onPass(c => c.seat).slice(0, 4); if (food.length) return (function* () {
-      food.forEach(c => c.by = w); if (!w.tray) { yield* walk(w, HOME.waiter[0] - .7, HOME.waiter[1] - .3, PI); act(w, 'give'); yield* wait(.35); act(w, 'idle'); w.tray = 1; hold(w); } yield* there(w, 'passOut', .3, 'give'); food.forEach(takePass); let left = food; hold(w, ...left.map(c => c.kind));
+    const food = onPass(c => c.seat).slice(0, Math.ceil(4 / WAIT.filter(working).length)); // shared out when there are more of them
+     if (food.length) return (function* () {
+      food.forEach(c => c.by = w); if (!w.tray) { yield* walk(w, 13.7, 2.05, PI); act(w, 'give'); yield* wait(.35); act(w, 'idle'); w.tray = 1; hold(w); } yield* there(w, 'passOut', .3, 'give'); food.forEach(takePass); let left = food; hold(w, ...left.map(c => c.kind));
       while (left.length) { const t = left[0].seat.t; yield* there(w, 't' + t, .35, 'give'); for (const c of left.filter(c => c.seat.t == t)) { while (!c.seated) yield; left = left.filter(q => q != c); hold(w, ...left.map(q => q.kind)); handOver(c); yield* wait(.25); } }
     })();
     const c = folk.filter(c => c.run && c.table && c.ready && !c.taken && !c.by).sort((a, b) => a.since - b.since)[0]; if (c) return (function* () { c.by = w; yield* there(w, 't' + c.seat.t, 1, 'note', u => c.prog = .1 + u * .25); ringUp(c); })();
@@ -930,45 +941,55 @@ function* rest(w) { // stroll back to their own spot, one step at a time so new 
 }
 function* shift(w) { // come in, work, and leave when the switch goes off
   if (!w.g.visible) { w.g.visible = true; w.g.position.set(-.85, 0, 11.7); w.ry = w.g.rotation.y = PI / 2; w.door = 1; while (doorA < .75) yield; yield* go(w, [[1.2, 11.7]], 2.6); w.door = 0; act(w, 'wave'); w.ry = PI / 3; yield* wait(.8); act(w, 'idle'); }
-  while (helps(w.k)) { const j = WORK[w.k](w); w.going = 0; w.resting = j.next(); if (!w.going) w.way = null; if (!w.resting.done) { yield; yield* j; } else yield; if (Math.hypot(w.g.position.x - w.lx, w.g.position.z - w.lz) > .3) w.home = 0; w.lx = w.g.position.x; w.lz = w.g.position.z; }
+  while (working(w.k)) { const j = WORK[w.role](w); w.going = 0; w.resting = j.next(); if (!w.going) w.way = null; if (!w.resting.done) { yield; yield* j; } else yield; if (Math.hypot(w.g.position.x - w.lx, w.g.position.z - w.lz) > .3) w.home = 0; w.lx = w.g.position.x; w.lz = w.g.position.z; }
   hold(w); yield* walk(w, 2.6, 12); act(w, 'wave'); w.ry = PI / 3; w.door = 1; yield* wait(.8); act(w, 'idle'); while (doorA < .75) yield; yield* go(w, [[1, 11.8], [-.95, 11.7]], 2.6); w.door = 0; w.g.visible = false; w.run = null;
 }
 function mopFor(w) { const g = new T.Group(); within(g, () => { C(0, .75, 0, .03, .03, 1.5, '#b98a63'); C(0, .06, 0, .17, .2, .12, '#fff6e6'); for (let i = 0; i < 9; i++) O(Math.cos(i * .7) * .19, .05, Math.sin(i * .7) * .19, .075, '#fff6e6', .7); C(0, .15, 0, .1, .12, .09, '#6f98c9'); }); bake(g); w.mop = g; w.g.add(g); }
 /* ---------- a spot in the cafe for everyone who works here ---------- */
-const HOME = {waiter: [14.4, 2.35, .6], barista: [4.6, 2.15, PI / 5], cashier: [2.75, 5.35, 0], cleaner: [2.5, 16.1, PI / 3], me: [2.1, 3.2, .9]}, BIN = [2, 16.6];
+const PLACE = [14.46, 13.33, 15.59, 12.2, 16.72], HOME = {...Object.fromEntries(WAIT.map((k, i) => [k, [PLACE[i], 2.35, .6]])), barista: [4.6, 2.15, PI / 5], cashier: [2.75, 5.35, 0], cleaner: [2.5, 16.1, PI / 3], me: [2.1, 3.2, .9]}, BIN = [2, 16.6];
 const signs = {}, spotG = {}, corner = [1, 17, .5]; rounds.push(corner);
 const floorMat = (x, z, w, d, c) => { B(x - w / 2, .01, z - d / 2, w, .035, d, c, .1); B(x - w / 2 + .12, .03, z - d / 2 + .12, w - .24, .03, d - .24, mix(c, '#fff3dc', .55), .08); };
 const SPOTS = { // sign: place and colour, then what stands there and the room it takes
   me: {at: [.7, 3.7, 3.6], c: '#4f8a4a', job: () => 'Baker', build() { floorMat(2.1, 3.2, .95, 2.1, '#7fae7a'); B(.5, Y, 4.75, .8, .07, .8, wood, .03); O(.9, Y + .15, 5.15, .2, '#f7e3bf', .6); C(.65, Y + .1, 5.35, .05, .05, .5, '#dfb88c').rotation.x = PI / 2; }},
   cashier: {at: [2.75, 3.15, 6.5], c: '#a56f14', build() { floorMat(2.75, 5.2, 1.7, .95, '#f3c84f'); C(3.75, 0, 5.1, .06, .08, .62, dark); C(3.75, .6, 5.1, .3, .28, .14, '#f3c84f'); B(3.35, Y, 6.2, .3, .1, .22, '#fff6e2', .03); }},
   barista: {at: [4.9, 3.75, .9], c: '#7a5a44', build() { floorMat(4.6, 2.05, 2.1, .95, '#8a5a3a'); for (const x of [5.35, 6.6]) B(x, Y, .35, .07, 1.1, .07, '#b98a63', .02); B(5.3, Y + 1.05, .35, 1.42, .07, .07, '#b98a63', .02); [wood, '#7fae9a', '#f3ead6', '#e79bb0'].forEach((m, i) => { C(5.6 + i * .27, Y + .72, .39, .1, .08, .2, m); C(5.6 + i * .27, Y + .9, .39, .012, .012, .16, dark); }); }},
-  waiter: {at: [14.4, 2.55, .8], c: '#33664f', rects: [[13.15, 0, 15.65, 1.5]], build() {
-    floorMat(14.4, 2.35, 2.6, 1.1, '#33664f'); B(13.2, 0, .45, 2.4, 1.15, 1, '#dfb88c', .05); B(13.12, 1.15, .4, 2.56, .1, 1.1, white, .04); for (const x of [13.3, 14.45]) { B(x, .15, 1.42, 1.05, .85, .05, '#33664f', .03); O(x + .52, .6, 1.5, .055, '#e9bd57'); }
+  ...Object.fromEntries(WAIT.slice(1).map(k => [k, {build() {}}])),
+  waiter: { rects: [[13.15, 0, 15.65, 1.5]], build() {
+    B(13.2, 0, .45, 2.4, 1.15, 1, '#dfb88c', .05); B(13.12, 1.15, .4, 2.56, .1, 1.1, white, .04); for (const x of [13.3, 14.45]) { B(x, .15, 1.42, 1.05, .85, .05, '#33664f', .03); O(x + .52, .6, 1.5, .055, '#e9bd57'); }
     for (let i = 0; i < 4; i++) C(13.7, 1.25 + i * .06, .95, .36, .33, .045, i % 2 ? wood : '#e8c79a'); for (let i = 0; i < 6; i++) C(14.55, 1.25 + i * .045, .85, .24, .18, .04, '#ffffff'); B(14.95, 1.25, .7, .36, .26, .36, '#33664f', .04); B(15.01, 1.48, .76, .24, .1, .24, '#ffffff', .03); }},
   cleaner: {at: [.95, 3.35, 16.1], c: '#4a74a8', rects: [[0, 15.35, 1.35, 16.8]], rounds: [[.85, 17.15, .35], [1.6, 17.2, .3]], build() {
     G(0, 0, 1.7, () => { floorMat(2.35, 14.6, 1.2, 2, '#6f98c9'); B(.35, 0, 13.65, .95, 2.5, 1.45, '#a9c3df', .05); for (const z of [13.73, 14.39]) B(1.28, .15, z, .05, 2.2, .63, '#6f98c9', .03); for (const z of [14.28, 14.46]) O(1.37, 1.25, z, .05, '#e9bd57');
       C(.85, 0, 15.45, .33, .27, .75, '#5f9f5a'); C(.85, .75, 15.45, .35, .35, .08, '#3f7a4a'); C(1.6, 0, 15.5, .3, .22, .42, '#7fae9a'); C(1.6, .4, 15.5, .26, .26, .02, '#dcebf5'); C(1.62, .2, 15.45, .03, .03, 1.7, '#b98a63').rotation.z = -.12; C(.6, 2.5, 13.95, .1, .12, .3, '#f3c84f'); C(.6, 2.5, 14.25, .1, .12, .34, '#ec9fb0'); B(.5, 2.5, 14.5, .4, .24, .35, '#ffffff', .05); }); }}
 };
-let signBig = false;
+const WCOL = ['#33664f', '#33664f', '#a8506a', '#a56f14', '#4a74a8'];
+WAIT.forEach((k, i) => { SPOTS[k].at = [PLACE[i], 2.75, .5]; });
+let standMat, signBig = false;
+function layMat() { // one long mat with a circle for each of them
+  if (standMat) { S.remove(standMat); standMat.traverse(o => o.geometry?.dispose()); } const l = waiters(), x = l.map(k => HOME[k][0]), a = Math.min(...x) - .62, b = Math.max(...x) + .62; standMat = new T.Group();
+  within(standMat, () => { floorMat((a + b) / 2, 2.35, b - a, 1.16, '#33664f'); for (const k of l) { C(HOME[k][0], .06, 2.35, .4, .4, .02, WCOL[me$.crew[k].v]); C(HOME[k][0], .068, 2.35, .32, .32, .02, '#fff3dc'); } }); S.add(bake(standMat));
+}
 function paintSign(k) { // name and job; on a small screen just the name, as large as it fits
   const s = signs[k], q = SPOTS[k], g = s.g, name = k == 'me' ? 'You' : me$.crew[k].name, job = k == 'me' ? 'Baker' : CREW[k].pick[me$.crew[k].v].role;
-  g.clearRect(0, 0, 512, 256); g.fillStyle = q.c; g.beginPath(); g.roundRect(0, 0, 512, 256, 60); g.fill(); g.strokeStyle = g.fillStyle = '#fff6e2'; g.lineWidth = 12; g.beginPath(); g.roundRect(18, 18, 476, 220, 46); g.stroke(); g.textAlign = 'center';
-  if (signBig) { g.font = "700 176px 'Baloo 2'"; g.fillText(name, 256, 184, 430); } else { g.font = "700 104px 'Baloo 2'"; g.fillText(name, 256, 132, 430); g.font = "600 58px 'Baloo 2'"; g.fillText(job, 256, 200, 430); } s.t.needsUpdate = true;
+  g.clearRect(0, 0, 512, 256); g.fillStyle = q.c || WCOL[me$.crew[k].v]; g.beginPath(); g.roundRect(0, 0, 512, 256, 60); g.fill(); g.strokeStyle = g.fillStyle = '#fff6e2'; g.lineWidth = 12; g.beginPath(); g.roundRect(18, 18, 476, 220, 46); g.stroke(); g.textAlign = 'center';
+  if (signBig || roleOf(k) == 'waiter') { g.font = "700 176px 'Baloo 2'"; g.fillText(name, 256, 184, 430); } else { g.font = "700 104px 'Baloo 2'"; g.fillText(name, 256, 132, 430); g.font = "600 58px 'Baloo 2'"; g.fillText(job, 256, 200, 430); } s.t.needsUpdate = true;
 }
 function hangSign(k) { const c = document.createElement('canvas'); c.width = 512; c.height = 256; const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; const o = new T.Mesh(new T.PlaneGeometry(1.5, .75), new T.MeshBasicMaterial({map: t, transparent: true, toneMapped: false})); o.position.set(...SPOTS[k].at); o.rotation.y = PI / 4; S.add(o); signs[k] = {g: c.getContext('2d'), t, o}; paintSign(k); }
-function sizeSigns(unit) { const big = unit < 24, s = big ? 1.65 : Math.min(1.35, Math.max(1, 40 / unit)); if (big != signBig) { signBig = big; for (const k in signs) paintSign(k); } for (const k in signs) signs[k].o.scale.setScalar(s); } // unit: how many pixels one floor tile takes
+function sizeSigns(unit) { // unit: how many pixels one floor tile takes
+  const big = unit < 24, s = big ? 1.65 : Math.min(1.35, Math.max(1, 40 / unit)), many = waiters().length > 1; if (big != signBig) { signBig = big; for (const k in signs) paintSign(k); }
+  for (const k in signs) { const o = signs[k].o, i = WAIT.indexOf(k); o.scale.setScalar(i < 0 ? s : many ? big ? 1.12 : .83 : s); if (i >= 0) o.position.y = 2.75 + (many && big && i && i < 3 ? .95 : 0); } // several waiters hang in two rows on a small screen
+}
 function setSpot(k) { // furnish the spot of someone who just joined
-  if (spotG[k]) return; const q = SPOTS[k], g = spotG[k] = new T.Group(); within(g, q.build); S.add(bake(g)); hangSign(k); if (q.rects) rects.push(...q.rects); if (q.rounds) rounds.push(...q.rounds);
+  if (spotG[k]) return; const q = SPOTS[k], g = spotG[k] = new T.Group(); within(g, q.build); S.add(bake(g)); hangSign(k); if (roleOf(k) == 'waiter') layMat(); if (q.rects) rects.push(...q.rects); if (q.rounds) rounds.push(...q.rounds);
   if (k == 'cleaner') { bigPlant.visible = false; rounds.splice(rounds.indexOf(corner), 1); } survey();
 }
 document.fonts?.ready.then(() => { for (const k in signs) paintSign(k); });
 setSpot('me'); for (const k in me$.crew) setSpot(k);
 
 function join(k, walkIn) { // make the person and start their day
-  const w = staff[k] = person({look: me$.crew[k].look, s: 1.05}); Object.assign(w, {k, busy: '', lx: 0, lz: 0}); if (k == 'cleaner') mopFor(w); if (!spotG[k]) restage(() => setSpot(k)); w.g.visible = !walkIn && helps(k); if (w.g.visible) { w.g.position.set(HOME[k][0], 0, HOME[k][1]); } if (helps(k)) w.run = shift(w);
+  const w = staff[k] = person({look: me$.crew[k].look, s: 1.05}); Object.assign(w, {k, role: roleOf(k), busy: '', lx: 0, lz: 0}); if (k == 'cleaner') mopFor(w); if (!spotG[k]) restage(() => setSpot(k)); w.g.visible = !walkIn && working(k); if (w.g.visible) { w.g.position.set(HOME[k][0], 0, HOME[k][1]); } if (working(k)) w.run = shift(w);
 }
 function teamStep() {
-  for (const w of team()) { if (!w.run && helps(w.k)) w.run = shift(w); if (!w.run) continue; w.run.next(); pose(w);
+  for (const w of team()) { if (!w.run && working(w.k)) w.run = shift(w); if (!w.run) continue; w.run.next(); pose(w);
     if (w.mop) { const y = !w.item && w.anim != 'wash'; w.mop.visible = y; const m = w.anim == 'wipe' ? Math.sin(w.t * 6) * .22 : 0; w.mop.position.set(.36 + m * .5, w.speed ? .1 : 0, .55 + Math.abs(m) * .3); w.mop.rotation.set(-.2, 0, .1 + m * .5); } }
 }
 const using = k => (busy == k && me.anim == 'make') || team().some(w => w.busy == k && w.anim == 'make'), inUse = k => busy == k || team().some(w => w.busy == k);
@@ -977,12 +998,14 @@ const using = k => (busy == k && me.anim == 'make') || team().some(w => w.busy =
 const tray = new T.Group(); tray.position.set(5.1, Y + .07, 6.8); S.add(tray);
 const LOOKS = [ // sun hats and leaf sprouts take turns
   ['#e6b84f', '#a86f4c', '#33251f', 'plaits'], ['#8fae8a', '#ffe0c8', '#d08a4a'], ['#d98a7a', '#8f5b3e', '#2b2020'], ['#8fa9c4', '#eebb92', '#5a3426', 'plaits', 'specs'], ['#f0d8b0', '#f6cfae', '#b06a4a'],
-  ['#c49ac0', '#7d4f36', '#2b2020'], ['#e6a07a', '#ffe0c8', '#8a5a3a', 'plaits'], ['#7fae9a', '#c98d63', '#3a2a24'], ['#a9b8dc', '#f3c7a4', '#4a3a34', 'plaits'], ['#e79bb0', '#ffe0c8', '#e0b060', 'specs']
+  ['#c49ac0', '#7d4f36', '#2b2020'], ['#e6a07a', '#ffe0c8', '#8a5a3a', 'plaits'], ['#7fae9a', '#c98d63', '#3a2a24'], ['#a9b8dc', '#f3c7a4', '#4a3a34', 'plaits'], ['#e79bb0', '#ffe0c8', '#e0b060', 'specs'],
+  ['#d9b45c', '#c98d63', '#4a3026'], ['#8fb59b', '#a86f4c', '#2b2020', 'plaits'], ['#e08f7f', '#f6cfae', '#6b3d2c', 'specs'], ['#7f9fc9', '#7d4f36', '#33251f'], ['#b9a3d6', '#ffe0c8', '#c9824a', 'plaits']
 ].map(([top, skin, hair, ...x], i) => ({top, skin, hair, legs: '#efe2cc', trim: white, scarf: i % 2 ? '#fff3dc' : 0, sun: i % 2 == 0, plaits: x.includes('plaits'), specs: x.includes('specs')}));
 const folk = LOOKS.map(o => { const c = person(o); c.g.visible = false; return c; });
 const WHO = [ // the regulars: name, favorite, a line about them
   ['Robin', 'latte', 'Waters every plant in the square'], ['Sage', 'berry', 'Paints the park on sunny days'], ['Juni', 'donut', 'Always picks the sprinkles first'], ['Remy', 'cocoa', 'Never without a good book'], ['Sunny', 'bun', 'Sells flowers by the lamp post'],
-  ['Wren', 'cake', 'Hums a tune while waiting'], ['Kit', 'donut', 'Knows every pigeon by name'], ['Ash', 'latte', 'Fixes bikes around the corner'], ['Skye', 'berry', 'Flies kites after lunch'], ['Pip', 'cake', 'Is writing a very long story']
+  ['Wren', 'cake', 'Hums a tune while waiting'], ['Kit', 'donut', 'Knows every pigeon by name'], ['Ash', 'latte', 'Fixes bikes around the corner'], ['Skye', 'berry', 'Flies kites after lunch'], ['Pip', 'cake', 'Is writing a very long story'],
+  ['Olive', 'tea', 'Presses leaves between pages'], ['Theo', 'bun', 'Walks three dogs every morning'], ['Hazel', 'caramel', 'Plays violin under the trees'], ['Milo', 'cocoa', 'Collects old postcards'], ['Ivy', 'tea', 'Knits a scarf for everyone']
 ];
 const PATIENCE = 30; // seconds; the same clock that makes tips smaller
 function feel(c) { // which bubble someone shows: order, waiting, happy or impatient
@@ -1030,12 +1053,12 @@ function* catLife() { const spots = [[9.4, 8.6], [10.6, 9.2], [3.6, 13.4], [9.6,
 let catRun;
 function place(k) { // put a one-time purchase in the room
   const g = extras[k](); if (k != 'cat') { bake(g); if (k == 'lights') g.traverse(o => { o.castShadow = false; }); } else { blob(cat.g, 0, 0, .9); catRun = catLife(); }
-  if (k == 'table') { TABLES.push([6.2, 15.2, .85]); STOOLS.push([4.85, 15.2], [7.55, 15.2]); rounds.push([6.2, 15.2, .95], [4.85, 15.2, .5], [7.55, 15.2, .5]); survey(); addSeats(2); hits.add(hitBox('t2')); }
+  if (MORE[k]) { const [n, x, z, a, b] = MORE[k]; TABLES.push([x, z, .85]); rounds.push([x, z, .95]); for (const q of [-1.35, 1.35]) { STOOLS.push([x + a * q, z + b * q]); rounds.push([x + a * q, z + b * q, .5]); } survey(); addSeats(n); hits.add(hitBox('t' + n)); }
   return g;
 }
 const hits = new T.Group(), hitBox = k => { const [x, y, z, w, h, d] = ST[k][5], o = new T.Mesh(new T.BoxGeometry(w, h, d)); o.position.set(x, y, z); o.k = k; o.updateMatrixWorld(true); return o; };
-for (const k in ST) if (k != 't2') hits.add(hitBox(k));
-for (const k of ['table', 'lights', 'cat']) if (me$[k]) place(k);
+for (const k in ST) if (!/t[2-4]/.test(k)) hits.add(hitBox(k));
+for (const k of ['table', 'table4', 'table5', 'lights', 'cat']) if (me$[k]) place(k);
 
 let doorA = 0, doorV = 0, doorHold = 0, next = 1.8;
 // the cafe opens empty: customers come in one at a time, slowly at first
@@ -1048,7 +1071,7 @@ function step(d) {
   if (job) { if (job.next().done) { job = null; jobKey = ''; } } else say((noteT -= dt) > 0 ? note : hint());
   autopilot(); me.free = job || hands.length || todo.length ? 0 : (me.free || 0) + dt; if (me.free > 7) { me.free = 0; if (Math.hypot(me.g.position.x - HOME.me[0], me.g.position.z - HOME.me[1]) > .5) { job = JOBS.home(); jobKey = 'stroll'; } }
   if (job && noteT > 0) { noteT -= dt; say(note); }
-  next -= dt; if (next < 0) { if (line.length < 3 && folk.filter(c => wantsToOrder(c)).length < 5 && me$.min < LAST) { const c = rnd(folk.filter(c => !c.run)); if (c) c.run = life(c); } next = (8.5 - me$.lvl * .55) * (me$.lights ? .8 : 1) * (1.4 - me$.rep * .1) * (.7 + Math.random() * .6) * (1 + Math.max(0, 1 - now / 60)); }
+  next -= dt; if (next < 0) { if (line.length < 3 && folk.filter(c => wantsToOrder(c)).length < 3 + me$.table4 + me$.table5 + 2 && me$.min < LAST) { const c = rnd(folk.slice(0, 10 + 3 * me$.table4 + 2 * me$.table5).filter(c => !c.run)); if (c) c.run = life(c); } next = (8.5 - me$.lvl * .55) * (1 - .17 * (me$.table4 + me$.table5)) * (me$.lights ? .8 : 1) * (1.4 - me$.rep * .1) * (.7 + Math.random() * .6) * (1 + Math.max(0, 1 - now / 60)); }
   for (const c of folk) if (c.run) { c.run.next(); feel(c); pose(c); }
   bubMat.angry.rotation = calm ? 0 : Math.sin(now * 9) * .07 * Math.max(0, Math.sin(now * 2.2)); // a small huff now and then
   pose(me); teamStep();
@@ -1173,7 +1196,7 @@ function orderPage() { // one line per customer; tapping it is the same as tappi
 const PLATE = '<svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="19" rx="11" ry="6.500" fill="#6f98c9"/><ellipse cx="16" cy="17.800" rx="7" ry="3.800" fill="#cfe0f2"/><path d="M23 5l1.300 3.700L28 10l-3.700 1.300L23 15l-1.300-3.700L18 10l3.700-1.300z" fill="#f3b93f"/></svg>';
 let cleanSig = '';
 function cleanPage() {
-  const list = dirty(), state = t => jobKey == 'clean' + t ? 'Cleaning' : todo.some(q => q[0] == 'clean' && q[1] == t) ? 'Next' : 'Clean', sig = list.map(t => t + state(t) + seats.filter(s => s.t == t && s.dirty).length).join() + me$.table; if (sig == cleanSig) return; cleanSig = sig;
+  const list = dirty(), state = t => jobKey == 'clean' + t ? 'Cleaning' : todo.some(q => q[0] == 'clean' && q[1] == t) ? 'Next' : 'Clean', sig = list.map(t => t + state(t) + seats.filter(s => s.t == t && s.dirty).length).join() + TABLES.length; if (sig == cleanSig) return; cleanSig = sig;
   const had = document.activeElement?.id; $('p-clean').innerHTML = list.map(t => { const n = seats.filter(s => s.t == t && s.dirty).length, s = state(t); return `<button class="ln" id="c-${t}"><span class="ring">${PLATE}</span><span><strong>Table ${t + 1}</strong><small>${n > 1 ? n + ' dishes' : 'One dish'} to clear</small></span><span class="go ${s == 'Clean' ? '' : 'w'}">${s}</span></button>`; }).join('') || '<p class="none">Every table is clean. Nice work!</p>';
   list.forEach(t => $('c-' + t).onclick = () => { ask('clean', t); badges(); }); if (had?.startsWith('c-')) $(had)?.focus();
 }
@@ -1202,11 +1225,11 @@ function toggle() { on = !on; label(); if (typeof vitals == 'function') vitals()
 let shown = me$.coins;
 function hud() { const need = STEPS[me$.lvl - 1]; $('lv').textContent = 'Level ' + me$.lvl; $('lb').style.width = (need ? me$.fill / need * 100 : 100) + '%'; }
 const box = $('box'), K = Object.keys(LOOK), coin = '<u></u>';
-const ONCE = {table: ['Third table', 'Two more seats', 150, 3], lights: ['Fairy lights', 'Customers come by more often', 220, 5], cat: ['Cafe cat', 'Seated customers tip 1 more', 300, 6]};
-const ART = {shoes: '<path d="M8 40q4-19 15-21l8 10 14 6v8H8z" fill="#6f98c9"/><path d="M7 42h40v5H7z" fill="#c98a54"/>', table: '<path d="M10 22v20h4V24zM40 24v18h4V22zM25 30v18h4V30z" fill="#c99c6c"/><path d="M27 9l22 11-22 12L5 20z" fill="#dfb88c"/><path d="M5 20l22 12 22-12v4L27 36 5 24z" fill="#c99c6c"/>', lights: '<path d="M5 14q22 22 44 0" fill="none" stroke="#3f4250" stroke-width="2"/><circle cx="13" cy="25" r="5" fill="#f3b93f"/><circle cx="27" cy="30" r="5" fill="#ec8f98"/><circle cx="41" cy="25" r="5" fill="#6fae9a"/>', cat: '<path d="M12 12l9 7h12l9-7v20a15 13 0 0 1-30 0z" fill="#e9a864"/><circle cx="21" cy="29" r="2.5" fill="#33251f"/><circle cx="33" cy="29" r="2.5" fill="#33251f"/><path d="M25 34h4l-2 3z" fill="#d9534f"/>'};
+const ONCE = {table: ['Third table', 'Two more seats', 150, 3], table4: ['Fourth table', 'Two more seats', 300, 3, 'table'], table5: ['Fifth table', 'Two more seats', 500, 3, 'table4'], lights: ['Fairy lights', 'Customers come by more often', 220, 5], cat: ['Cafe cat', 'Seated customers tip 1 more', 300, 6]};
+const ART = {shoes: '<path d="M8 40q4-19 15-21l8 10 14 6v8H8z" fill="#6f98c9"/><path d="M7 42h40v5H7z" fill="#c98a54"/>', table: '<path d="M10 22v20h4V24zM40 24v18h4V22zM25 30v18h4V30z" fill="#c99c6c"/><path d="M27 9l22 11-22 12L5 20z" fill="#dfb88c"/><path d="M5 20l22 12 22-12v4L27 36 5 24z" fill="#c99c6c"/>', table4: '<path d="M10 22v20h4V24zM40 24v18h4V22zM25 30v18h4V30z" fill="#c99c6c"/><path d="M27 9l22 11-22 12L5 20z" fill="#dfb88c"/><path d="M5 20l22 12 22-12v4L27 36 5 24z" fill="#c99c6c"/>', table5: '<path d="M10 22v20h4V24zM40 24v18h4V22zM25 30v18h4V30z" fill="#c99c6c"/><path d="M27 9l22 11-22 12L5 20z" fill="#dfb88c"/><path d="M5 20l22 12 22-12v4L27 36 5 24z" fill="#c99c6c"/>', lights: '<path d="M5 14q22 22 44 0" fill="none" stroke="#3f4250" stroke-width="2"/><circle cx="13" cy="25" r="5" fill="#f3b93f"/><circle cx="27" cy="30" r="5" fill="#ec8f98"/><circle cx="41" cy="25" r="5" fill="#6fae9a"/>', cat: '<path d="M12 12l9 7h12l9-7v20a15 13 0 0 1-30 0z" fill="#e9a864"/><circle cx="21" cy="29" r="2.5" fill="#33251f"/><circle cx="33" cy="29" r="2.5" fill="#33251f"/><path d="M25 34h4l-2 3z" fill="#d9534f"/>'};
 const machineNeeds = k => { const m = me$.m[k], l = m.l; return l > 4 ? null : {cost: COST[k][l - 1], lvl: NEED[l - 1][0], n: NEED[l - 1][1]}; };
 const canMachine = k => { const q = machineNeeds(k); return q && me$.coins >= q.cost && me$.lvl >= q.lvl && me$.m[k].n >= q.n; };
-const canOnce = k => !me$[k] && me$.lvl >= ONCE[k][3] && me$.coins >= ONCE[k][2];
+const canOnce = k => !me$[k] && (!ONCE[k][4] || me$[ONCE[k][4]]) && me$.lvl >= ONCE[k][3] && me$.coins >= ONCE[k][2];
 const deals = () => K.filter(canMachine).length + (me$.shoes < 5 && me$.coins >= SHOES[me$.shoes - 1] ? 1 : 0) + Object.keys(ONCE).filter(canOnce).length;
 const pips = (n, m = 5) => `<span class="pips">${Array.from({length: m}, (_, i) => `<i class="${i < n ? 'y' : ''}"></i>`).join('')}</span>`;
 function openBox(html, name) { if (!name.includes('who')) seen = null; box.setAttribute('aria-label', name.includes('who') ? 'Customer profile' : 'Cafe upgrades'); box.innerHTML = html; box.className = name; if (!box.open) box.showModal(); box.scrollTop = 0; frame(); }
@@ -1214,20 +1237,20 @@ const purse = () => `<span class="purse">${coin}${me$.coins.toLocaleString('en')
 function shop() { if (show) return; if (owed()) return specialty(); openPanel('shop'); }
 let shopSig = '';
 function shopPage() { // redrawn only when something on it changes
-  const sig = JSON.stringify([me$.lvl, me$.fill, me$.m, me$.shoes, me$.table, me$.lights, me$.cat, K.map(canMachine), Object.keys(ONCE).map(canOnce), me$.coins >= SHOES[me$.shoes - 1]], (k, v) => k == 'n' ? undefined : v); if (sig == shopSig) return; shopSig = sig;
+  const sig = JSON.stringify([me$.lvl, me$.fill, me$.m, me$.shoes, me$.table, me$.table4, me$.table5, me$.lights, me$.cat, K.map(canMachine), Object.keys(ONCE).map(canOnce), me$.coins >= SHOES[me$.shoes - 1]], (k, v) => k == 'n' ? undefined : v); if (sig == shopSig) return; shopSig = sig;
   const had = document.activeElement?.id, need = STEPS[me$.lvl - 1];
   const row = (id, art, n, d, p, b, ok) => `<button class="row" id="${id}">${art}<span><strong>${n}</strong><small>${d}</small>${p}</span><em class="${ok ? '' : 'no'}">${b}</em></button>`, svg = k => `<svg viewBox="0 0 54 54" aria-hidden="true">${ART[k]}</svg>`;
   $('p-shop').innerHTML = `<p class="goal">${need ? `${need - me$.fill} more ${need - me$.fill > 1 ? 'upgrades' : 'upgrade'} to reach level ${me$.lvl + 1}` : 'Your cafe is at the top level'}</p>`
     + K.map(k => { const m = me$.m[k], q = machineNeeds(k); return row('m-' + k, `<img alt="" src="${pic(k, m.l, m.l >= 3 && m.a, m.l >= 5 && m.b)}">`, LOOKS5[k][m.l - 1], q ? 'Next: ' + (m.l == 4 ? 'a secret look' : LOOKS5[k][m.l]) : 'Final look', pips(m.l), q ? coin + q.cost : 'Done', canMachine(k)); }).join('')
     + row('o-shoes', svg('shoes'), 'Comfy shoes', 'Walk faster', pips(me$.shoes), me$.shoes < 5 ? coin + SHOES[me$.shoes - 1] : 'Done', me$.shoes < 5 && me$.coins >= SHOES[me$.shoes - 1])
-    + Object.keys(ONCE).map(k => { const [n, d, c, l] = ONCE[k]; return row('o-' + k, svg(k), n, d, '', me$[k] ? 'Done' : me$.lvl < l ? 'Level ' + l : coin + c, canOnce(k)); }).join('')
+    + Object.keys(ONCE).map(k => { const [n, d, c, l] = ONCE[k]; return row('o-' + k, svg(k), n, d, '', me$[k] ? 'Done' : me$.lvl < l ? 'Level ' + l : ONCE[k][4] && !me$[ONCE[k][4]] ? 'Later' : coin + c, canOnce(k)); }).join('')
     + '<button id="reset" class="plain">Start over</button>';
   const best = K.filter(k => machineNeeds(k)?.lvl <= me$.lvl).sort((a, b) => machineNeeds(a).cost - machineNeeds(b).cost)[0];
   $('next').innerHTML = best ? '<h3>Next upgrade</h3>' + row('n-' + best, `<img alt="" src="${pic(best, me$.m[best].l == 4 ? 4 : me$.m[best].l + 1, me$.m[best].a)}">`, me$.m[best].l == 4 ? 'A secret look' : LOOKS5[best][me$.m[best].l], NAMES[best], '', coin + machineNeeds(best).cost, canMachine(best)) : ''; if (best) $('n-' + best).onclick = () => detail(best);
   if (had && /^[mon]-|^reset/.test(had)) $(had)?.focus(); if (!on) frame(1);
   K.forEach(k => $('m-' + k).onclick = () => detail(k));
   $('o-shoes').onclick = () => { if (!show && me$.shoes < 5 && me$.coins >= SHOES[me$.shoes - 1]) { me$.coins -= SHOES[me$.shoes - 1]; me$.shoes++; const up = bump(); arrive(null, me.g.position.clone().setY(.8), () => {}, () => up && levelUp()); } };
-  Object.keys(ONCE).forEach(k => $('o-' + k).onclick = () => { if (show || !canOnce(k)) return; me$.coins -= ONCE[k][2]; me$[k] = 1; const up = bump(); const at = {table: [6.2, 1, 15.2], lights: [3, 5, 1], cat: [9.4, .5, 8.6]}[k]; arrive(null, new T.Vector3(...at), () => place(k), () => up && levelUp()); });
+  Object.keys(ONCE).forEach(k => $('o-' + k).onclick = () => { if (show || !canOnce(k)) return; me$.coins -= ONCE[k][2]; me$[k] = 1; const up = bump(); const at = {table: [6.2, 1, 15.2], table4: [9.8, 1, 15], table5: [15, 1, 11.1], lights: [3, 5, 1], cat: [9.4, .5, 8.6]}[k]; arrive(null, new T.Vector3(...at), () => MORE[k] ? restage(() => place(k)) : place(k), () => up && levelUp()); });
   $('reset').onclick = () => { const b = $('reset'); if (b.dataset.sure) { try { localStorage.removeItem(KEY); } catch (e) {} wiped = true; location.reload(); } else { b.dataset.sure = 1; b.textContent = 'Tap again to lose all coins and upgrades'; } };
 }
 function detail(k) {
@@ -1367,7 +1390,7 @@ const placed = [], walkOK = (x, z) => x > 0 && z > 0 && x < 18 && z < 18 && !gri
 function reach() { // everywhere the barista and the customers can still walk to from the door
   const seen = new Uint8Array(N * N), q = [cell(1, 11.7)]; seen[q[0]] = 1; while (q.length) { const i = q.pop(), x = i % N; for (const [j, k] of [[i - 1, x > 0], [i + 1, x < N - 1], [i - N, i >= N], [i + N, i < N * (N - 1)]]) if (k && !grid[j] && !seen[j]) { seen[j] = 1; q.push(j); } } return (x, z) => walkOK(x, z) && seen[(z / U | 0) * N + (x / U | 0)];
 }
-const spots = () => [[[1, 11.7]], [[2.6, 12]], ...['waiter', 'cleaner'].filter(k => spotG[k]).flatMap(k => k == 'cleaner' ? [[HOME[k]], [BIN]] : [[HOME[k]]]), [[3.95, 8]], [[3.95, 5.35]], ...Object.keys(ST).filter(k => k != 't2' || me$.table).map(k => [[ST[k][1], ST[k][2]]]), ...PICK.map(p => [p]), ...Q.map(p => [p]), ...seats.map(s => { const [a, b] = TABLES[s.t], d = Math.hypot(s.x - a, s.z - b), x = (s.x - a) / d, z = (s.z - b) / d; return [[s.x + z * .9, s.z + x * .9], [s.x - z * .9, s.z - x * .9]]; })];
+const spots = () => [[[1, 11.7]], [[2.6, 12]], ...[...WAIT, 'cleaner'].filter(k => spotG[k]).flatMap(k => k == 'cleaner' ? [[HOME[k]], [BIN]] : [[HOME[k]]]), [[3.95, 8]], [[3.95, 5.35]], ...Object.keys(ST).filter(k => !/^t\d$/.test(k) || TABLES[k[1]]).map(k => [[ST[k][1], ST[k][2]]]), ...PICK.map(p => [p]), ...Q.map(p => [p]), ...seats.map(s => { const [a, b] = TABLES[s.t], d = Math.hypot(s.x - a, s.z - b), x = (s.x - a) / d, z = (s.z - b) / d; return [[s.x + z * .9, s.z + x * .9], [s.x - z * .9, s.z - x * .9]]; })];
 function setDown(k, x, z) { const g = new T.Group(); g.position.set(x, 0, z); within(g, DECOR[k][3]); bake(g); S.add(g); const p = {k, x, z, g, r: DECOR[k][2] ? [x, z, DECOR[k][2]] : null}; if (p.r) { rounds.push(p.r); survey(); } placed.push(p); return p; }
 function pickUp(p) { S.remove(p.g); p.g.traverse(o => o.geometry?.dispose()); placed.splice(placed.indexOf(p), 1); if (p.r) { rounds.splice(rounds.indexOf(p.r), 1); survey(); } }
 function putDecor(k, x, z, people = 1) { // returns why not, or nothing when it worked
@@ -1535,12 +1558,16 @@ const facePics = {}; function facePic(look) {
   r.setPixelRatio(pr); r.setSize(view.clientWidth || 1, view.clientHeight || 1, false); D.remove(c.g); doll.g.visible = true; c.g.traverse(o => { if (o.isMesh && o.geometry != faceGeo && o.geometry != flat) o.geometry.dispose(); }); return facePics[id];
 }
 let crewSig = '';
+const freePick = () => { const used = waiters().map(k => me$.crew[k].v), i = CREW.waiter.pick.findIndex((_, i) => !used.includes(i)); return Math.max(0, i); };
 function crewPage() {
   put($('st-sub'), `${me$.served.toLocaleString('en')} customers served. You fill in wherever nobody is working`); const src = facePic(me$.look); if ($('me-pic').src != src) $('me-pic').src = src;
   const sig = JSON.stringify([me$.crew, Object.keys(CREW).map(k => me$.coins >= CREW[k].cost)]); if (sig == crewSig) return; crewSig = sig; const had = document.activeElement?.id;
-  const mine = Object.keys(CREW).filter(k => me$.crew[k]), rest = Object.keys(CREW).filter(k => !me$.crew[k]);
-  $('crew').innerHTML = (mine.length ? '<h3>Your team</h3>' + mine.map(k => { const m = me$.crew[k]; return `<div class="it cw ${m.on ? '' : 'off'}"><img alt="" src="${facePic(m.look)}"><span><strong>${m.name}</strong><em>${CREW[k].pick[m.v].role}${m.on ? '' : ', on a break'}</em><small>${CREW[k].does.join('<br>')}</small></span><div class="ctl"><button class="sw" id="on-${k}" data-on="${k}" role="switch" aria-checked="${!!m.on}" aria-label="${m.name} is working"><i></i></button><button class="lk" id="lk-${k}" data-lk="${k}" aria-label="Change the name and look of ${m.name}">Look</button></div></div>`; }).join('') : '')
-    + (rest.length ? '<h3>Looking for work</h3>' + rest.map(k => `<div class="it cw"><img alt="" src="${facePic(CREW[k].pick[0].look)}"><span><strong>${CREW[k].role}</strong><small>${CREW[k].does.join('<br>')}</small></span><button class="go" id="hr-${k}" data-hr="${k}" aria-label="Hire a ${CREW[k].role.toLowerCase()} for ${CREW[k].cost} coins">${coin}${CREW[k].cost}</button></div>`).join('') : '');
+  const w = waiters(), rest = Object.keys(CREW).filter(k => !me$.crew[k]), mine = Object.keys(CREW).filter(k => me$.crew[k] && k != 'waiter');
+  const card = (k, does) => { const m = me$.crew[k]; return `<div class="it cw ${m.on ? '' : 'off'}"><img alt="" src="${facePic(m.look)}"><span><strong>${m.name}</strong><em>${CREW[k].pick[m.v].role}${m.on ? '' : ', on a break'}</em>${does ? `<small>${CREW[k].does.join('<br>')}</small>` : ''}</span><div class="ctl"><button class="sw" id="on-${k}" data-on="${k}" role="switch" aria-checked="${!!m.on}" aria-label="${m.name} is working"><i></i></button><button class="lk" id="lk-${k}" data-lk="${k}" aria-label="Change the name and look of ${m.name}">Look</button></div></div>`; };
+  const offer = (k, look, title, text) => `<div class="it cw"><img alt="" src="${facePic(look)}"><span><strong>${title}</strong><small>${text}</small></span><button class="go" id="hr-${k}" data-hr="${k}" aria-label="Hire a ${CREW[k].role.toLowerCase()} for ${CREW[k].cost} coins">${coin}${CREW[k].cost}</button></div>`;
+  $('crew').innerHTML = (w.length ? `<h3>Waiters and waitresses <span class="of">${w.length} of 5</span></h3><p class="lead">They take orders at the tables, serve the food and collect empty plates.</p>` + w.map(k => card(k)).join('') + (w.length < 5 ? offer(WAIT[w.length], CREW.waiter.pick[freePick()].look, 'Add another', 'You can have up to 5') : '') : '')
+    + (mine.length ? `<h3>${w.length ? 'The rest of your team' : 'Your team'}</h3>` + mine.map(k => card(k, 1)).join('') : '')
+    + (rest.length ? '<h3>Looking for work</h3>' + rest.map(k => offer(k, CREW[k].pick[0].look, CREW[k].role, CREW[k].does.join('<br>'))).join('') : '');
   if (had && $('crew').querySelector('#' + CSS.escape(had))) $(had).focus({preventScroll: true}); if (!on) frame(1);
 }
 $('crew').onclick = e => {
@@ -1549,14 +1576,14 @@ $('crew').onclick = e => {
   if (lk) { W = me$.crew[lk]; closePanel(); dressUp(true); } if (hr) hireCard(hr, 0);
 };
 function hireCard(k, v) {
-  const q = CREW[k], p = q.pick[v], miss = q.cost - me$.coins;
-  openBox(`<header><button id="back">Close</button><h2>${q.pick[1] ? 'Pick your waiter' : 'Hire a ' + q.role.toLowerCase()}</h2></header><p>You pay once. You can change their name and look later.</p>
-  <div class="two ${q.pick[1] ? '' : 'solo'}">${q.pick.map((c, i) => `<button id="who-${i}" aria-pressed="${i == v}"><img alt="" src="${facePic(c.look)}"><b>${c.name}</b><small>${c.role}</small></button>`).join('')}</div>
+  const q = CREW[k], used = roleOf(k) == 'waiter' ? waiters().map(k => me$.crew[k].v) : []; if (used.includes(v)) v = freePick(); const p = q.pick[v], miss = q.cost - me$.coins;
+  openBox(`<header><button id="back">Close</button><h2>${used.length ? 'Add a waitress or waiter' : q.pick[1] ? 'Pick your waitress or waiter' : 'Hire a ' + q.role.toLowerCase()}</h2></header><p>You pay once. You can change their name and look later.</p>
+  <div class="two ${!q.pick[1] ? 'solo' : q.pick.length - used.length > 2 ? 'many' : ''}">${q.pick.map((c, i) => used.includes(i) ? '' : `<button id="who-${i}" aria-pressed="${i == v}"><img alt="" src="${facePic(c.look)}"><b>${c.name}</b><small>${c.role}</small></button>`).join('')}</div>
   <p class="job">${q.does.join('. ')}.</p><button id="buy" class="big" ${miss > 0 ? 'disabled' : ''}>${miss > 0 ? `Earn ${miss} more coins` : `Hire ${p.name} ${coin}${q.cost}`}</button>`, 'sheet');
-  $('back').onclick = shut; q.pick.forEach((c, i) => $('who-' + i).onclick = () => { hireCard(k, i); $('who-' + i).focus({preventScroll: true}); });
-  $('buy').onclick = () => { if (me$.crew[k] || me$.coins < q.cost) return; me$.coins -= q.cost; me$.crew[k] = {v, name: p.name, on: 1, look: goodLook(p.look)}; save(); hud(); join(k, 1); shut(); toast(`${p.name} joins your team`); if (!on && !calm) toggle(); };
+  $('back').onclick = shut; q.pick.forEach((c, i) => used.includes(i) || ($('who-' + i).onclick = () => { hireCard(k, i); $('who-' + i).focus({preventScroll: true}); }));
+  $('buy').onclick = () => { if (me$.crew[k] || me$.coins < q.cost) return; me$.coins -= q.cost; me$.crew[k] = {v, name: p.name, on: 1, look: goodLook(p.look)}; save(); hud(); join(k, 1); crewPage(); shut(); toast(`${p.name} joins your team`); if (!on && !calm) toggle(); };
 }
-$('nick').oninput = () => { if (W != me$) { W.name = goodName($('nick').value, CREW[Object.keys(CREW).find(k => me$.crew[k] == W)].pick[W.v].name); save(); const k = Object.keys(CREW).find(k => me$.crew[k] == W); if (signs[k]) paintSign(k); } };
+$('nick').oninput = () => { if (W != me$) { W.name = goodName($('nick').value, CREW[Object.keys(me$.crew).find(k => me$.crew[k] == W)].pick[W.v].name); save(); const k = Object.keys(me$.crew).find(k => me$.crew[k] == W); if (signs[k]) paintSign(k); } };
 
 /* build mode: the cafe waits while you decorate */
 const gridM = new T.GridHelper(16, 16, '#ffffff', '#ffffff'); gridM.position.set(9, .035, 9); gridM.material.transparent = true; gridM.material.opacity = .5; gridM.material.depthWrite = false; gridM.visible = false; S.add(gridM);
@@ -1614,5 +1641,5 @@ r.setAnimationLoop(t => {
   if (show) { show.run(d); badges(); frame(); return; }
   if (!on || building || (box.open && !seen)) return; step(d); badges(); drawProfile(); frame();
 });
-window.cafe = {signs, HOME, bigPlant, hireNow(k) { if (!me$.crew[k]) { me$.crew[k] = {v: 0, name: CREW[k].pick[0].name, on: 1, look: goodLook(CREW[k].pick[0].look)}; join(k, 1); } }, staff, helps, pass, litter, litterAt, held, needsMe, crewPage, hireCard, facePic, tool, buildMode, buildTap, putDecor, placed, goals, weather, season, heavens, vitals, reach, spots, set brush(k) { brush = k; }, get panel() { return panel; }, get building() { return building; }, get tris() { return r.info.render.triangles; }, cam, profile, drawProfile, WHO, bubMat, ringMat, checkMat, dollYaw(a) { spin = a; }, dressUp, putOn, WEAR, lookPage, dollStep, tuck, get tiles() { return tiles.length; }, get tris() { return r.info.render.triangles; }, set part(k) { part = k; lookPage(1); }, deals, turn, pan, get zoom() { return zoom; }, tapFolk, bubbleAt, step, frame, me, folk, seats, line, orders, hands, todo, ask, state: me$, shop, detail, shut, box, get now() { return now; }, get free() { return grid.filter(c => !c).length * U * U; }, get cam() { return cam; }, get job() { return jobKey; }, get show() { return show; }, get info() { return r.info.render; }, badges, hud};
+window.cafe = {WAIT, TABLES, shut, place(k) { me$[k] = 1; restage(() => place(k)); }, signs, HOME, bigPlant, hireNow(k, v = 0) { if (!me$.crew[k]) { me$.crew[k] = {v, name: CREW[k].pick[v].name, on: 1, look: goodLook(CREW[k].pick[v].look)}; join(k, 1); } }, staff, helps, pass, litter, litterAt, held, needsMe, crewPage, hireCard, facePic, tool, buildMode, buildTap, putDecor, placed, goals, weather, season, heavens, vitals, reach, spots, set brush(k) { brush = k; }, get panel() { return panel; }, get building() { return building; }, get tris() { return r.info.render.triangles; }, cam, profile, drawProfile, WHO, bubMat, ringMat, checkMat, dollYaw(a) { spin = a; }, dressUp, putOn, WEAR, lookPage, dollStep, tuck, get tiles() { return tiles.length; }, get tris() { return r.info.render.triangles; }, set part(k) { part = k; lookPage(1); }, deals, turn, pan, get zoom() { return zoom; }, tapFolk, bubbleAt, step, frame, me, folk, seats, line, orders, hands, todo, ask, state: me$, shop, detail, shut, box, get now() { return now; }, get free() { return grid.filter(c => !c).length * U * U; }, get cam() { return cam; }, get job() { return jobKey; }, get show() { return show; }, get info() { return r.info.render; }, badges, hud};
 </script></body></html>
